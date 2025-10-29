@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Completed Events | Vendor Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/sidebar-submenu.css">
+    <link rel="stylesheet" href="../css/layout-fixes.css">
+    <link rel="stylesheet" href="../css/button-overrides.css">
+    <style>
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #E3F2FD;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1E88E5;
+            font-size: 20px;
+        }
+
+        .stat-info h3 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-info p {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .timeline-container {
+            padding: 20px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 50px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #E3F2FD;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 40px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -50px;
+            width: 32px;
+            height: 32px;
+            background: white;
+            border: 2px solid #1E88E5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1E88E5;
+            z-index: 1;
+        }
+
+        .timeline-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .event-info h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .event-info p {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .event-stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1E88E5;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .feedback-section {
+            background: #F8FAFC;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .rating {
+            display: flex;
+            gap: 4px;
+            color: #FFC107;
+            margin-bottom: 8px;
+        }
+
+        .feedback-text {
+            font-size: 14px;
+            color: #666;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #1E88E5;
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #1976D2;
+        }
+
+        .btn-outline {
+            border: 1px solid #E2E8F0;
+            color: #666;
+            background: white;
+        }
+
+        .btn-outline:hover {
+            border-color: #1E88E5;
+            color: #1E88E5;
+        }
+
+        .filters-bar {
+            display: flex;
+            gap: 16px;
+            padding: 20px;
+            background: white;
+            border-radius: 16px;
+            margin: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .filter-select {
+            padding: 8px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #333;
+            background: white;
+        }
+
+        .month-badge {
+            position: absolute;
+            left: -80px;
+            background: #1E88E5;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+                padding: 16px;
+            }
+
+            .timeline-container {
+                padding: 16px;
+            }
+
+            .timeline {
+                padding-left: 30px;
+            }
+
+            .timeline::before {
+                left: 8px;
+            }
+
+            .timeline-dot {
+                left: -30px;
+                width: 24px;
+                height: 24px;
+                font-size: 12px;
+            }
+
+            .month-badge {
+                left: -60px;
+                font-size: 10px;
+            }
+
+            .event-stats {
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Event Vendor</h3>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li class="has-submenu">
+                    <a href="#"><i class="fas fa-calendar-check"></i><span>Events</span></a>
+                    <ul class="submenu">
+                        <li><a href="upcoming-events.html"><i class="fas fa-hourglass-start"></i><span>Upcoming Events</span></a></li>
+                        <li><a href="ongoing-events.html"><i class="fas fa-spinner"></i><span>Ongoing Events</span></a></li>
+                        <li><a href="completed-events.html" class="active"><i class="fas fa-check-circle"></i><span>Completed Events</span></a></li>
+                    </ul>
+                </li>
+                <li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+                <li><a href="calendar.html"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+                <li><a href="bookings.html"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+                <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+                <li><a href="tickets.html"><i class="fas fa-life-ring"></i><span>Support</span></a></li>
+                <li><a href="#" onclick="return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation Bar -->
+            <nav class="top-navbar">
+                <button class="sidebar-toggle d-md-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <form class="search-bar" onsubmit="return false;">
+                    <i class="fas fa-search"></i>
+                    <input type="search" placeholder="Search events...">
+                </form>
+                
+                <div class="user-menu">
+                    <button class="notification-btn">
+                        <i class="far fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    
+                    <button class="user-profile-btn">
+                        <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="User Avatar">
+                        <span class="user-name">Jane Smith</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <div class="header-flex">
+                    <div class="header-left">
+                        <h1>Completed Events</h1>
+                        <p>Review and analyze your past events</p>
+                    </div>
+                </div>
+
+                <!-- Statistics Section -->
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>248</h3>
+                            <p>Total Events</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>4.8</h3>
+                            <p>Average Rating</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>15.2K</h3>
+                            <p>Total Attendees</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>$1.2M</h3>
+                            <p>Total Revenue</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters Bar -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <span class="filter-label">Category:</span>
+                        <select class="filter-select">
+                            <option value="all">All Categories</option>
+                            <option value="wedding">Wedding</option>
+                            <option value="corporate">Corporate</option>
+                            <option value="birthday">Birthday</option>
+                            <option value="conference">Conference</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Date Range:</span>
+                        <select class="filter-select">
+                            <option value="30">Last 30 Days</option>
+                            <option value="90">Last 90 Days</option>
+                            <option value="180">Last 6 Months</option>
+                            <option value="365">Last Year</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Rating:</span>
+                        <select class="filter-select">
+                            <option value="all">All Ratings</option>
+                            <option value="5">5 Stars</option>
+                            <option value="4">4+ Stars</option>
+                            <option value="3">3+ Stars</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Timeline Section -->
+                <div class="timeline-container">
+                    <div class="timeline">
+                        <!-- October 2025 -->
+                        <div class="timeline-item">
+                            <div class="month-badge">October 2025</div>
+                            <div class="timeline-dot">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <div class="event-info">
+                                        <h3>Tech Innovation Summit</h3>
+                                        <p>October 20-21, 2025 • Convention Center</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="event-stats">
+                                    <div class="stat-item">
+                                        <div class="stat-value">500+</div>
+                                        <div class="stat-label">Attendees</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value">24</div>
+                                        <div class="stat-label">Speakers</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value">98%</div>
+                                        <div class="stat-label">Satisfaction</div>
+                                    </div>
+                                </div>
+
+                                <div class="feedback-section">
+                                    <div class="feedback-header">
+                                        <i class="fas fa-comment"></i>
+                                        Client Feedback
+                                    </div>
+                                    <div class="rating">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <p class="feedback-text">
+                                        "Outstanding organization and execution. The team handled everything professionally and the event was a huge success. Will definitely work with them again!"
+                                    </p>
+                                </div>
+
+                                <div class="action-buttons">
+                                    <a href="event-ledgure.html" class="action-btn btn-primary" aria-label="View analytics for Tech Innovation Summit">
+                                        <i class="fas fa-chart-bar"></i>
+                                        View Analytics
+                                    </a>
+                                    <a href="completed-event-detail.html" class="action-btn btn-outline" aria-label="View details for Tech Innovation Summit">
+                                        <i class="fas fa-eye"></i>
+                                        View Details
+                                    </a>
+                                    <button class="action-btn btn-outline">
+                                        <i class="fas fa-download"></i>
+                                        Download Report
+                                    </button>
+                                    <button class="action-btn btn-outline">
+                                        <i class="fas fa-images"></i>
+                                        View Gallery
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- September 2025 -->
+                        <div class="timeline-item">
+                            <div class="month-badge">September 2025</div>
+                            <div class="timeline-dot">
+                                <i class="fas fa-glass-cheers"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <div class="event-info">
+                                        <h3>Anderson-Smith Wedding</h3>
+                                        <p>September 15, 2025 • Grand Ballroom</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="event-stats">
+                                    <div class="stat-item">
+                                        <div class="stat-value">200</div>
+                                        <div class="stat-label">Guests</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value">8</div>
+                                        <div class="stat-label">Vendors</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value">100%</div>
+                                        <div class="stat-label">Satisfaction</div>
+                                    </div>
+                                </div>
+
+                                <div class="feedback-section">
+                                    <div class="feedback-header">
+                                        <i class="fas fa-comment"></i>
+                                        Client Feedback
+                                    </div>
+                                    <div class="rating">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <p class="feedback-text">
+                                        "Our dream wedding came true! Every detail was perfect. Thank you for making our special day absolutely magical."
+                                    </p>
+                                </div>
+
+                                <div class="action-buttons">
+                                    <a href="event-ledgure.html" class="action-btn btn-primary" aria-label="View analytics for Anderson-Smith Wedding">
+                                        <i class="fas fa-chart-bar"></i>
+                                        View Analytics
+                                    </a>
+                                    <a href="completed-event-detail.html" class="action-btn btn-outline" aria-label="View details for Anderson-Smith Wedding">
+                                        <i class="fas fa-eye"></i>
+                                        View Details
+                                    </a>
+                                    <button class="action-btn btn-outline">
+                                        <i class="fas fa-download"></i>
+                                        Download Report
+                                    </button>
+                                    <button class="action-btn btn-outline">
+                                        <i class="fas fa-images"></i>
+                                        View Gallery
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>

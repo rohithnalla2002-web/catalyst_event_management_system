@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Invoice — Vendor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/sidebar-submenu.css">
+    <link rel="stylesheet" href="../css/layout-fixes.css">
+    <link rel="stylesheet" href="../css/button-overrides.css">
+  <style>
+    /* Invoice specific styling */
+    .invoice-wrapper { max-width:900px; margin:24px auto; background:white; padding:28px; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,0.08); position:relative; }
+    .company-logo { display:flex; gap:16px; align-items:center; }
+    .company-logo img { width:84px; height:84px; object-fit:contain; }
+    .company-details { font-size:0.95rem; color:var(--dark-gray); }
+    .invoice-meta { text-align:right; }
+    .invoice-title { font-size:1.6rem; color:var(--primary-pink); margin-bottom:6px; }
+    .line-items { margin-top:18px; }
+    .line-items table thead th { background:transparent; }
+    .total-row { font-weight:800; font-size:1.15rem; color:var(--primary-pink); }
+    .stamp { position:absolute; right:40px; top:140px; opacity:0.06; font-size:6rem; color:var(--primary-pink); transform:rotate(-18deg); pointer-events:none; }
+    .download-actions { display:flex; gap:10px; justify-content:flex-end; margin-bottom:12px; }
+    @media print { body { background: white; } .dashboard-container, .sidebar, .top-navbar { display:none !important } .invoice-wrapper { box-shadow:none; border-radius:0; margin:0; width:100%; } }
+  </style>
+  <style>
+    /* Ensure invoice page uses full width without side/top nav */
+    .dashboard-container { display: block; }
+    .main-content { padding-top: 0; }
+    /* Keep print behaviour that hides nav/sidebars */
+    @media print { body { background: white; } .dashboard-container, .sidebar, .top-navbar { display:none !important } .invoice-wrapper { box-shadow:none; border-radius:0; margin:0; width:100%; } }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <main class="main-content">
+      <div class="download-actions">
+        <button class="btn btn-outline" onclick="window.close()">Close</button>
+        <button class="btn btn-primary" id="printAllBtn">Print All / Download</button>
+      </div>
+
+      <div id="invoicesContainer">
+        <!-- JS will populate one or more invoice wrappers here -->
+      </div>
+    </main>
+  </div>
+  <script>
+    // Render invoices/receipts. If ?client=Name is present, render receipts for all matching payments in localStorage (paymentsReceived)
+    (function(){
+      function fmt(v){ return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(v); }
+      const url = new URL(window.location.href);
+      const client = url.searchParams.get('client');
+      const container = document.getElementById('invoicesContainer');
+
+      function buildInvoiceHTML(out){
+        const stamp = `<div class="invoice-wrapper" style="margin-bottom:22px">`;
+        const header = `
+          <div class="invoice-wrapper">
+            <div class="stamp">COMPANY</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+              <div class="company-logo">
+                <img src="../assets/logo.png" alt="Company logo" onerror="this.style.display='none'" />
+                <div>
+                  <div style="font-weight:800;font-size:1.1rem">Pink Events Co.</div>
+                  <div class="company-details">123 Market Street, Suite 4<br/>Citytown, ST 12345<br/>support@pinkevents.co | +1 (555) 123-4567</div>
+                </div>
+              </div>
+              <div class="invoice-meta">
+                <div class="invoice-title">RECEIPT</div>
+                <div>Receipt #: <strong>${out.invoiceNumber}</strong></div>
+                <div>Date: <span>${out.date}</span></div>
+              </div>
+            </div>
+            <hr style="margin:16px 0;border:none;border-top:1px solid var(--medium-gray)">
+            <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+              <div>
+                <div style="font-weight:700">Bill To</div>
+                <div>${out.billToName}</div>
+                <div class="small-muted">${out.billToEmail||''}</div>
+                <div class="small-muted" style="margin-top:8px">${out.billToAddress||''}</div>
+              </div>
+              <div>
+                <div style="font-weight:700">Event</div>
+                <div>${out.eventName}</div>
+                <div class="small-muted">${out.eventDate||''}</div>
+              </div>
+            </div>
+            <div class="line-items">
+              <table style="width:100%;border-collapse:collapse;margin-top:14px">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;padding:12px 8px">Description</th>
+                    <th style="text-align:left;padding:12px 8px">Qty</th>
+                    <th style="text-align:right;padding:12px 8px">Unit</th>
+                    <th style="text-align:right;padding:12px 8px">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${ (out.items||[]).map(it=>`<tr><td style="padding:12px 8px">${it.desc}</td><td style="padding:12px 8px">${it.qty}</td><td style="text-align:right;padding:12px 8px">${fmt(it.unit)}</td><td style="text-align:right;padding:12px 8px">${fmt(it.qty*it.unit)}</td></tr>`).join('') }
+                </tbody>
+                <tfoot>
+                  <tr><td colspan="3" style="text-align:right;padding:12px 8px">Subtotal</td><td style="text-align:right;padding:12px 8px">${fmt(out.subtotal||0)}</td></tr>
+                  <tr><td colspan="3" style="text-align:right;padding:12px 8px">Tax</td><td style="text-align:right;padding:12px 8px">${fmt(out.tax||0)}</td></tr>
+                  <tr class="total-row"><td colspan="3" style="text-align:right;padding:12px 8px">Total</td><td style="text-align:right;padding:12px 8px">${fmt(out.total||0)}</td></tr>
+                </tfoot>
+              </table>
+            </div>
+            <div style="margin-top:18px"><div class="form-hint">Notes</div><div class="small-muted">${out.notes||'Thank you for your payment.'}</div></div>
+          </div>
+        `;
+        return header;
+      }
+
+      if (client) {
+        // try to pull paymentsReceived from localStorage
+        let payments = [];
+        try { payments = JSON.parse(localStorage.getItem('paymentsReceived') || '[]'); } catch(e){ payments = []; }
+        const matches = payments.filter(p => (p.clientName && p.clientName.toLowerCase().includes(client.toLowerCase())) || (p.clientEmail && p.clientEmail.toLowerCase().includes(client.toLowerCase())) );
+        if (matches.length) {
+          matches.forEach((p, idx)=>{
+            const subtotal = p.amount || 0;
+            const tax = 0;
+            const total = subtotal + tax;
+            const out = {
+              invoiceNumber: p.id || ('RCPT-'+(idx+1)),
+              date: p.date || (new Date()).toISOString().slice(0,10),
+              billToName: p.clientName || client,
+              billToEmail: p.clientEmail || '',
+              billToAddress: p.location || '',
+              eventName: p.serviceName || p.description || 'Service',
+              eventDate: p.date || '',
+              items: [ { desc: p.description || p.serviceName || 'Service', qty:1, unit: subtotal } ],
+              subtotal, tax, total, notes: p.notes || ''
+            };
+            container.insertAdjacentHTML('beforeend', buildInvoiceHTML(out));
+          });
+        } else {
+          // no payments found for client — silently render a sample receipt
+          const sample = { invoiceNumber:'SAMPLE-1', date:(new Date()).toISOString().slice(0,10), billToName:client, billToEmail:'', billToAddress:'', eventName:'Sample Service', eventDate:'', items:[{desc:'Sample',qty:1,unit:1200}], subtotal:1200, tax:0, total:1200 };
+          container.insertAdjacentHTML('beforeend', buildInvoiceHTML(sample));
+        }
+      } else {
+        // if no client query, fallback to single sample invoice (earlier behavior)
+        const sample = { invoiceNumber:'INV-0001', date:(new Date()).toISOString().slice(0,10), billToName:'Client Name', billToEmail:'client@example.com', billToAddress:'Address', eventName:'Service', eventDate:'Date', items:[{desc:'Service Example',qty:1,unit:1200}], subtotal:1200, tax:0, total:1200 };
+        container.insertAdjacentHTML('beforeend', buildInvoiceHTML(sample));
+      }
+
+      // Print all button
+      document.getElementById('printAllBtn').addEventListener('click', function(){ window.print(); });
+
+    })();
+
+    // If paymentId provided, prefer rendering a single detailed receipt
+    (function(){
+      const url = new URL(window.location.href);
+      const paymentId = url.searchParams.get('paymentId');
+      if (!paymentId) return;
+      try {
+        const payments = JSON.parse(localStorage.getItem('paymentsReceived')||'[]');
+        const p = payments.find(x=>x.id==paymentId);
+        if (!p) return; // let earlier logic handle
+
+        // compute paid so far and balance for this client/service
+        const allPayments = payments.filter(x=> (x.clientEmail && p.clientEmail && x.clientEmail===p.clientEmail) || (x.clientName && p.clientName && x.clientName===p.clientName));
+        const totalPaid = allPayments.reduce((s,it)=>s + (Number(it.amount)||0), 0);
+        const totalDue = Number(p.totalDue || p.amount || 0);
+        const balance = Math.max(0, totalDue - totalPaid);
+
+        const detail = {
+          invoiceNumber: p.id || paymentId,
+          date: p.date || (new Date()).toISOString().slice(0,10),
+          billToName: p.clientName || p.client || '',
+          billToEmail: p.clientEmail || '',
+          billToAddress: p.location || '',
+          eventName: p.serviceName || p.description || '',
+          eventDate: p.date || '',
+          items: [ { desc: p.description || p.serviceName || 'Service', qty:1, unit: Number(p.amount)||0 } ],
+          subtotal: Number(p.amount)||0,
+          tax: Number(p.tax)||0,
+          total: totalPaid,
+          notes: p.notes || ''
+        };
+
+        // Render single detailed receipt (replace container)
+        const container = document.getElementById('invoicesContainer');
+        container.innerHTML = '';
+        container.insertAdjacentHTML('beforeend', buildInvoiceHTML(detail));
+
+        // append a small summary card for totals
+        const summaryHtml = `<div class="card mt-12"><div class="card-title">Payment Summary</div><div style="display:flex;gap:18px;margin-top:10px"><div class="card" style="padding:12px"><div class="form-hint">Total Due</div><div style="font-weight:700">${new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(totalDue)}</div></div><div class="card" style="padding:12px"><div class="form-hint">Total Paid</div><div style="font-weight:700">${new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(totalPaid)}</div></div><div class="card" style="padding:12px"><div class="form-hint">Balance Remaining</div><div style="font-weight:700;color:var(--danger)">${new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(balance)}</div></div></div></div>`;
+        container.insertAdjacentHTML('beforeend', summaryHtml);
+
+      } catch(e){ console.warn('paymentId render error',e); }
+    })();
+  </script>
+</body>
+</html>

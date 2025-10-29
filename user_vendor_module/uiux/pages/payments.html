@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Payments & Transactions | Vendor Dashboard</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" href="../css/style.css">
+	<link rel="stylesheet" href="../css/sidebar-submenu.css">
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<style>
+		:root{
+			/* theme tokens (blue) - legacy names kept for compatibility */
+			--primary-pink:#1E88E5;
+			--dark-pink:#115293;
+			--light-gray:#f3f4f6;
+			--muted-gray:#9aa1a6;
+			--card-bg:#ffffff;
+			--box-shadow: 0 8px 24px rgba(10,10,20,0.06);
+			--text:#2f3b45;
+		}
+		body{font-family: 'Poppins', system-ui, sans-serif;background:#fafafa;color:var(--text)}
+		.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+		.summary-card{
+			padding:20px;
+			border-radius:12px;
+			background:var(--card-bg);
+			box-shadow:var(--box-shadow);
+			display:flex;
+			flex-direction:column;
+			justify-content:space-between;
+			transition: transform 0.2s ease, box-shadow 0.2s ease;
+			cursor: default;
+		}
+		.summary-card:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 12px 32px rgba(10,10,20,0.12);
+		}
+		.summary-card .label{
+			font-size:13px;
+			color:var(--muted-gray);
+			font-weight: 500;
+			margin-bottom: 8px;
+		}
+		.summary-card .value{
+			font-size:24px;
+			font-weight:700;
+			color:var(--primary-pink);
+			letter-spacing: -0.5px;
+		}
+
+		.card{
+			background:var(--card-bg);
+			border-radius:16px;
+			padding:24px;
+			box-shadow:0 8px 24px rgba(20,20,30,0.06);
+			transition: box-shadow 0.3s ease;
+		}
+		.card:hover {
+			box-shadow:0 12px 32px rgba(20,20,30,0.08);
+		}
+		.card-title{
+			font-size:1.2rem;
+			margin:0;
+			color:var(--text);
+			font-weight:700;
+			letter-spacing: -0.3px;
+		}
+
+		/* Form controls */
+		.form-control {
+			width: 100%;
+			padding: 12px;
+			border: 1.5px solid #e0e4e8;
+			border-radius: 10px;
+			font-size: 0.95rem;
+			transition: all 0.2s ease;
+			background: #fff;
+		}
+		.form-control:hover {
+			border-color: #d0d4d8;
+		}
+		.form-control:focus {
+			outline: none;
+			border-color: var(--primary-pink)!important;
+			box-shadow: 0 0 0 4px rgba(30,136,229,0.08);
+		}
+		.form-group label {
+			color: var(--muted-gray);
+			font-weight: 600;
+			font-size: 0.9rem;
+			margin-bottom: 6px;
+			display: block;
+		}
+
+		/* Filter Bar */
+		.filter-bar {
+			display: flex;
+			gap: 8px;
+			align-items: center;
+			flex-wrap: wrap;
+			background: #f8f9fb;
+			padding: 6px;
+			border-radius: 12px;
+		}
+		.period-btn {
+			padding: 10px 16px;
+			border-radius: 8px;
+			border: 1.5px solid transparent;
+			background: transparent;
+			cursor: pointer;
+			color: var(--text);
+			font-weight: 500;
+			transition: all 0.2s ease;
+		}
+		.period-btn:hover {
+			background: rgba(30,136,229,0.04);
+			color: var(--primary-pink);
+		}
+.period-btn.active {
+            background: linear-gradient(90deg,var(--primary-pink),#ff9bbf);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(30,136,229,0.2);
+        }		@media (max-width:980px){.dashboard-content{padding:12px}.side-panel{width:100%}.dashboard-container{flex-direction:column}}
+
+		/* Status badges */
+		.status-badge {
+			display: inline-flex;
+			align-items: center;
+			padding: 6px 12px;
+			border-radius: 999px;
+			font-weight: 600;
+			font-size: 0.85rem;
+			transition: transform 0.2s ease;
+		}
+		.status-badge.confirmed {
+			background: linear-gradient(to right, #e6ffef, #dcfff7);
+			color: #0d8a4f;
+		}
+		.status-badge.pending {
+			background: linear-gradient(to right, #fff4f7, #ffe4eb);
+			color: #e83d6f;
+		}
+		.status-badge:hover {
+			transform: translateY(-1px);
+		}
+
+		/* Table improvements */
+		.table-container {
+			overflow-x: auto;
+			border-radius: 12px;
+			background: #fff;
+			margin: 0 -1px;
+		}
+		.table-container table {
+			width: 100%;
+			border-collapse: separate;
+			border-spacing: 0;
+		}
+		.table-container thead th {
+			background: #fbfdff;
+			color: var(--muted-gray);
+			font-weight: 600;
+			padding: 16px;
+			text-align: left;
+			border-bottom: 1px solid #f0f3f5;
+			font-size: 0.9rem;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+		}
+		.table-container tbody td {
+			padding: 16px;
+			border-bottom: 1px solid #f4f6f8;
+			vertical-align: middle;
+			color: var(--text);
+			font-size: 0.95rem;
+			transition: background-color 0.15s ease;
+		}
+		.table-container tbody tr:hover {
+			background: #fafbff;
+		}
+		.table-container tbody tr:last-child td {
+			border-bottom: none;
+		}
+		.table-container tbody tr td .client-info {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		/* Buttons */
+		.btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			border-radius: 10px;
+			padding: 12px 20px;
+			font-weight: 600;
+			border: 1.5px solid transparent;
+			cursor: pointer;
+			transition: all 0.2s ease;
+			font-size: 0.95rem;
+		}
+		.btn-sm {
+			padding: 8px 14px;
+			font-size: 0.85rem;
+		}
+		.btn-primary {
+			background: linear-gradient(135deg, var(--primary-pink), var(--dark-pink));
+			color: white;
+			box-shadow: 0 4px 12px rgba(30,136,229,0.2);
+		}
+		.btn-primary:hover {
+			transform: translateY(-1px);
+			box-shadow: 0 6px 16px rgba(30,136,229,0.25);
+		}
+		.btn-outline {
+			background: transparent;
+			border: 1.5px solid #e6ecf0;
+			color: var(--text);
+		}
+		.btn-outline:hover {
+			background: #f8f9fb;
+			border-color: #d0d4d8;
+		}
+		.btn-outline.btn-sm {
+			padding: 8px 14px;
+		}
+		.btn-primary:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+			transform: none;
+		}
+
+		.table-actions {
+			display: flex;
+			gap: 8px;
+			white-space: nowrap;
+		}
+
+		.text-muted {
+			color: var(--muted-gray);
+			font-size: 0.95rem;
+		}
+
+		/* Transitions */
+		.dashboard-content {
+			animation: fadeIn 0.3s ease;
+		}
+		@keyframes fadeIn {
+			from { opacity: 0; transform: translateY(10px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+	</style>
+</head>
+<body>
+	<div class="dashboard-container">
+		<aside class="sidebar">
+			<div class="sidebar-header"><h3>Event Vendor</h3></div>
+	  <ul class="sidebar-menu">
+				<li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+				<li class="has-submenu active">
+					<a href="#"><i class="fas fa-credit-card"></i><span>Finance</span></a>
+					<ul class="submenu">
+						<li><a href="payments.html" class="active"><i class="fas fa-money-bill"></i><span>Payments & Transactions</span></a></li>
+						<li><a href="expenses.html"><i class="fas fa-file-invoice-dollar"></i><span>Expenses</span></a></li>
+						<li><a href="subscription.html"><i class="fas fa-star"></i><span>Subscriptions</span></a></li>
+						<li><a href="payout-settings.html"><i class="fas fa-credit-card"></i><span>Accepted Payment Methods</span></a></li>
+					</ul>
+				</li>
+				<li class="has-submenu">
+					<a href="#"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+					<ul class="submenu">
+						<li><a href="analytics.html"><i class="fas fa-chart-bar"></i><span>Performance Metrics</span></a></li>
+						<li><a href="service-performance.html"><i class="fas fa-chart-pie"></i><span>Service Performance</span></a></li>
+					</ul>
+				</li>
+				<li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+				<li><a href="calendar.html"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+				<li><a href="bookings.html"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+				<li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+				<li><a href="tickets.html"><i class="fas fa-life-ring"></i><span>Support</span></a></li>
+				<li><a href="#" onclick="return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+			</ul>
+		</aside>
+
+		<main class="main-content">
+			<nav class="top-navbar">
+				<button class="sidebar-toggle d-md-none">
+					<i class="fas fa-bars"></i>
+				</button>
+				
+				<div class="search-bar">
+					<i class="fas fa-search"></i>
+					<input type="text" placeholder="Search payments, clients or notes...">
+				</div>
+				
+				<div class="user-menu">
+					<a href="tickets.html" class="nav-link" style="display: flex; align-items: center; gap: 8px; padding: 0 16px; color: inherit; text-decoration: none;">
+						<i class="fas fa-life-ring"></i>
+						<span>Support</span>
+					</a>
+					<div class="notification-icon">
+						<i class="fas fa-bell"></i>
+						<span class="notification-badge">3</span>
+						<div class="notification-dropdown">
+							<!-- Notification items would go here -->
+						</div>
+					</div>
+					<div class="user-profile">
+						<div class="user-avatar">
+							<img src="https://randomuser.me/api/portraits/women/65.jpg" alt="User Avatar">
+						</div>
+						<span class="user-name">Jane Smith</span>
+					</div>
+				</div>
+			</nav>
+
+			<div class="dashboard-content" style="display:grid;grid-template-columns:1fr;gap:20px;">
+				<div>
+					<div class="content-header" style="display:flex;justify-content:space-between;align-items:center">
+						<div>
+							<h1>Payments & Transactions</h1>
+							<div class="booking-meta">Overview of earnings, payouts and spendings</div>
+						</div>
+						<div style="display:flex;gap:8px;align-items:center">
+							<button class="btn btn-outline" id="exportReportBtn">Export CSV</button>
+							<button class="btn btn-primary" id="requestNewPaymentBtn">+ Request Payment</button>
+						</div>
+					</div>
+
+					<div class="mt-12 summary-grid" id="summaryCards">
+						<!-- JS populates cards: Total Earnings, Upcoming Payouts, Amounts Received, Spendings, Profits -->
+					</div>
+
+					<div class="mt-16">
+						<div class="card">
+							<h2 class="card-title">Revenue vs Expenses</h2>
+							<div class="chart-container mt-12" style="height:300px"><canvas id="revExpChart"></canvas></div>
+						</div>
+					</div>
+
+					<div class="card mt-16">
+						<div style="display:flex;justify-content:space-between;align-items:center">
+							<h2 class="card-title">Payments History</h2>
+							<div class="filter-bar">
+								<div class="period-btn" data-period="week">Week</div>
+								<div class="period-btn active" data-period="month">Month</div>
+								<div class="period-btn" data-period="year">Year</div>
+								<div class="period-btn" id="customRangeBtn">Custom</div>
+								<input type="date" id="filterStart" style="display:none;margin-left:8px" />
+								<input type="date" id="filterEnd" style="display:none;margin-left:4px" />
+							</div>
+						</div>
+
+						<div class="table-container mt-12">
+							<table>
+								<thead>
+									<tr><th>Date</th><th>Transaction ID</th><th>Client</th><th>Type</th><th>Amount</th><th>Status</th><th>Receipt</th></tr>
+								</thead>
+								<tbody id="clientPaymentsTable"><tr><td colspan="7" class="text-muted">No payments recorded.</td></tr></tbody>
+							</table>
+						</div>
+					</div>
+
+					<div class="card mt-16">
+						<h3 class="card-title">Upcoming Payments</h3>
+						<div class="table-container mt-12">
+							<table>
+								<thead>
+									<tr>
+										<th>Event Date</th>
+										<th>Client</th>
+										<th>Service</th>
+										<th>Due Date</th>
+										<th>Amount</th>
+										<th>Action</th>
+									</tr>
+								</thead>
+								<tbody id="upcomingPaymentsTable">
+									<tr><td colspan="6" class="text-muted">No upcoming payments</td></tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+
+
+					<!-- Expenses History -->
+					<div class="card mt-16">
+						<h3 class="card-title">Expenses History</h3>
+						<div class="table-container mt-8">
+							<table>
+								<thead>
+									<tr>
+										<th>Date</th>
+										<th>Description</th>
+										<th>Amount</th>
+										<th></th>
+									</tr>
+								</thead>
+								<tbody id="expensesTbody">
+									<tr><td colspan="4" class="text-muted">No expenses yet.</td></tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+                
+			</div>
+		</main>
+	</div>
+
+	<!-- Request Payment Modal -->
+	<div id="requestPaymentModal" class="modal" aria-hidden="true" style="display:none;">
+		<div class="modal-content card" role="dialog">
+			<form id="paymentRequestForm">
+				<div class="modal-header"><h2 id="requestPaymentTitle">Request Payment</h2><button type="button" class="close-btn">×</button></div>
+				<div class="modal-body">
+					<div class="form-group"><label class="form-hint">Client</label><input id="reqClient" class="form-control" placeholder="Client name" /></div>
+					<div class="form-group mt-8"><label class="form-hint">Amount</label><div class="input-group"><span class="input-group-text">$</span><input id="reqAmount" class="form-control" placeholder="0.00" /></div></div>
+					<div class="form-group mt-8"><label class="form-hint">Due Date</label><input id="reqDue" type="date" class="form-control" /></div>
+					<div class="form-group mt-8"><label class="form-hint">Note</label><textarea id="reqNote" class="form-control" rows="3"></textarea></div>
+				</div>
+				<div class="modal-footer"><button type="button" class="btn btn-outline close-btn">Cancel</button><button type="submit" class="btn btn-primary">Send Request</button></div>
+			</form>
+		</div>
+	</div>
+
+	<script src="../js/dashboard.js"></script>
+	<script>
+		// small helpers
+		function moneyToNumber(str){ if (!str) return 0; return Number(String(str).replace(/[^0-9.-]+/g,'')) || 0; }
+		function formatMoney(n){ return '$' + Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+		document.addEventListener('DOMContentLoaded', function(){
+			// load data
+			let payments = [];
+			try { payments = JSON.parse(localStorage.getItem('paymentsReceived') || '[]'); } catch(e){ payments = []; }
+			const pending = JSON.parse(localStorage.getItem('pendingPayments') || '[]');
+			const expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
+			let upcoming = JSON.parse(localStorage.getItem('upcomingPayouts') || '[]');
+
+			// seed sample payments if empty (non-destructive)
+			if (!payments || payments.length === 0) {
+				const demo = [
+					{ id:'pay-001', date: new Date().toISOString(), payer:'Sarah Johnson', description:'Initial deposit', amount:5000, methodLabel:'Card', status:'paid' },
+					{ id:'pay-002', date: new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString(), payer:'Alex Lee', description:'Event payment', amount:3750, methodLabel:'Bank Transfer', status:'paid' },
+					{ id:'pay-003', date: new Date(new Date().setMonth(new Date().getMonth()-2)).toISOString(), payer:'Michael Chen', description:'Wedding package', amount:8500, methodLabel:'Bank Transfer', status:'paid' },
+					{ id:'pay-004', date: new Date(new Date().setMonth(new Date().getMonth()-2)).toISOString(), payer:'Emily Rodriguez', description:'Birthday event', amount:2800, methodLabel:'Card', status:'paid' },
+					{ id:'pay-005', date: new Date(new Date().setMonth(new Date().getMonth()-3)).toISOString(), payer:'David Kim', description:'Corporate event', amount:6200, methodLabel:'Bank Transfer', status:'paid' }
+				];
+				if (!localStorage.getItem('paymentsReceived')) { payments = demo; localStorage.setItem('paymentsReceived', JSON.stringify(demo)); }
+			}
+
+				// seed upcoming payments demo if missing
+				if (!upcoming || upcoming.length === 0) {
+					const demoUp = [
+						{ 
+							id: 'up-001',
+							eventDate: new Date(new Date().setDate(new Date().getDate()+14)).toISOString(),
+							client: 'Jennifer Smith',
+							service: 'Wedding Photography',
+							dueDate: new Date(new Date().setDate(new Date().getDate()+7)).toISOString(),
+							amount: 3500
+						},
+						{
+							id: 'up-002',
+							eventDate: new Date(new Date().setDate(new Date().getDate()+21)).toISOString(),
+							client: 'Marcus Wilson',
+							service: 'Corporate Event',
+							dueDate: new Date(new Date().setDate(new Date().getDate()+10)).toISOString(),
+							amount: 2800
+						},
+						{
+							id: 'up-003',
+							eventDate: new Date(new Date().setDate(new Date().getDate()+30)).toISOString(),
+							client: 'Sophie Chen',
+							service: 'Birthday Party',
+							dueDate: new Date(new Date().setDate(new Date().getDate()+15)).toISOString(),
+							amount: 1500
+						},
+						{
+							id: 'up-004',
+							eventDate: new Date(new Date().setDate(new Date().getDate()+45)).toISOString(),
+							client: 'Robert Garcia',
+							service: 'Engagement Shoot',
+							dueDate: new Date(new Date().setDate(new Date().getDate()+20)).toISOString(),
+							amount: 950
+						}
+					];
+					if (!localStorage.getItem('upcomingPayouts')){ upcoming = demoUp; localStorage.setItem('upcomingPayouts', JSON.stringify(demoUp)); }
+				}
+
+			// summaries
+			function computeSummaries(){
+				const totalEarnings = payments.reduce((s,p)=> s + (moneyToNumber(p.amount)||p.amount||0), 0);
+				const amountsReceived = totalEarnings; // alias
+				const totalExpenses = expenses.reduce((s,e)=> s + (moneyToNumber(e.amount)||e.amount||0), 0);
+				const profits = totalEarnings - totalExpenses;
+				const upcomingPayouts = upcoming.reduce((s,u)=> s + (moneyToNumber(u.amount)||u.amount||0), 0);
+				return { totalEarnings, amountsReceived, totalExpenses, profits, upcomingPayouts };
+			}
+
+			function renderSummaryCards(){
+				const s = computeSummaries();
+				const el = document.getElementById('summaryCards');
+				el.innerHTML = `
+					<div class="summary-card"><div class="label">Total Earnings</div><div class="value">${formatMoney(s.totalEarnings)}</div></div>
+					<div class="summary-card"><div class="label">Upcoming Payouts</div><div class="value">${formatMoney(s.upcomingPayouts)}</div></div>
+					<div class="summary-card"><div class="label">Amounts Received</div><div class="value">${formatMoney(s.amountsReceived)}</div></div>
+					<div class="summary-card"><div class="label">Spendings</div><div class="value">${formatMoney(s.totalExpenses)}</div></div>
+					<div class="summary-card"><div class="label">Profits</div><div class="value">${formatMoney(s.profits)}</div></div>
+				`;
+			}
+
+			// render payments table
+			function renderPayments(){
+				const tbody = document.getElementById('clientPaymentsTable'); tbody.innerHTML = '';
+				if (!payments || payments.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="text-muted">No payments recorded.</td></tr>'; return; }
+				payments.slice().reverse().forEach(p => {
+					const tr = document.createElement('tr');
+					const statusClass = (p.status === 'paid' || p.status === 'confirmed') ? 'confirmed' : 'pending';
+					tr.innerHTML = `
+						<td>${new Date(p.date).toLocaleDateString()}</td>
+						<td>${p.id||''}</td>
+						<td>${p.payer||'Client'}</td>
+						<td>${p.description||p.methodLabel||'Payment'}</td>
+						<td>${formatMoney(p.amount)}</td>
+						<td><span class="status-badge ${statusClass}">${p.status||'paid'}</span></td>
+						<td><a class="btn btn-outline btn-sm" href="../pages/receipt.html?paymentId=${encodeURIComponent(p.id||'')}&client=${encodeURIComponent(p.payer||'')}">Receipt</a></td>
+					`;
+					tbody.appendChild(tr);
+				});
+			}
+
+			// render pending
+
+				function renderUpcoming(){ 
+				const tbody = document.getElementById('upcomingPaymentsTable'); 
+				tbody.innerHTML = '';
+				if(!upcoming || upcoming.length === 0){ 
+					tbody.innerHTML = '<tr><td colspan="6" class="text-muted">No upcoming payments</td></tr>'; 
+					return; 
+				} 
+				upcoming.sort((a,b) => new Date(a.eventDate) - new Date(b.eventDate)).forEach(u => {
+					const tr = document.createElement('tr');
+					tr.innerHTML = `
+						<td>${new Date(u.eventDate).toLocaleDateString()}</td>
+						<td>${u.client}</td>
+						<td>${u.service}</td>
+						<td>${new Date(u.dueDate).toLocaleDateString()}</td>
+						<td>${formatMoney(u.amount)}</td>
+						<td><button class="btn btn-primary btn-sm" onclick="remindPayment('${u.id}')">Remind</button></td>
+					`;
+					tbody.appendChild(tr);
+				});
+			}
+
+			// Add remind payment function
+			function remindPayment(id) {
+				const payment = upcoming.find(u => u.id === id);
+				if (payment) {
+					alert(`Payment reminder will be sent to ${payment.client} for ${payment.service}\nAmount: ${formatMoney(payment.amount)}\nDue Date: ${new Date(payment.dueDate).toLocaleDateString()}`);
+				}
+			}
+
+				function renderPending(){ const tb = document.getElementById('pendingPaymentsTbody'); tb.innerHTML=''; if (!pending || pending.length===0){ tb.innerHTML = '<tr><td colspan="3" class="text-muted">No pending requests.</td></tr>'; return; } pending.slice().reverse().forEach(r=>{ const tr = document.createElement('tr'); tr.innerHTML = `<td>${new Date(r.date).toLocaleDateString()}</td><td>${formatMoney(r.amount)}</td><td><button class="btn btn-outline btn-sm cancel-pending" data-id="${r.id}">Cancel</button></td>`; tb.appendChild(tr); }); }
+
+			// render expenses
+			function renderExpenses(){ const tb = document.getElementById('expensesTbody'); tb.innerHTML=''; if (!expenses || expenses.length===0){ tb.innerHTML = '<tr><td colspan="4" class="text-muted">No expenses yet.</td></tr>'; return; } expenses.slice().reverse().forEach(e=>{ const tr = document.createElement('tr'); tr.innerHTML = `<td>${new Date(e.date).toLocaleDateString()}</td><td>${e.desc||''}</td><td>${formatMoney(e.amount)}</td><td><button class="btn btn-outline btn-sm del-expense" data-id="${e.id}">Delete</button></td>`; tb.appendChild(tr); }); }
+
+			// build monthly series for chart (last 6 months + 3 projection simple)
+			function monthlySeries(){
+				const months = [], labels = [];
+				const now = new Date();
+				for (let i=5;i>=0;i--){ const d = new Date(now.getFullYear(), now.getMonth()-i,1); labels.push(d.toLocaleString('en-US',{month:'short'})); months.push(d); }
+				const rev = labels.map((_,i)=>{ const m=months[i]; const start=new Date(m.getFullYear(),m.getMonth(),1); const end=new Date(m.getFullYear(),m.getMonth()+1,1); return payments.reduce((s,p)=>{ const pd=new Date(p.date); if(pd>=start && pd<end) return s + (moneyToNumber(p.amount)||p.amount||0); return s; },0); });
+				const exp = labels.map((_,i)=>{ const m=months[i]; const start=new Date(m.getFullYear(),m.getMonth(),1); const end=new Date(m.getFullYear(),m.getMonth()+1,1); return expenses.reduce((s,e)=>{ const ed=new Date(e.date); if(ed>=start && ed<end) return s + (moneyToNumber(e.amount)||e.amount||0); return s; },0); });
+				// projection: carry forward last month trend
+				const lastRev = rev[rev.length-1] || 0; const lastExp = exp[exp.length-1] || 0; const projLabels = []; const projRev=[]; const projExp=[]; for(let i=1;i<=3;i++){ const d=new Date(now.getFullYear(), now.getMonth()+i,1); projLabels.push(d.toLocaleString('en-US',{month:'short'})); projRev.push(Math.max(0, lastRev)); projExp.push(Math.max(0, lastExp)); }
+				return { labels: labels.concat(projLabels), rev: rev.concat(projRev), exp: exp.concat(projExp) };
+			}
+
+			// draw chart
+			let chart=null;
+			function drawChart(){ const ctx=document.getElementById('revExpChart').getContext('2d'); const series=monthlySeries(); if(chart) chart.destroy(); chart=new Chart(ctx,{ type:'line', data:{ labels:series.labels, datasets:[ { label:'Revenue', data:series.rev, borderColor: 'rgba(30,136,229,1)', backgroundColor:'rgba(30,136,229,0.12)', tension:0.2 }, { label:'Expenses', data:series.exp, borderColor: 'rgba(220,53,69,1)', backgroundColor:'rgba(220,53,69,0.08)', tension:0.2 } ] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}} }}); }
+
+			// initial
+			renderSummaryCards(); drawChart(); renderPayments(); renderPending(); renderExpenses(); renderUpcoming();
+
+			// add expense
+			document.getElementById('addExpenseBtn').addEventListener('click', function(e){ e.preventDefault(); const desc=document.getElementById('expenseDesc').value.trim(); const amt=moneyToNumber(document.getElementById('expenseAmount').value); const date=document.getElementById('expenseDate').value || new Date().toISOString(); if(!desc||!amt){ alert('Please enter an expense description and amount.'); return; } const entry={ id:'exp-'+Date.now(), desc, amount:amt, date }; expenses.push(entry); localStorage.setItem('expenses', JSON.stringify(expenses)); renderExpenses(); renderSummaryCards(); drawChart(); document.getElementById('expenseDesc').value=''; document.getElementById('expenseAmount').value=''; document.getElementById('expenseDate').value=''; });
+
+			// delegated actions: delete expense, cancel pending
+			document.addEventListener('click', function(e){ const del=e.target.closest('.del-expense'); if(del){ const id=del.getAttribute('data-id'); const ix=expenses.findIndex(x=>x.id===id); if(ix>-1) expenses.splice(ix,1); localStorage.setItem('expenses', JSON.stringify(expenses)); renderExpenses(); renderSummaryCards(); drawChart(); return; } const cancel=e.target.closest('.cancel-pending'); if(cancel){ const id=cancel.getAttribute('data-id'); const ix=pending.findIndex(x=>x.id===id); if(ix>-1) pending.splice(ix,1); localStorage.setItem('pendingPayments', JSON.stringify(pending)); renderPending(); renderSummaryCards(); return; } const cancelUp = e.target.closest('.cancel-upcoming'); if(cancelUp){ const id=cancelUp.getAttribute('data-id'); const ix=upcoming.findIndex(x=>x.id===id); if(ix>-1) upcoming.splice(ix,1); localStorage.setItem('upcomingPayouts', JSON.stringify(upcoming)); renderUpcoming(); renderSummaryCards(); return; } });
+
+			// export CSV
+			document.getElementById('exportReportBtn').addEventListener('click', function(){ const rows=[['type','date','client_or_desc','amount','status_or_note']]; payments.forEach(p=> rows.push(['payment', p.date, p.payer||'', p.amount, p.status||''])); expenses.forEach(e=> rows.push(['expense', e.date, e.desc, e.amount, ''])); const csv = rows.map(r=> r.map(v=> '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'); const blob=new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='finance-report.csv'; a.click(); URL.revokeObjectURL(url); });
+
+			// request payment modal wiring
+			(function(){ const modal=document.getElementById('requestPaymentModal'); const form=document.getElementById('paymentRequestForm'); function open(){ modal.style.display='flex'; modal.classList.add('show'); document.body.classList.add('modal-open'); } function close(){ modal.style.display='none'; modal.classList.remove('show'); document.body.classList.remove('modal-open'); } document.getElementById('requestNewPaymentBtn').addEventListener('click', open); modal.querySelectorAll('.close-btn').forEach(b=>b.addEventListener('click', close)); modal.addEventListener('click', function(e){ if(e.target===modal) close(); }); form.addEventListener('submit', function(e){ e.preventDefault(); const client=document.getElementById('reqClient').value||'Client'; const amt=moneyToNumber(document.getElementById('reqAmount').value); const due=document.getElementById('reqDue').value||''; const note=document.getElementById('reqNote').value||''; if(!amt){ alert('Enter amount'); return; } const req={ id:'req-'+Date.now(), client, amount:amt, dueDate:due, paymentType:'request', date:new Date().toISOString(), note }; pending.push(req); localStorage.setItem('pendingPayments', JSON.stringify(pending)); renderPending(); renderSummaryCards(); close(); form.reset(); }); })();
+		});
+	</script>
+</body>
+</html>
+

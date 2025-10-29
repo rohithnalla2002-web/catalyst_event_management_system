@@ -1,0 +1,209 @@
+/* Payout Settings Page Styles */
+
+.payout-settings-header {
+  margin-bottom: 24px;
+}
+
+.payout-settings-title {
+  font-size: 1.8rem;
+  margin: 0 0 8px 0;
+  color: #2a2f45;
+  font-weight: 700;
+}
+
+.payout-settings-description {
+  color: #6b7280;
+  margin: 0;
+}
+
+.payout-settings-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 20px;
+}
+
+.payout-settings-form-card {
+  padding: 24px;
+  margin-bottom: 24px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+
+.payout-settings-form-title {
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #2a2f45;
+}
+
+.payout-settings-form-group {
+  margin-bottom: 16px;
+}
+
+.payout-settings-form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #6b7280;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.payout-settings-form-select {
+  width: 100%;
+  padding: 12px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  cursor: pointer;
+}
+
+.payout-settings-form-input {
+  width: 100%;
+  padding: 12px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+.payout-settings-submit-btn {
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #1E88E5, #115293);
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.payout-settings-methods-card {
+  padding: 24px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+
+.payout-settings-methods-title {
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #2a2f45;
+}
+
+.payout-settings-methods-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.payout-settings-method-item {
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.payout-settings-method-info {
+  flex: 1;
+}
+
+.payout-settings-method-type {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #2a2f45;
+  margin-bottom: 4px;
+}
+
+.payout-settings-method-label {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.payout-settings-method-details {
+  font-size: 0.85rem;
+  color: #9ca3af;
+}
+
+.payout-settings-remove-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1.5px solid #e5e7eb;
+  color: #ef4444;
+  background: white;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.payout-settings-empty-state {
+  color: #9ca3af;
+  text-align: center;
+  padding: 40px;
+}
+
+.payout-settings-sidebar {
+  padding: 24px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  height: fit-content;
+}
+
+.payout-settings-sidebar-title {
+  margin-bottom: 16px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #2a2f45;
+}
+
+.payout-settings-tips-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.payout-settings-tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: #f9fafb;
+  border-radius: 8px;
+}
+
+.payout-settings-tip-item:last-child {
+  margin-bottom: 0;
+}
+
+.payout-settings-tip-icon {
+  font-size: 1.2rem;
+  margin-top: 2px;
+}
+
+.payout-settings-tip-icon.info {
+  color: #1E88E5;
+}
+
+.payout-settings-tip-icon.shield {
+  color: #10b981;
+}
+
+.payout-settings-tip-icon.warning {
+  color: #f59e0b;
+}
+
+.payout-settings-tip-text {
+  margin: 0;
+  color: #4a5568;
+  line-height: 1.6;
+}

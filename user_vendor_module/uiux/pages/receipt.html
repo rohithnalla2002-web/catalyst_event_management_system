@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Receipt — Vendor</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .receipt-wrapper { max-width:900px; margin:24px auto; background:white; padding:28px; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,0.08); position:relative; }
+    .company-logo { display:flex; gap:16px; align-items:center; }
+    .company-logo img { width:84px; height:84px; object-fit:contain; }
+    .company-details { font-size:0.95rem; color:var(--dark-gray); }
+    .receipt-meta { text-align:right; }
+    .receipt-title { font-size:1.6rem; color:var(--primary-pink); margin-bottom:6px; }
+    .stamp { position:absolute; right:40px; top:140px; opacity:0.06; font-size:6rem; color:var(--primary-pink); transform:rotate(-18deg); pointer-events:none; }
+    .download-actions { display:flex; gap:10px; justify-content:flex-end; margin-bottom:12px; }
+    @media print { body { background: white; } .dashboard-container, .sidebar, .top-navbar { display:none !important } .receipt-wrapper { box-shadow:none; border-radius:0; margin:0; width:100%; } }
+  </style>
+</head>
+<body>
+  <div style="max-width:1100px;margin:18px auto;padding:8px">
+    <aside class="sidebar" style="display:none"></aside>
+    <div class="download-actions">
+      <button class="btn btn-outline" onclick="window.close()">Close</button>
+      <button class="btn btn-primary" id="printBtn">Print / Download</button>
+    </div>
+
+    <div id="receiptContainer"></div>
+  </div>
+
+  <script>
+    (function(){
+      function fmt(v){ return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(v); }
+      const url = new URL(window.location.href);
+      const paymentId = url.searchParams.get('paymentId');
+      const client = url.searchParams.get('client');
+      const container = document.getElementById('receiptContainer');
+
+      function buildReceipt(p, totals, allPayments){
+        const out = p || {};
+        const invoiceNumber = out.id || ('RCPT-'+(Math.random()*100000|0));
+        const date = out.date || (new Date()).toISOString().slice(0,10);
+        const billToName = out.clientName || out.client || client || 'Client';
+        const billToEmail = out.clientEmail || '';
+        const billToAddress = out.location || '';
+        const eventName = out.serviceName || out.description || '';
+        const eventDate = out.date || '';
+        const amount = Number(out.amount)||0;
+
+        const html = `
+          <div class="receipt-wrapper">
+            <div class="stamp">COMPANY</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+              <div class="company-logo">
+                <img src="../assets/logo.png" alt="Company logo" onerror="this.style.display='none'" />
+                <div>
+                  <div style="font-weight:800;font-size:1.1rem">Pink Events Co.</div>
+                  <div class="company-details">123 Market Street, Suite 4<br/>Citytown, ST 12345<br/>support@pinkevents.co | +1 (555) 123-4567</div>
+                </div>
+              </div>
+              <div class="receipt-meta">
+                <div class="receipt-title">RECEIPT</div>
+                <div>Receipt #: <strong>${invoiceNumber}</strong></div>
+                <div>Date: <span>${date}</span></div>
+              </div>
+            </div>
+
+            <hr style="margin:16px 0;border:none;border-top:1px solid var(--medium-gray)">
+
+            <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+              <div>
+                <div style="font-weight:700">Bill To</div>
+                <div>${billToName}</div>
+                <div class="small-muted">${billToEmail}</div>
+                <div class="small-muted" style="margin-top:8px">${billToAddress}</div>
+              </div>
+              <div>
+                <div style="font-weight:700">Event</div>
+                <div>${eventName}</div>
+                <div class="small-muted">${eventDate}</div>
+              </div>
+            </div>
+
+            <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div class="form-hint">Transaction</div>
+                <div style="font-weight:700;margin-top:6px">${fmt(amount)}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="form-hint">Total Paid (all transactions)</div>
+                <div style="font-weight:700;margin-top:6px">${fmt(totals.totalPaid)}</div>
+                <div class="form-hint" style="margin-top:10px">Balance Remaining</div>
+                <div style="font-weight:700;color:var(--danger);margin-top:6px">${fmt(totals.balance)}</div>
+              </div>
+            </div>
+
+            <div style="margin-top:18px"><div class="form-hint">Notes</div><div class="small-muted">${out.notes||'Thank you for your payment.'}</div></div>
+
+            ${allPayments && allPayments.length ? `
+            <hr style="margin:24px 0;border:none;border-top:1px solid var(--medium-gray)">
+            <div style="margin-top:24px">
+              <h3 style="font-size:1.1rem;color:var(--dark-gray);margin-bottom:16px">Payment History</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Payment Method</th>
+                    <th>Status</th>
+                    <th style="text-align:right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${allPayments.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(pay=>`
+                    <tr>
+                      <td>${new Date(pay.date).toLocaleDateString()}</td>
+                      <td>${pay.description||pay.serviceName||'Payment'}</td>
+                      <td>${pay.paymentMethod||'--'}</td>
+                      <td><span class="status-badge ${pay.status==='pending'?'pending':'confirmed'}">${pay.status||'Paid'}</span></td>
+                      <td style="text-align:right">${fmt(Number(pay.amount)||0)}</td>
+                    </tr>
+                  `).join('')}
+                  <tr style="font-weight:600">
+                    <td colspan="4" style="text-align:right">Total Paid:</td>
+                    <td style="text-align:right">${fmt(totals.totalPaid)}</td>
+                  </tr>
+                  ${totals.balance > 0 ? `
+                  <tr style="font-weight:600;color:var(--danger)">
+                    <td colspan="4" style="text-align:right">Balance Remaining:</td>
+                    <td style="text-align:right">${fmt(totals.balance)}</td>
+                  </tr>
+                  ` : ''}
+                </tbody>
+              </table>
+            </div>
+            ` : ''}
+          </div>
+        `;
+        return html;
+      }
+
+      // Sample data for demo purposes
+      const samplePayments = [
+        {
+          id: 'pay-001',
+          clientName: 'Sarah Johnson',
+          clientEmail: 'sarah.j@example.com',
+          amount: 5000,
+          totalDue: 12500,
+          date: '2024-08-15',
+          description: 'Initial Deposit - Wedding Photography Package',
+          paymentMethod: 'Credit Card',
+          status: 'confirmed',
+          notes: 'Initial booking deposit received',
+          location: '742 Rose Avenue, Springfield'
+        },
+        {
+          id: 'pay-002',
+          clientName: 'Sarah Johnson',
+          clientEmail: 'sarah.j@example.com',
+          amount: 3750,
+          totalDue: 12500,
+          date: '2024-09-01',
+          description: 'Second Payment - Wedding Photography',
+          paymentMethod: 'Bank Transfer',
+          status: 'confirmed',
+          notes: 'Second installment received on time',
+          location: '742 Rose Avenue, Springfield'
+        },
+        {
+          id: 'pay-003',
+          clientName: 'Sarah Johnson',
+          clientEmail: 'sarah.j@example.com',
+          amount: 3750,
+          totalDue: 12500,
+          date: '2024-09-15',
+          description: 'Final Payment - Wedding Photography',
+          paymentMethod: 'Credit Card',
+          status: 'pending',
+          notes: 'Final payment scheduled',
+          location: '742 Rose Avenue, Springfield'
+        },
+        {
+          id: 'pay-004',
+          clientName: 'Michael Chen',
+          clientEmail: 'mchen@example.com',
+          amount: 2500,
+          totalDue: 5000,
+          date: '2024-08-20',
+          description: 'Deposit - Birthday Party Package',
+          paymentMethod: 'PayPal',
+          status: 'confirmed',
+          notes: 'Deposit for 50th birthday event',
+          location: '123 Maple Street, Springfield'
+        },
+        {
+          id: 'pay-005',
+          clientName: 'Michael Chen',
+          clientEmail: 'mchen@example.com',
+          amount: 2500,
+          totalDue: 5000,
+          date: '2024-09-10',
+          description: 'Final Payment - Birthday Party',
+          paymentMethod: 'Bank Transfer',
+          status: 'pending',
+          notes: 'Final payment for birthday photography',
+          location: '123 Maple Street, Springfield'
+        }
+      ];
+
+      // Try to load payments from localStorage, seed if empty
+      let payments = [];
+      try { 
+        payments = JSON.parse(localStorage.getItem('paymentsReceived')||'[]');
+        // If no payments exist, seed with sample data
+        if (!payments.length) {
+          localStorage.setItem('paymentsReceived', JSON.stringify(samplePayments));
+          payments = samplePayments;
+        }
+      } catch(e){ 
+        payments = samplePayments; // Use samples if localStorage fails
+        try { localStorage.setItem('paymentsReceived', JSON.stringify(samplePayments)); } catch(e){}
+      }
+
+      if (paymentId) {
+        const p = payments.find(x=>x.id==paymentId) || null;
+        if (p) {
+          // compute totals for this client
+          const related = payments.filter(x=> (x.clientEmail && p.clientEmail && x.clientEmail===p.clientEmail) || (x.clientName && p.clientName && x.clientName===p.clientName));
+          const totalPaid = related.reduce((s,it)=>s + (Number(it.amount)||0),0);
+          const totalDue = Number(p.totalDue || p.amount || 0);
+          const balance = Math.max(0, totalDue - totalPaid);
+          container.innerHTML = buildReceipt(p, { totalPaid, balance }, related);
+        } else {
+          // fallback sample
+          container.innerHTML = buildReceipt({ id:paymentId, clientName: client || 'Client', amount:1200 }, { totalPaid:1200, balance:0 });
+        }
+      } else if (client) {
+        // show latest payment for client as default
+        const matches = payments.filter(p=> (p.clientName && client && p.clientName.toLowerCase().includes(client.toLowerCase())) || (p.clientEmail && client && p.clientEmail.toLowerCase().includes(client.toLowerCase())) );
+        const latest = matches.length? matches[matches.length-1] : null;
+        if (latest) {
+          const related = payments.filter(x=> (x.clientEmail && latest.clientEmail && x.clientEmail===latest.clientEmail) || (x.clientName && latest.clientName && x.clientName===latest.clientName));
+          const totalPaid = related.reduce((s,it)=>s + (Number(it.amount)||0),0);
+          const totalDue = Number(latest.totalDue || latest.amount || 0);
+          const balance = Math.max(0, totalDue - totalPaid);
+          container.innerHTML = buildReceipt(latest, { totalPaid, balance }, related);
+        } else {
+          container.innerHTML = buildReceipt({ id:'SAMPLE', clientName:client, amount:1200 }, { totalPaid:0, balance:1200 });
+        }
+      } else {
+        // no params: show sample
+        container.innerHTML = buildReceipt({ id:'SAMPLE', clientName:'Client', amount:1200 }, { totalPaid:0, balance:1200 });
+      }
+
+      document.getElementById('printBtn').addEventListener('click', function(){ window.print(); });
+
+    })();
+  </script>
+</body>
+</html>

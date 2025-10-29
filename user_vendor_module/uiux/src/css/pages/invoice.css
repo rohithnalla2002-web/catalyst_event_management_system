@@ -1,0 +1,164 @@
+/* Invoice Page Styles */
+
+.invoice-container {
+  padding: 0;
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+.invoice-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px;
+}
+
+.invoice-actions button {
+  padding: 10px 20px;
+}
+
+.invoice-list-container {
+  max-width: 900px;
+  margin: 24px auto;
+}
+
+.invoice-wrapper {
+  max-width: 900px;
+  margin: 0 auto 22px;
+  background: white;
+  padding: 28px;
+  border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+  position: relative;
+}
+
+.invoice-stamp {
+  position: absolute;
+  right: 40px;
+  top: 140px;
+  opacity: 0.06;
+  font-size: 6rem;
+  color: var(--primary-pink);
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+.invoice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.company-logo {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.company-logo-name {
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.company-logo-address {
+  font-size: 0.95rem;
+  color: var(--dark-gray);
+}
+
+.invoice-meta {
+  text-align: right;
+}
+
+.invoice-title {
+  font-size: 1.6rem;
+  color: var(--primary-pink);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.invoice-divider {
+  margin: 16px 0;
+  border: none;
+  border-top: 1px solid var(--medium-gray);
+}
+
+.invoice-bill-to {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.invoice-bill-to section {
+  flex: 1;
+}
+
+.invoice-section-title {
+  font-weight: 700;
+}
+
+.invoice-section-value {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.invoice-section-address {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+.invoice-line-items {
+  margin-top: 18px;
+}
+
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 14px;
+}
+
+.invoice-table th {
+  text-align: left;
+  padding: 12px 8px;
+  background: transparent;
+}
+
+.invoice-table th.text-right {
+  text-align: right;
+}
+
+.invoice-table td {
+  padding: 12px 8px;
+}
+
+.invoice-table td.text-right {
+  text-align: right;
+}
+
+.invoice-total-row {
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--primary-pink);
+}
+
+.invoice-notes-section {
+  margin-top: 18px;
+}
+
+.invoice-notes-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.invoice-notes-text {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-top: 6px;
+}

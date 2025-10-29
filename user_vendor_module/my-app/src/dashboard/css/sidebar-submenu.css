@@ -1,0 +1,117 @@
+/* Submenu styles */
+.sidebar-menu .has-submenu {
+    position: relative;
+}
+
+.sidebar-menu .has-submenu > a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 130px;
+}
+
+.sidebar-menu .has-submenu > a i:first-child {
+    text-align: center;
+    margin-right: 0;
+    width: auto;
+}
+
+.sidebar-menu .has-submenu > a span {
+    margin-left: 4px;
+}
+
+.submenu-arrow {
+    font-size: 12px;
+    transition: transform 0.3s ease;
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.has-submenu.open .submenu-arrow {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.sidebar-menu .submenu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-menu .has-submenu.open .submenu {
+    max-height: 300px;
+}
+
+.sidebar-menu .submenu li {
+    margin: 0;
+}
+
+.sidebar-menu .submenu a {
+    padding: 10px 20px 10px 50px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.8);
+    transition: all 0.2s ease;
+}
+
+.sidebar-menu .submenu i {
+    font-size: 14px;
+    margin-right: 4px;
+    text-align: center;
+}
+
+/* Active submenu item */
+.sidebar-menu .submenu a.active {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    border-left: 3px solid var(--primary-pink);
+    padding-left: 47px;
+}
+
+/* Hover state for submenu items */
+.sidebar-menu .submenu a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-left: 3px solid var(--primary-pink);
+    padding-left: 47px;
+}
+
+/* Parent menu item states */
+.sidebar-menu .has-submenu > a.active {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.sidebar-menu .has-submenu > a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 992px) {
+    .sidebar-menu .submenu {
+        margin-left: 0;
+        background: rgba(0, 0, 0, 0.15);
+    }
+    
+    .sidebar-menu .submenu a {
+        padding: 12px 15px;
+        justify-content: center;
+    }
+    
+    .sidebar-menu .submenu span {
+        display: none;
+    }
+
+    .sidebar-menu .submenu i {
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .submenu-arrow {
+        display: none;
+    }
+}

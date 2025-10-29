@@ -1,0 +1,240 @@
+/* Upcoming Event Detail Page Styles */
+
+.upcoming-event-detail-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.upcoming-event-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.upcoming-event-detail-back-btn {
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.upcoming-event-detail-title {
+  font-size: 1.8rem;
+  margin: 12px 0 4px;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.upcoming-event-detail-meta {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.upcoming-event-detail-meta i {
+  color: var(--primary-pink);
+  margin-right: 8px;
+}
+
+.upcoming-event-detail-status-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: #e6fff0;
+  color: #0d9f4f;
+}
+
+.upcoming-event-detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 24px;
+}
+
+.upcoming-event-detail-section {
+  margin-top: 16px;
+}
+
+.upcoming-event-detail-section-title {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+}
+
+.upcoming-event-detail-section-title i {
+  color: var(--primary-pink);
+  margin-right: 8px;
+}
+
+.upcoming-event-detail-section-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.upcoming-event-detail-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.upcoming-event-detail-value {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.upcoming-event-detail-service-description {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.upcoming-event-detail-service-cost {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.upcoming-event-detail-cost-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.upcoming-event-detail-cost-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--primary-pink);
+  margin-top: 6px;
+}
+
+.upcoming-event-detail-manage-payments-btn {
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.upcoming-event-detail-notes-header {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.upcoming-event-detail-notes-header i {
+  color: var(--primary-pink);
+}
+
+.upcoming-event-detail-notes-text {
+  color: var(--text-secondary);
+  font-weight: normal;
+  text-transform: none;
+  margin-top: 10px;
+}
+
+.upcoming-event-detail-client-info {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+}
+
+.upcoming-event-detail-client-avatar-container {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.upcoming-event-detail-client-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.upcoming-event-detail-client-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upcoming-event-detail-client-name {
+  font-weight: 700;
+}
+
+.upcoming-event-detail-client-email {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.upcoming-event-detail-message-btn-container {
+  margin-top: 12px;
+}
+
+.upcoming-event-detail-message-btn {
+  width: 100%;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+}
+
+.upcoming-event-detail-section-margin-top {
+  margin-top: 12px;
+}
+
+.upcoming-event-detail-actions-title {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+}
+
+.upcoming-event-detail-actions-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.upcoming-event-detail-reschedule-btn {
+  background: var(--primary-pink);
+  color: white;
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.upcoming-event-detail-cancel-btn {
+  background: var(--danger);
+  color: white;
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}

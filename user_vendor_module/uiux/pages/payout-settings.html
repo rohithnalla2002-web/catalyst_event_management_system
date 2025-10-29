@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payout Settings | Vendor Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Sidebar Navigation (canonical) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h3>Event Vendor</h3>
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+        <li class="has-submenu">
+          <a href="#"><i class="fas fa-credit-card"></i><span>Finance</span></a>
+          <ul class="submenu">
+            <li><a href="payments.html"><i class="fas fa-money-bill"></i><span>Payments & Transactions</span></a></li>
+            <li><a href="expenses.html"><i class="fas fa-file-invoice-dollar"></i><span>Expenses</span></a></li>
+            <li><a href="subscription.html"><i class="fas fa-star"></i><span>Subscriptions</span></a></li>
+            <li><a href="payout-settings.html" class="active"><i class="fas fa-credit-card"></i><span>Accepted Payment Methods</span></a></li>
+          </ul>
+        </li>
+        <li class="has-submenu">
+          <a href="#"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+          <ul class="submenu">
+            <li><a href="analytics.html"><i class="fas fa-chart-bar"></i><span>Performance Metrics</span></a></li>
+            <li><a href="service-performance.html"><i class="fas fa-chart-pie"></i><span>Service Performance</span></a></li>
+          </ul>
+        </li>
+        <li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+        <li><a href="calendar.html"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+        <li><a href="bookings.html"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+        <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+        <li><a href="tickets.html"><i class="fas fa-life-ring"></i><span>Support</span></a></li>
+        <li><a href="#" onclick="return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+      </ul>
+    </aside>
+    <main class="main-content">
+      <nav class="top-navbar">
+        <button class="sidebar-toggle d-md-none">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search payouts...">
+        </div>
+        <div class="user-menu">
+          <a href="tickets.html" class="nav-link" style="display:flex;align-items:center;gap:8px;padding:0 16px;color:inherit;text-decoration:none;">
+            <i class="fas fa-life-ring"></i>
+            <span>Support</span>
+          </a>
+          <div class="notification-icon"><i class="fas fa-bell"></i><span class="notification-badge">2</span></div>
+          <div class="user-profile"><div class="user-avatar"><img src="https://randomuser.me/api/portraits/men/32.jpg" alt=""></div><span class="user-name">Vendor</span></div>
+        </div>
+      </nav>
+      <div class="dashboard-content">
+        <h1>Payout Settings</h1>
+        <p>Manage your payout methods. Add bank accounts, UPI IDs, PayPal or card transfers. For demo this stores methods locally in the browser.</p>
+
+        <div class="grid-container" style="grid-template-columns: 1fr 360px; gap: 20px;">
+          <div>
+            <div class="card">
+              <h3 style="margin-bottom:12px;">Add New Payout Method</h3>
+              <form id="addPayoutForm">
+                <div class="form-group">
+                  <label class="form-label">Type</label>
+                  <select name="type" class="form-control">
+                    <option value="Bank Account">Bank Account</option>
+                    <option value="UPI">UPI</option>
+                    <option value="PayPal">PayPal</option>
+                    <option value="Card">Card</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Label (e.g. My Bank, Primary)</label>
+                  <input name="label" class="form-control" placeholder="Enter a label">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Details (account number / UPI ID / PayPal email / last 4 digits)</label>
+                  <input name="details" class="form-control" placeholder="e.g. xxxxxxxxxx or example@bank">
+                </div>
+                <button class="btn btn-primary" type="submit">Add Method</button>
+              </form>
+            </div>
+          </div>
+
+          <aside class="card">
+            <h3>Tips</h3>
+            <ul>
+              <li>Use a clear label to remember which account is used for which payouts.</li>
+              <li>For bank accounts, verify your IBAN/account number carefully.</li>
+              <li>UPI IDs are case-sensitive.</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>

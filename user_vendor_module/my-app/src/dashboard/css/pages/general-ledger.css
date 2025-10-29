@@ -1,0 +1,332 @@
+/* General Ledger Page Styles */
+
+.ledger-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.ledger-header-left h1 {
+  color: #1a1a1a;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.ledger-header-left p {
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+.ledger-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+  padding: 0 12px;
+}
+
+.ledger-summary-card {
+  background: white;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.ledger-summary-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.ledger-summary-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1E88E5, #115293);
+  color: white;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.ledger-summary-content {
+  flex-grow: 1;
+}
+
+.ledger-summary-label {
+  color: #4b5563;
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 10px;
+  letter-spacing: 0.5px;
+}
+
+.ledger-summary-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 12px;
+  letter-spacing: -0.5px;
+}
+
+.ledger-summary-trend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 20px;
+  width: fit-content;
+}
+
+.ledger-summary-trend.up {
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+}
+
+.ledger-summary-trend.down {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+}
+
+.ledger-card {
+  margin-bottom: 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.ledger-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.ledger-card-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ledger-card-header-icon {
+  color: #1a1a1a;
+}
+
+.ledger-card-header-title {
+  margin: 0;
+  font-size: 16px;
+}
+
+.ledger-card-header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ledger-filter-select {
+  min-width: 160px;
+  padding: 10px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: white;
+  color: #1a1a1a;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ledger-action-btn {
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid #e5e7eb;
+  background: white;
+  color: #1a1a1a;
+}
+
+.ledger-action-btn:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.ledger-action-btn.btn-primary {
+  background: linear-gradient(135deg, #1E88E5, #115293);
+  color: white;
+  border: none;
+}
+
+.ledger-action-btn.btn-primary:hover {
+  background: linear-gradient(135deg, #1565c0, #0d47a1);
+}
+
+.ledger-entries-grid {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.ledger-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ledger-section-header h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.ledger-section-header i.fa-arrow-up {
+  color: #10b981;
+}
+
+.ledger-section-header i.fa-arrow-down {
+  color: #ef4444;
+}
+
+.ledger-list-card {
+  padding: 12px;
+  background: #f9fafb;
+  border-radius: 8px;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ledger-list-title {
+  font-size: 14px;
+  color: #4b5563;
+  margin-bottom: 8px;
+}
+
+.ledger-items-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  overflow: auto;
+  padding-right: 6px;
+}
+
+.ledger-entry-card {
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ledger-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ledger-entry-date {
+  font-size: 13px;
+  color: #4b5563;
+}
+
+.ledger-entry-amount {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ledger-entry-amount.credit {
+  color: #10b981;
+}
+
+.ledger-entry-amount.debit {
+  color: #ef4444;
+}
+
+.ledger-entry-description {
+  font-size: 13px;
+  color: #1a1a1a;
+  font-weight: 500;
+}
+
+.ledger-entry-service {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.ledger-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+  color: #4b5563;
+}
+
+.ledger-total-value {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.ledger-profit-container {
+  padding: 12px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ledger-profit-summary {
+  min-width: 280px;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: white;
+  border-radius: 16px;
+}
+
+.ledger-profit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ledger-profit-label {
+  font-size: 13px;
+  color: #4b5563;
+}
+
+.ledger-profit-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: #1a1a1a;
+}
+
+.ledger-profit-note {
+  font-size: 13px;
+  color: #9ca3af;
+}

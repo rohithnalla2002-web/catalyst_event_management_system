@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+  <rect width="100%" height="100%" fill="#f4f8ff"/>
+  <rect x="40" y="40" width="1120" height="620" rx="14" fill="#fff" stroke="#e8f0ff"/>
+  <text x="80" y="120" font-family="Arial" font-size="36" fill="#1f2937">Manage Calendar — Screenshot</text>
+  <rect x="80" y="160" width="960" height="360" rx="10" fill="#f0f6ff" stroke="#dfeeff"/>
+  <text x="100" y="210" font-size="18" fill="#4b5563">Month/week/day view, add/edit events, block dates.</text>
+</svg>

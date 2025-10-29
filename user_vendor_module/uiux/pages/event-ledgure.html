@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>General Ledger | Vendor Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/sidebar-submenu.css">
+    <link rel="stylesheet" href="../css/layout-fixes.css">
+    <link rel="stylesheet" href="../css/button-overrides.css">
+    <style>
+        :root {
+            --primary-pink: #1E88E5;
+            --dark-pink: #115293;
+            --success-green: #10b981;
+            --warning-orange: #f59e0b;
+            --danger-red: #ef4444;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4b5563;
+            --text-muted: #9ca3af;
+            --border-color: #e5e7eb;
+            --card-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            --hover-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            --hover-bg: #f9fafb;
+        }
+
+        /* Modern Summary Grid */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+            padding: 0 12px;
+        }
+
+        /* Enhanced Summary Cards */
+        .summary-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .summary-card.glow-effect::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-pink), var(--dark-pink));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .summary-card:hover.glow-effect::before {
+            opacity: 1;
+        }
+
+        .summary-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary-pink), var(--dark-pink));
+            color: white;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .summary-content {
+            flex-grow: 1;
+        }
+
+        .summary-label {
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .highlight-text {
+            background: linear-gradient(135deg, var(--primary-pink), var(--dark-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .summary-trend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 20px;
+            width: fit-content;
+        }
+
+        .trend-up {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+        }
+
+        .trend-down {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-red);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 0 12px;
+            margin-bottom: 32px;
+        }
+
+        .action-card {
+            background: white;
+            border: none;
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--card-shadow);
+        }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--hover-shadow);
+            background: linear-gradient(135deg, var(--primary-pink), var(--dark-pink));
+            color: white;
+        }
+
+        .action-card i {
+            font-size: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .action-card span {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .summary-grid {
+                gap: 16px;
+                padding: 0 8px;
+            }
+
+            .quick-actions {
+                gap: 12px;
+                padding: 0 8px;
+            }
+
+            .summary-card {
+                padding: 20px;
+            }
+
+            .summary-value {
+                font-size: 28px;
+            }
+        }
+
+        .dashboard-content {
+            padding: 24px;
+        }
+
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .header-left h1 {
+            color: var(--text-primary);
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header-left p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+        }
+
+        .account-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary-pink), var(--dark-pink));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .summary-card:hover::before {
+            opacity: 1;
+        }
+
+        .summary-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--primary-pink), var(--dark-pink));
+            color: white;
+            font-size: 20px;
+        }
+
+        .summary-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .summary-trend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .trend-up { color: var(--success-green); }
+        .trend-down { color: var(--danger-red); }
+
+        .filters-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 10px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: white;
+            color: var(--text-primary);
+            font-size: 14px;
+            min-width: 160px;
+        }
+
+        .ledger-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .ledger-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ledger-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .ledger-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border-color);
+            background: white;
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary-pink);
+            color: var(--primary-pink);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-pink), var(--dark-pink));
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(30, 136, 229, 0.2);
+        }
+
+        .ledger-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .ledger-table th {
+            background: var(--hover-bg);
+            padding: 16px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ledger-table td {
+            padding: 16px;
+            font-size: 14px;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ledger-table tr:hover td {
+            background: var(--hover-bg);
+        }
+
+        .amount-positive { color: var(--success-green); }
+        .amount-negative { color: var(--danger-red); }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-reconciled {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-orange);
+        }
+
+        .status-unreconciled {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-red);
+        }
+
+        .account-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .account-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--hover-bg);
+            color: var(--primary-pink);
+        }
+
+        .account-name {
+            font-weight: 500;
+        }
+
+        .account-number {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .page-info {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .page-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .page-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: white;
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .page-btn:hover {
+            border-color: var(--primary-pink);
+            color: var(--primary-pink);
+        }
+
+        .page-btn.active {
+            background: var(--primary-pink);
+            color: white;
+            border-color: var(--primary-pink);
+        }
+
+        .chart-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .chart-container {
+            height: 300px;
+        }
+
+        @media (max-width: 1200px) {
+            .chart-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-flex {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding-bottom: 8px;
+            }
+
+            .ledger-actions {
+                flex-wrap: wrap;
+            }
+
+            .filters-bar {
+                overflow-x: auto;
+                padding-bottom: 8px;
+            }
+
+            .ledger-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Event Vendor</h3>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li class="has-submenu">
+                    <a href="#"><i class="fas fa-credit-card"></i><span>Finance</span></a>
+                    <ul class="submenu">
+                        <li><a href="payments.html"><i class="fas fa-money-bill"></i><span>Payments & Transactions</span></a></li>
+                        <li><a href="expenses.html"><i class="fas fa-file-invoice-dollar"></i><span>Expenses</span></a></li>
+                        <li><a href="subscription.html"><i class="fas fa-star"></i><span>Subscriptions</span></a></li>
+                        <li><a href="billing-history.html"><i class="fas fa-history"></i><span>Billing History</span></a></li>
+                        <li><a href="payout-settings.html"><i class="fas fa-credit-card"></i><span>Accepted Payment Methods</span></a></li>
+                    </ul>
+                </li>
+                <li class="has-submenu open">
+                    <a href="#"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+                    <ul class="submenu">
+                        <li><a href="analytics.html"><i class="fas fa-chart-bar"></i><span>Performance Metrics</span></a></li>
+                        <li><a href="service-performance.html"><i class="fas fa-chart-pie"></i><span>Service Performance</span></a></li>
+                        <li><a href="feedback-analysis.html"><i class="fas fa-comments"></i><span>Feedback Analysis</span></a></li>
+                        <li><a href="general-ledger.html" class="active"><i class="fas fa-book"></i><span>General Ledger</span></a></li>
+                    </ul>
+                </li>
+                <li class="has-submenu">
+                    <a href="#"><i class="fas fa-calendar-check"></i><span>Events</span></a>
+                    <ul class="submenu">
+                        <li><a href="upcoming-events.html"><i class="fas fa-hourglass-start"></i><span>Upcoming Events</span></a></li>
+                        <li><a href="ongoing-events.html"><i class="fas fa-spinner"></i><span>Ongoing Events</span></a></li>
+                        <li><a href="completed-events.html"><i class="fas fa-check-circle"></i><span>Completed Events</span></a></li>
+                    </ul>
+                </li>
+                <li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+                <li><a href="calendar.html"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+                <li><a href="bookings.html"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+                <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+                <li><a href="tickets.html"><i class="fas fa-life-ring"></i><span>Support</span></a></li>
+                <li><a href="#" onclick="return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation Bar -->
+            <nav class="top-navbar">
+                <button class="sidebar-toggle d-md-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <form class="search-bar" onsubmit="return false;">
+                    <i class="fas fa-search"></i>
+                    <input type="search" placeholder="Search ledger entries...">
+                </form>
+                
+                <div class="user-menu">
+                    <button class="notification-btn">
+                        <i class="far fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    
+                    <button class="user-profile-btn">
+                        <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="User Avatar">
+                        <span class="user-name">Jane Smith</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- General Ledger Content -->
+            <div class="dashboard-content">
+                <div class="header-flex">
+                    <div class="header-left">
+                        <h1>Event Ledger</h1>
+                        <p>Ledger details for this event. Showing credits, debits and profit for the selected booking.</p>
+                        <div style="margin-top:8px;color:var(--text-secondary);">Booking ID: <strong id="eventBookingId">#12345</strong></div>
+                    </div>
+                </div>
+
+                <!-- Client & Event summary -->
+                <div class="card" style="margin-bottom:16px; padding:12px 16px; display:flex; gap:18px; align-items:center;">
+                    <div style="display:flex;gap:12px;align-items:center;">
+                        <div class="avatar-lg" style="width:72px;height:72px;border-radius:12px;overflow:hidden;"><img id="clientAvatarSmall" src="https://randomuser.me/api/portraits/women/65.jpg" style="width:100%;height:100%;object-fit:cover" /></div>
+                        <div>
+                            <div style="font-weight:700;font-size:1rem" id="clientName">Jane Doe</div>
+                            <div id="clientEmail" class="small-muted">jane.doe@example.com</div>
+                            <div id="clientContact" class="small-muted">+1 234-567-890</div>
+                        </div>
+                    </div>
+
+                    <div style="flex:1;display:flex;justify-content:space-around; gap:18px;">
+                        <div>
+                            <div class="form-hint">Event</div>
+                            <div id="eventTitle" style="font-weight:700;">Wedding Photography</div>
+                        </div>
+                        <div>
+                            <div class="form-hint">Date & Time</div>
+                            <div id="eventDate" class="small-muted">2025-11-15 • 14:00 - 18:00</div>
+                        </div>
+                        <div>
+                            <div class="form-hint">Location</div>
+                            <div id="eventLocation" class="small-muted">Crystal Palace, Downtown</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="form-hint">Total Cost</div>
+                            <div id="totalAmount" style="font-weight:800;color:var(--primary-pink);">$2,500.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Summary Cards Section -->
+                <div class="summary-grid">
+                    <div class="summary-card glow-effect">
+                        <div class="summary-icon">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-label">Total Assets</div>
+                            <div class="summary-value highlight-text">$128,750.00</div>
+                            <div class="summary-trend trend-up">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>15.4% vs last month</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-card glow-effect">
+                        <div class="summary-icon">
+                            <i class="fas fa-receipt"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-label">Total Liabilities</div>
+                            <div class="summary-value highlight-text">$32,480.00</div>
+                            <div class="summary-trend trend-down">
+                                <i class="fas fa-arrow-down"></i>
+                                <span>8.2% vs last month</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-card glow-effect">
+                        <div class="summary-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-label">Net Worth</div>
+                            <div class="summary-value highlight-text">$96,270.00</div>
+                            <div class="summary-trend trend-up">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>12.8% vs last month</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Combined Entries Section: Filters/Exports + Credits & Debits + Profit -->
+                <div class="card" style="margin-bottom:20px;">
+                    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;">
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <i class="fas fa-book-open" style="color:var(--text-primary);"></i>
+                            <h3 style="margin:0;font-size:16px;">Entries</h3>
+                        </div>
+
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <!-- Service filter for Credits (kept id for existing JS) -->
+                           
+
+
+         
+
+                            <button id="exportCreditsBtn" class="action-btn btn-outline"><i class="fas fa-download"></i> Export Credits</button>
+                            <button id="exportDebitsBtn" class="action-btn btn-outline"><i class="fas fa-download"></i> Export Debits</button>
+                        </div>
+                    </div>
+
+                    <div style="padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                        <!-- Credits Section (split into two) -->
+                        <div>
+                            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                                <i class="fas fa-arrow-up" style="color:var(--success-green);"></i>
+                                <h4 style="margin:0;font-size:14px;">Credits</h4>
+                            </div>
+
+                            <div class="card" style="padding:12px;background:var(--hover-bg);border-radius:8px;min-height:380px;display:flex;flex-direction:column;">
+                                <div style="font-size:14px;color:var(--text-secondary);margin-bottom:8px;">Credits List</div>
+                                <div id="creditsList" style="display:flex;flex-direction:column;gap:8px;flex:1;overflow:auto;padding-right:6px;"></div>
+                            </div>
+
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:8px;border-top:1px solid var(--border-color);">
+                                <div style="color:var(--text-secondary);">Total Credits</div>
+                                <div id="creditsTotal" style="font-weight:700;font-size:18px;">$0.00</div>
+                            </div>
+                        </div>
+
+                        <!-- Debits Section -->
+                        <div>
+                            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                                <i class="fas fa-arrow-down" style="color:var(--danger-red);"></i>
+                                <h4 style="margin:0;font-size:14px;">Debits</h4>
+                            </div>
+
+                            <div class="card" style="padding:12px;background:var(--hover-bg);border-radius:8px;min-height:380px;display:flex;flex-direction:column;">
+                                <div style="font-size:14px;color:var(--text-secondary);margin-bottom:8px;">Debits List</div>
+                                <div id="debitsList" style="display:flex;flex-direction:column;gap:8px;flex:1;overflow:auto;padding-right:6px;"></div>
+                            </div>
+
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:8px;border-top:1px solid var(--border-color);">
+                                <div style="color:var(--text-secondary);">Total Debits</div>
+                                <div id="debitsTotal" style="font-weight:700;font-size:18px;">$0.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profit summary inside the same card -->
+                    <div style="padding:12px;border-top:1px solid var(--border-color);display:flex;justify-content:flex-end;">
+                        <div class="summary-card" style="min-width:280px;max-width:420px;display:flex;flex-direction:column;gap:8px;padding:12px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <div>
+                                    <div style="font-size:13px;color:var(--text-secondary);">Profit (Credits − Debits)</div>
+                                    <div id="profitValue" style="font-size:20px;font-weight:800;color:var(--text-primary);">$0.00</div>
+                                </div>
+                                <div>
+                                    <button id="exportProfitBtn" class="action-btn btn-primary"><i class="fas fa-file-export"></i> Export Summary</button>
+                                </div>
+                            </div>
+                            <div style="font-size:13px;color:var(--text-muted);">This is calculated from visible Credits and Debits after filters are applied.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modern Financial Quick Actions -->
+               
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/dashboard.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/general-ledger.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle Quick Action buttons
+            const actionCards = document.querySelectorAll('.action-card');
+            actionCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const action = this.querySelector('span').textContent;
+                    switch(action) {
+                        case 'New Entry':
+                            alert('Opening new entry form...');
+                            break;
+                        case 'Export Data':
+                            alert('Opening export options...');
+                            break;
+                        case 'Refresh':
+                            window.location.reload();
+                            break;
+                        case 'Settings':
+                            alert('Opening settings panel...');
+                            break;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+/* Layout fixes for overflow issues */
+html, body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+.dashboard-container {
+  width: 100%;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.main-content {
+  width: calc(100% - 250px);
+  overflow-x: hidden;
+}
+
+/* Responsive table and chart containers */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+.chart-container {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Modal fixes */
+.modal-content {
+  margin: 0 auto;
+  position: relative;
+  max-width: 95%;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Responsive fixes */
+@media (max-width: 992px) {
+  .main-content {
+    width: calc(100% - 70px);
+  }
+
+  .sidebar {
+    overflow-x: hidden;
+  }
+}
+
+@media (max-width: 576px) {
+  .main-content {
+    width: 100%;
+    margin-left: 0;
+    padding: 15px;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  .grid-container {
+    gap: 15px;
+  }
+
+  .stats-card {
+    min-width: 100%;
+  }
+}
+
+/* Fix for grid containers */
+.grid-container {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Table width fix */
+table {
+  min-width: max-content;
+}
+
+/* Sidebar scroll fix */
+.sidebar {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Card container fixes */
+.card {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Fix for user menu overflow */
+.user-menu {
+  flex-wrap: nowrap;
+  max-width: 100%;
+}

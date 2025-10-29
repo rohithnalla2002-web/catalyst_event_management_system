@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Subscription Plans | Vendor Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .subscription-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary-pink) 0%, #5BAEFF 100%);
+            border-radius: 20px;
+            color: white;
+        }
+
+        .subscription-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .subscription-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .plans-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 1rem;
+        }
+
+        .plan-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .plan-card.popular {
+            border-color: var(--primary-pink);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: 1rem;
+            right: -2rem;
+            background: var(--primary-pink);
+            color: white;
+            padding: 0.5rem 3rem;
+            transform: rotate(45deg);
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .plan-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #2d3748;
+        }
+
+        .plan-price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-pink);
+            margin-bottom: 1rem;
+        }
+
+        .plan-price small {
+            font-size: 1rem;
+            color: #718096;
+        }
+
+        .plan-features {
+            list-style: none;
+            padding: 0;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .plan-features li {
+            padding: 0.8rem 0;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .plan-features i {
+            color: #10b981;
+            font-size: 1.2rem;
+        }
+
+        .plan-features i.unavailable {
+            color: #dc2626;
+        }
+
+        .subscribe-btn {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary-pink);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--dark-pink);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--primary-pink);
+            border: 2px solid var(--primary-pink);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-pink);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .features-comparison {
+            margin-top: 4rem;
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+        }
+
+        .features-comparison h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #2d3748;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .comparison-table th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .comparison-table td i {
+            font-size: 1.2rem;
+        }
+
+        .comparison-table td i.fa-check {
+            color: #10b981;
+        }
+
+        .comparison-table td i.fa-times {
+            color: #dc2626;
+        }
+
+        @media (max-width: 768px) {
+            .plans-container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation (canonical) -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Event Vendor</h3>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li class="has-submenu">
+                    <a href="#"><i class="fas fa-credit-card"></i><span>Finance</span></a>
+                    <ul class="submenu">
+                        <li><a href="payments.html"><i class="fas fa-money-bill"></i><span>Payments & Transactions</span></a></li>
+                        <li><a href="expenses.html"><i class="fas fa-file-invoice-dollar"></i><span>Expenses</span></a></li>
+                        <li><a href="subscription.html" class="active"><i class="fas fa-star"></i><span>Subscriptions</span></a></li>
+                        <li><a href="billing-history.html"><i class="fas fa-history"></i><span>Billing History</span></a></li>
+                        <li><a href="payout-settings.html"><i class="fas fa-credit-card"></i><span>Accepted Payment Methods</span></a></li>
+                    </ul>
+                </li>
+                <li class="has-submenu">
+                    <a href="#"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+                    <ul class="submenu">
+                        <li><a href="analytics.html"><i class="fas fa-chart-bar"></i><span>Performance Metrics</span></a></li>
+                        <li><a href="service-performance.html"><i class="fas fa-chart-pie"></i><span>Service Performance</span></a></li>
+                    </ul>
+                </li>
+                <li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+                <li><a href="calendar.html"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+                <li><a href="bookings.html"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+                <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+                <li><a href="tickets.html"><i class="fas fa-life-ring"></i><span>Support</span></a></li>
+                <li><a href="#" onclick="return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation Bar -->
+            <nav class="top-navbar">
+                <button class="sidebar-toggle d-md-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <div class="user-menu">
+                    <div class="notification-icon">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="User Avatar">
+                        </div>
+                        <span class="user-name">Jane Smith</span>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Subscription Content -->
+            <div class="dashboard-content">
+                <div class="subscription-header">
+                    <h1>Choose Your Perfect Plan</h1>
+                    <p>Unlock premium features to grow your business and provide better service to your clients</p>
+                </div>
+
+                <!-- Current Subscription Status -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 1.5rem;">
+                        <div>
+                            <h2 style="margin: 0 0 1rem 0; color: #2d3748;">Current Subscription</h2>
+                            <div style="display: flex; gap: 3rem;">
+                                <div>
+                                    <p style="margin: 0 0 0.5rem 0; color: #718096;">Plan Type</p>
+                                    <p style="margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--primary-pink);">Standard</p>
+                                </div>
+                                <div>
+                                    <p style="margin: 0 0 0.5rem 0; color: #718096;">Status</p>
+                                    <p style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #10b981;">Active</p>
+                                </div>
+                                <div>
+                                    <p style="margin: 0 0 0.5rem 0; color: #718096;">Next Billing Date</p>
+                                    <p style="margin: 0; font-size: 1.25rem; font-weight: 600;">November 23, 2025</p>
+                                </div>
+                            </div>
+                            <div style="margin-top: 1.5rem;">
+                                <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #2d3748;">Your Plan Benefits</h3>
+                                <ul style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">
+                                    <li style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <i class="fas fa-check" style="color: #10b981;"></i>
+                                        <span>15 Service Listings</span>
+                                    </li>
+                                    <li style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <i class="fas fa-check" style="color: #10b981;"></i>
+                                        <span>Advanced Analytics</span>
+                                    </li>
+                                    <li style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <i class="fas fa-check" style="color: #10b981;"></i>
+                                        <span>50 Calendar Slots</span>
+                                    </li>
+                                    <li style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <i class="fas fa-check" style="color: #10b981;"></i>
+                                        <span>Priority Search Listing</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <p style="margin: 0 0 0.5rem 0; color: #718096;">Monthly Payment</p>
+                            <p style="margin: 0; font-size: 2rem; font-weight: 700; color: var(--primary-pink);">$59</p>
+                            <a href="billing-history.html" class="btn btn-outline" style="margin-top: 1rem;">View Billing History</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="plans-container">
+                    <!-- Basic Plan -->
+                    <div class="plan-card">
+                        <div class="plan-name">Basic</div>
+                        <div class="plan-price">
+                            $29<small>/month</small>
+                        </div>
+                        <p>Perfect for getting started</p>
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check"></i> 5 Service Listings</li>
+                            <li><i class="fas fa-check"></i> Basic Analytics</li>
+                            <li><i class="fas fa-check"></i> 20 Calendar Slots</li>
+                            <li><i class="fas fa-check"></i> Email Support</li>
+                            <li><i class="fas fa-times unavailable"></i> Priority Search Listing</li>
+                            <li><i class="fas fa-times unavailable"></i> Chatbot Support</li>
+                        </ul>
+                        <button class="subscribe-btn btn-outline">Get Started</button>
+                    </div>
+
+                    <!-- Standard Plan -->
+                    <div class="plan-card popular">
+                        <div class="popular-badge">Most Popular</div>
+                        <div class="plan-name">Standard</div>
+                        <div class="plan-price">
+                            $59<small>/month</small>
+                        </div>
+                        <p>Ideal for growing businesses</p>
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check"></i> 15 Service Listings</li>
+                            <li><i class="fas fa-check"></i> Advanced Analytics</li>
+                            <li><i class="fas fa-check"></i> 50 Calendar Slots</li>
+                            <li><i class="fas fa-check"></i> Priority Email Support</li>
+                            <li><i class="fas fa-check"></i> Priority Search Listing</li>
+                            <li><i class="fas fa-times unavailable"></i> Chatbot Support</li>
+                        </ul>
+                        <button class="subscribe-btn btn-primary">Subscribe Now</button>
+                    </div>
+
+                    <!-- Premium Plan -->
+                    <div class="plan-card">
+                        <div class="plan-name">Premium</div>
+                        <div class="plan-price">
+                            $99<small>/month</small>
+                        </div>
+                        <p>For established businesses</p>
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check"></i> Unlimited Service Listings</li>
+                            <li><i class="fas fa-check"></i> Premium Analytics</li>
+                            <li><i class="fas fa-check"></i> Unlimited Calendar Slots</li>
+                            <li><i class="fas fa-check"></i> 24/7 Phone Support</li>
+                            <li><i class="fas fa-check"></i> Top Search Priority</li>
+                            <li><i class="fas fa-check"></i> AI Chatbot Support</li>
+                        </ul>
+                        <button class="subscribe-btn btn-outline">Go Premium</button>
+                    </div>
+                </div>
+
+                <!-- Features Comparison -->
+                <div class="features-comparison">
+                    <h2>Features Comparison</h2>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Basic</th>
+                                <th>Standard</th>
+                                <th>Premium</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Service Listings</td>
+                                <td>5</td>
+                                <td>15</td>
+                                <td>Unlimited</td>
+                            </tr>
+                            <tr>
+                                <td>Calendar Slots</td>
+                                <td>20</td>
+                                <td>50</td>
+                                <td>Unlimited</td>
+                            </tr>
+                            <tr>
+                                <td>Analytics</td>
+                                <td>Basic</td>
+                                <td>Advanced</td>
+                                <td>Premium</td>
+                            </tr>
+                            <tr>
+                                <td>Search Priority</td>
+                                <td><i class="fas fa-times"></i></td>
+                                <td><i class="fas fa-check"></i></td>
+                                <td><i class="fas fa-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Support</td>
+                                <td>Email</td>
+                                <td>Priority Email</td>
+                                <td>24/7 Phone</td>
+                            </tr>
+                            <tr>
+                                <td>Chatbot Support</td>
+                                <td><i class="fas fa-times"></i></td>
+                                <td><i class="fas fa-times"></i></td>
+                                <td><i class="fas fa-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Custom Branding</td>
+                                <td><i class="fas fa-times"></i></td>
+                                <td><i class="fas fa-check"></i></td>
+                                <td><i class="fas fa-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Booking Reports</td>
+                                <td>Basic</td>
+                                <td>Detailed</td>
+                                <td>Advanced</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Subscribe Modal -->
+    <div class="modal" id="subscribeModal" style="display: none;">
+        <div class="modal-content card">
+            <div class="modal-header">
+                <h2>Confirm Subscription</h2>
+                <button class="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>You are about to subscribe to the <span id="selectedPlan">Plan</span> plan.</p>
+                <form id="subscriptionForm">
+                    <div class="form-group">
+                        <label>Card Number</label>
+                        <input type="text" class="form-control" placeholder="1234 5678 9012 3456" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Expiry Date</label>
+                            <input type="text" class="form-control" placeholder="MM/YY" required>
+                        </div>
+                        <div class="form-group">
+                            <label>CVV</label>
+                            <input type="text" class="form-control" placeholder="123" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline close-btn">Cancel</button>
+                <button class="btn btn-primary" form="subscriptionForm">Confirm Subscription</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const subscribeButtons = document.querySelectorAll('.subscribe-btn');
+            const modal = document.getElementById('subscribeModal');
+            const selectedPlanSpan = document.getElementById('selectedPlan');
+            const closeButtons = document.querySelectorAll('.close-btn');
+            const form = document.getElementById('subscriptionForm');
+
+            subscribeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const planName = this.closest('.plan-card').querySelector('.plan-name').textContent;
+                    selectedPlanSpan.textContent = planName;
+                    modal.style.display = 'flex';
+                });
+            });
+
+            closeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    modal.style.display = 'none';
+                });
+            });
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                // Handle subscription logic here
+                alert('Subscription successful!');
+                modal.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>

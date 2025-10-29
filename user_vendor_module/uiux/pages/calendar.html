@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar | Vendor Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/sidebar-submenu.css">
+        <link rel="stylesheet" href="../css/layout-fixes.css">
+        <link rel="stylesheet" href="../css/button-overrides.css">
+    <link rel="stylesheet" href="../css/calendar-overrides.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation (canonical) -->
+        <aside class="sidebar">
+            <div class="sidebar-header"><h3>Event Vendor</h3></div>
+            <ul class="sidebar-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li class="has-submenu">
+                    <a href="#"><i class="fas fa-credit-card"></i><span>Finance</span></a>
+                    <ul class="submenu">
+                        <li><a href="payments.html"><i class="fas fa-money-bill"></i><span>Payments & Transactions</span></a></li>
+                        <li><a href="expenses.html"><i class="fas fa-file-invoice-dollar"></i><span>Expenses</span></a></li>
+                        <li><a href="subscription.html"><i class="fas fa-star"></i><span>Subscriptions</span></a></li>
+                        <li><a href="payout-settings.html"><i class="fas fa-credit-card"></i><span>Accepted Payment Methods</span></a></li>
+                    </ul>
+                </li>
+                <li class="has-submenu">
+                    <a href="#"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+                    <ul class="submenu">
+                        <li><a href="analytics.html"><i class="fas fa-chart-bar"></i><span>Performance Metrics</span></a></li>
+                        <li><a href="service-performance.html"><i class="fas fa-chart-pie"></i><span>Service Performance</span></a></li>
+                    </ul>
+                </li>
+                <li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+                <li><a href="calendar.html" class="active"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+                <li><a href="bookings.html"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+                <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+                <li><a href="tickets.html"><i class="fas fa-life-ring"></i><span>Support</span></a></li>
+                <li><a href="#" onclick="return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </ul>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation Bar (canonical) -->
+            <nav class="top-navbar">
+                <button class="sidebar-toggle d-md-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <form class="search-bar" onsubmit="return false;">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </form>
+
+                <div class="user-menu">
+                    <a href="tickets.html" class="nav-link" style="display:flex;align-items:center;gap:8px;padding:0 16px;color:inherit;text-decoration:none;">
+                        <i class="fas fa-life-ring"></i>
+                        <span>Support</span>
+                    </a>
+
+                    <div class="notification-icon">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+
+                        <div class="notification-dropdown">
+                            <!-- Notification items would go here -->
+                        </div>
+                    </div>
+
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="User Avatar">
+                        </div>
+                        <span class="user-name">Jane Smith</span>
+                    </div>
+                </div>
+            </nav>
+            
+            <!-- Calendar Content -->
+            <div class="dashboard-content calendar-page">
+                <div class="calendar-hero">
+                    <div class="calendar-hero-text">
+                        <h1>Calendar</h1>
+                        <p>Manage your availability and bookings with an immersive, full-width planner.</p>
+                    </div>
+                    <div class="calendar-hero-cta">
+                        <span class="calendar-hero-tip">Tip: Freeze key dates to lock in your commitments.</span>
+                    </div>
+                </div>
+
+                <div class="grid-container calendar-page-layout" style="grid-template-columns: 1fr 320px; gap: 24px;">
+                    <!-- Calendar Section -->
+                    <div class="calendar-container calendar-container-xl">
+                        <div class="calendar-header">
+                            <div class="calendar-title">November 2023</div>
+                            <div class="calendar-controls">
+                                <div class="calendar-nav">
+                                    <button class="prev-month" aria-label="Previous month"><i class="fas fa-chevron-left"></i></button>
+                                    <div class="calendar-month">November 2023</div>
+                                    <button class="next-month" aria-label="Next month"><i class="fas fa-chevron-right"></i></button>
+                                </div>
+                                <button class="btn btn-outline freeze-toggle" type="button" aria-pressed="false">
+                                    <span class="freeze-icon"><i class="fas fa-snowflake"></i></span>
+                                    <span class="freeze-label">Block/unblock Date</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="selected-date-banner">
+                            <div class="selected-date-info">
+                                <span class="banner-label">Selected Date</span>
+                                <span class="banner-date">Wednesday, November 15, 2023</span>
+                            </div>
+                            <span class="freeze-indicator">Frozen</span>
+                        </div>
+                        
+                        <div class="calendar-weekdays expanded">
+                            <div class="weekday">Sun</div>
+                            <div class="weekday">Mon</div>
+                            <div class="weekday">Tue</div>
+                            <div class="weekday">Wed</div>
+                            <div class="weekday">Thu</div>
+                            <div class="weekday">Fri</div>
+                            <div class="weekday">Sat</div>
+                        </div>
+
+                        <div class="calendar-days">
+                            <!-- Week 1 -->
+                            <div class="calendar-day other-month">
+                                <div class="day-number">29</div>
+                            </div>
+                            <div class="calendar-day other-month">
+                                <div class="day-number">30</div>
+                            </div>
+                            <div class="calendar-day other-month">
+                                <div class="day-number">31</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">1</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">2</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">3</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">4</div>
+                            </div>
+
+                            <!-- Week 2 -->
+                            <div class="calendar-day">
+                                <div class="day-number">5</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">6</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">7</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">8</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">9</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">10</div>
+                                <div class="day-events">
+                                    <div class="day-event wedding">Wedding Photography</div>
+                                </div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">11</div>
+                            </div>
+
+                            <!-- Week 3 -->
+                            <div class="calendar-day">
+                                <div class="day-number">12</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">13</div>
+                            </div>
+                            <div class="calendar-day today">
+                                <div class="day-number">14</div>
+                            </div>
+                            <div class="calendar-day booked">
+                                <div class="day-number">15</div>
+                                <div class="day-events">
+                                    <div class="day-event wedding">Wedding Photography</div>
+                                </div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">16</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">17</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">18</div>
+                            </div>
+
+                            <!-- Week 4 -->
+                            <div class="calendar-day">
+                                <div class="day-number">19</div>
+                            </div>
+                            <div class="calendar-day booked">
+                                <div class="day-number">20</div>
+                                <div class="day-events">
+                                    <div class="day-event corporate">Corporate Event</div>
+                                </div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">21</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">22</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">23</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">24</div>
+                            </div>
+                            <div class="calendar-day booked">
+                                <div class="day-number">25</div>
+                                <div class="day-events">
+                                    <div class="day-event birthday">Birthday Party</div>
+                                </div>
+                            </div>
+
+                            <!-- Week 5 -->
+                            <div class="calendar-day">
+                                <div class="day-number">26</div>
+                            </div>
+                            <div class="calendar-day">
+                                <div class="day-number">27</div>
+                            </div>
+                            <div class="calendar-day blocked">
+                                <div class="day-number">28</div>
+                            </div>
+                            <div class="calendar-day blocked">
+                                <div class="day-number">29</div>
+                            </div>
+                            <div class="calendar-day blocked">
+                                <div class="day-number">30</div>
+                            </div>
+                            <div class="calendar-day other-month">
+                                <div class="day-number">1</div>
+                            </div>
+                            <div class="calendar-day other-month">
+                                <div class="day-number">2</div>
+                            </div>
+                        </div>
+
+                        <div class="calendar-legend">
+                            <div class="legend-item">
+                                <div class="legend-color blocked"></div>
+                                <span>Blocked</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color unblocked"></div>
+                                <span>Available</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color booked"></div>
+                                <span>Booked</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Event Details Sidebar -->
+                    <aside class="event-details card">
+                        <div class="event-details-header">
+                            <h2 class="event-details-title">November 15, 2023</h2>
+                        </div>
+                        
+                        <div class="event-date">
+                            <i class="fas fa-calendar-day"></i>
+                            <span>Wednesday, November 15, 2023</span>
+                        </div>
+                        
+                        <h3>Events</h3>
+                        <div class="event-list">
+                            <div class="event-item selected">
+                                <div class="event-time">10:00 AM</div>
+                                <div class="event-info">
+                                    <div class="event-title">Johnson Wedding</div>
+                                    <div class="event-client">Client: Sarah Johnson</div>
+                                </div>
+                                <span class="event-type wedding">Wedding</span>
+                            </div>
+                        </div>
+                        
+                        <div class="event-details-content">
+                            <div class="form-group">
+                                <label class="form-label">Event</label>
+                                <p>Johnson Wedding Photography</p>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Time</label>
+                                <p>10:00 AM - 4:00 PM</p>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Location</label>
+                                <p>Grand Plaza Hotel, 123 Main St, Anytown</p>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Client</label>
+                                <p>Sarah Johnson (sarah.j@example.com)</p>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Service</label>
+                                <p>Wedding Photography Package</p>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Amount</label>
+                                <p>$1,200</p>
+                            </div>
+                            
+                           
+                            
+                            <div class="form-group">
+                                <label class="form-label">Notes</label>
+                                <p>Outdoor ceremony followed by indoor reception. Client requested extra focus on family group photos.</p>
+                            </div>
+                        </div>
+                        
+                       
+                    </aside>
+                </div>
+                
+                <!-- Availability Management -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Manage Availability</h2>
+                    </div>
+                    
+                    <div class="grid-container col-2">
+                        <div>
+                            <h3>Block/Unblock Dates</h3>
+                            <p>Select dates on the calendar and use the buttons below to block or unblock them.</p>
+                            
+                            <div class="form-actions">
+                                <button class="btn btn-danger btn-icon">
+                                    <i class="fas fa-ban"></i> Block Selected Dates
+                                </button>
+                                <button class="btn btn-success btn-icon">
+                                    <i class="fas fa-check"></i> Unblock Selected Dates
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3>Set Regular Unavailability</h3>
+                            <p>Set days of the week when you're regularly unavailable.</p>
+                            
+                            <div class="weekday-selector">
+                                <div class="form-group">
+                                    <label class="form-label">Select days when you're unavailable:</label>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="sunday">
+                                            <label for="sunday">Sunday</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="monday">
+                                            <label for="monday">Monday</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="tuesday">
+                                            <label for="tuesday">Tuesday</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="wednesday">
+                                            <label for="wednesday">Wednesday</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="thursday">
+                                            <label for="thursday">Thursday</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="friday">
+                                            <label for="friday">Friday</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="saturday">
+                                            <label for="saturday">Saturday</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn-primary">Save Settings</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Upcoming Events -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Upcoming Events</h2>
+                        <a href="bookings.html" class="btn btn-outline">View All</a>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Event</th>
+                                    <th>Client</th>
+                                    <th>Service</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Nov 15, 2023<br>10:00 AM</td>
+                                    <td>Johnson Wedding</td>
+                                    <td>Sarah Johnson</td>
+                                    <td>Wedding Photography</td>
+                                    <td>Grand Plaza Hotel</td>
+                                    <td><span class="status-badge confirmed">Confirmed</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-icon">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Nov 20, 2023<br>2:00 PM</td>
+                                    <td>ABC Corp Annual Meeting</td>
+                                    <td>Michael Brown</td>
+                                    <td>Event Catering</td>
+                                    <td>ABC Corp Headquarters</td>
+                                    <td><span class="status-badge confirmed">Confirmed</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-icon">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Nov 25, 2023<br>6:00 PM</td>
+                                    <td>Emily's 30th Birthday</td>
+                                    <td>Emily Wilson</td>
+                                    <td>Venue Decoration</td>
+                                    <td>Sunset Lounge</td>
+                                    <td><span class="status-badge confirmed">Confirmed</span></td>
+                                    <td>
+                                        <button class="btn btn-outline btn-icon">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="../js/dashboard.js"></script>
+    <script>
+        // Calendar functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const calendarDays = document.querySelectorAll('.calendar-day');
+            
+            // Day selection
+            calendarDays.forEach(day => {
+                day.addEventListener('click', function() {
+                    // Remove selected class from all days
+                    calendarDays.forEach(d => d.classList.remove('selected'));
+                    
+                    // Add selected class to clicked day
+                    this.classList.add('selected');
+                    
+                    // Update event details sidebar (in a real app, this would fetch data)
+                    const dayNumberEl = this.querySelector('.day-number');
+                    if (!dayNumberEl) return;
+                    const dayNumber = dayNumberEl.textContent;
+                    const eventTitle = document.querySelector('.event-details-title');
+                    const eventDateSpan = document.querySelector('.event-date span');
+                    if (eventTitle) eventTitle.textContent = `November ${dayNumber}, 2023`;
+                    if (eventDateSpan) eventDateSpan.textContent = `Wednesday, November ${dayNumber}, 2023`;
+                    
+                    // Check if day has events
+                    const hasEvents = this.querySelector('.day-events');
+                    const eventList = document.querySelector('.event-list');
+                    const eventDetailsContent = document.querySelector('.event-details-content');
+                    
+                    if (hasEvents) {
+                        if (eventList) eventList.style.display = 'block';
+                        if (eventDetailsContent) eventDetailsContent.style.display = 'block';
+                    } else {
+                        if (eventList) eventList.style.display = 'none';
+                        if (eventDetailsContent) eventDetailsContent.style.display = 'none';
+                        
+                        // Show "No events" message
+                        if (eventList) eventList.innerHTML = '';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

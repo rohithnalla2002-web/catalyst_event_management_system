@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upcoming Events | Vendor Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/sidebar-submenu.css">
+    <link rel="stylesheet" href="../css/layout-fixes.css">
+    <link rel="stylesheet" href="../css/button-overrides.css">
+    <style>
+        /* Redesigned events listing styles */
+        .event-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            padding: 20px;
+        }
+
+        .event-card {
+            background: var(--white);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(30,136,229,0.06);
+            transition: transform 0.28s ease, box-shadow 0.28s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .event-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 40px rgba(30,136,229,0.08);
+        }
+
+        .event-banner {
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .event-date-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(255,255,255,0.95);
+            padding: 10px 12px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+        }
+
+        .event-date-badge .month { font-size: 12px; font-weight: 700; color: var(--primary-pink); text-transform:uppercase; }
+        .event-date-badge .day { font-size: 20px; font-weight:800; color: var(--text-primary); }
+        .event-date-badge .time { font-size: 12px; color: var(--text-secondary); }
+
+        .event-content { padding: 18px 18px 22px; display:flex; flex-direction:column; gap:12px; }
+
+        .event-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+        .event-title { font-size: 18px; font-weight:800; color:var(--text-primary); margin:0 0 6px 0; }
+        .booking-id { color:var(--text-secondary); font-size:0.85rem; }
+
+        .event-category { display:inline-block; padding:6px 10px; background:rgba(30,136,229,0.06); color:var(--primary-pink); border-radius:999px; font-weight:700; font-size:12px; }
+
+        .event-description { color:var(--text-secondary); font-size:14px; line-height:1.5; margin:0 0 6px 0; }
+
+        .event-meta { display:flex; gap:18px; align-items:center; color:var(--text-secondary); font-size:13px; }
+
+        .event-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:auto; }
+
+        .price { font-size:1.25rem; font-weight:800; color:var(--primary-pink); }
+
+        .event-actions { display:flex; gap:10px; }
+        .btn { padding:10px 14px; border-radius:10px; font-weight:700; font-size:13px; }
+        .btn-primary { background: linear-gradient(90deg, var(--primary-pink), var(--dark-pink)); color:var(--white); border:none; }
+        .btn-outline { background:transparent; color:var(--primary-pink); border:1px solid rgba(30,136,229,0.12); }
+
+        .filters-bar { display:flex; gap:16px; padding:18px; background:var(--white); border-radius:12px; margin:20px; box-shadow:0 6px 24px rgba(30,136,229,0.04); flex-wrap:wrap; }
+
+        .filter-group { display:flex; align-items:center; gap:8px; }
+        .filter-label { color:var(--text-secondary); font-weight:600; }
+        .filter-select { padding:8px 12px; border-radius:8px; border:1px solid var(--gray-300); background:var(--white); }
+
+        .search-box { flex:1; min-width:200px; position:relative; }
+        .search-box input { width:100%; padding:10px 14px 10px 40px; border-radius:8px; border:1px solid var(--gray-300); }
+        .search-box i { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-secondary); }
+
+        .status-badge { position:absolute; top:14px; left:14px; padding:6px 12px; border-radius:999px; font-weight:700; font-size:12px; background:rgba(30,136,229,0.08); color:var(--primary-pink); }
+
+        @media (max-width: 768px) {
+            .event-grid { grid-template-columns: 1fr; padding:16px; }
+            .filters-bar { margin:16px; padding:14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Event Vendor</h3>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li class="has-submenu">
+                    <a href="#"><i class="fas fa-calendar-check"></i><span>Events</span></a>
+                    <ul class="submenu">
+                        <li><a href="upcoming-events.html" class="active"><i class="fas fa-hourglass-start"></i><span>Upcoming Events</span></a></li>
+                        <li><a href="ongoing-events.html"><i class="fas fa-spinner"></i><span>Ongoing Events</span></a></li>
+                        <li><a href="completed-events.html"><i class="fas fa-check-circle"></i><span>Completed Events</span></a></li>
+                    </ul>
+                </li>
+                <li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+                <li><a href="calendar.html"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+                <li><a href="bookings.html"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+                <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+                <li><a href="tickets.html"><i class="fas fa-life-ring"></i><span>Support</span></a></li>
+                <li><a href="#" onclick="return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation Bar -->
+            <nav class="top-navbar">
+                <button class="sidebar-toggle d-md-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <form class="search-bar" onsubmit="return false;">
+                    <i class="fas fa-search"></i>
+                    <input type="search" placeholder="Search events...">
+                </form>
+                
+                <div class="user-menu">
+                    <button class="notification-btn">
+                        <i class="far fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    
+                    <button class="user-profile-btn">
+                        <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="User Avatar">
+                        <span class="user-name">Jane Smith</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <div class="header-flex" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+                    <div class="header-left">
+                        <h1 style="font-size:2rem;margin:0;color:var(--text-primary);font-weight:800">Upcoming Events</h1>
+                        <p style="margin:6px 0 0;color:var(--text-secondary)">You have <strong style="color:var(--primary-pink)">3</strong> upcoming events scheduled</p>
+                    </div>
+                    <div class="header-right" style="display:flex;gap:12px;align-items:center;">
+                        <button class="btn btn-outline" title="Filters">
+                            <i class="fas fa-filter"></i>
+                            Filters
+                        </button>
+                        <a href="addservice.html" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;">
+                            <i class="fas fa-plus"></i>
+                            Create Event
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Filters Bar -->
+                <div class="filters-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search events...">
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Category:</span>
+                        <select class="filter-select">
+                            <option value="all">All Categories</option>
+                            <option value="wedding">Wedding</option>
+                            <option value="corporate">Corporate</option>
+                            <option value="birthday">Birthday</option>
+                            <option value="conference">Conference</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Date Range:</span>
+                        <input type="date" class="filter-select">
+                        <input type="date" class="filter-select">
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Status:</span>
+                        <select class="filter-select">
+                            <option value="all">All Status</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="pending">Pending</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Events Grid -->
+                <div class="event-grid">
+                    <!-- Event Card 1 -->
+                    <div class="event-card">
+                        <div class="event-banner" style="background-image: url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80');">
+                            <div class="status-badge">
+                                <i class="fas fa-circle"></i> Confirmed
+                            </div>
+                            <div class="event-date-badge">
+                                <div class="month">NOV</div>
+                                <div class="day">15</div>
+                                <div class="time">2:00 PM</div>
+                            </div>
+                        </div>
+                        <div class="event-content">
+                            <div class="event-top">
+                                <div>
+                                    <span class="event-category">Wedding</span>
+                                    <h3 class="event-title">Sarah & John's Wedding</h3>
+                                    <div class="booking-id">Booking ID: <strong>#wedding-ord-1</strong></div>
+                                </div>
+                                <div style="text-align:right">
+                                    <div class="price">$1,200.00</div>
+                                    <div class="small-muted">2:00 PM • 200 guests</div>
+                                </div>
+                            </div>
+
+                            <p class="event-description">Elegant wedding ceremony and reception at Crystal Garden Venue with 200 guests.</p>
+
+                            <div class="event-meta">
+                                <div class="meta-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>Crystal Garden</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-users"></i>
+                                    <span>200 Guests</span>
+                                </div>
+                            </div>
+
+                            <div class="event-footer">
+                                <div class="event-actions">
+                                    <a href="upcoming-event-detail.html" class="btn btn-outline" aria-label="View details for Sarah & John's Wedding"><i class="fas fa-eye"></i> View Details</a>
+                                    <a href="payments-client.html" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;"><i class="fas fa-wallet"></i> Manage Payments</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event Card 2 -->
+                    <div class="event-card">
+                        <div class="event-banner" style="background-image: url('https://images.unsplash.com/photo-1511578314322-379afb476865?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80');">
+                            <div class="status-badge" style="background: #FEF3C7; color: #D97706;">
+                                <i class="fas fa-circle"></i> Pending
+                            </div>
+                            <div class="event-date-badge">
+                                <div class="month">NOV</div>
+                                <div class="day">20</div>
+                                <div class="time">9:00 AM</div>
+                            </div>
+                        </div>
+                        <div class="event-content">
+                            <div class="event-top">
+                                <div>
+                                    <span class="event-category">Corporate</span>
+                                    <h3 class="event-title">Tech Summit 2025</h3>
+                                    <div class="booking-id">Booking ID: <strong>#tech-summit-2025</strong></div>
+                                </div>
+                                <div style="text-align:right">
+                                    <div class="price">$9,500.00</div>
+                                    <div class="small-muted">9:00 AM • 500 guests</div>
+                                </div>
+                            </div>
+
+                            <p class="event-description">Annual technology conference featuring keynote speakers, workshops, and networking sessions.</p>
+
+                            <div class="event-meta">
+                                <div class="meta-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>Convention Center</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-users"></i>
+                                    <span>500 Guests</span>
+                                </div>
+                            </div>
+
+                            <div class="event-footer">
+                                <div class="event-actions">
+                                    <a href="upcoming-event-detail.html" class="btn btn-outline" aria-label="View details for Tech Summit 2025"><i class="fas fa-eye"></i> View Details</a>
+                                    <a href="payments-client.html" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;"><i class="fas fa-wallet"></i> Manage Payments</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event Card 3 -->
+                    <div class="event-card">
+                        <div class="event-banner" style="background-image: url('https://images.unsplash.com/photo-1496337589254-7e19d01cec44?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80');">
+                            <div class="status-badge">
+                                <i class="fas fa-circle"></i> Confirmed
+                            </div>
+                            <div class="event-date-badge">
+                                <div class="month">DEC</div>
+                                <div class="day">5</div>
+                                <div class="time">7:00 PM</div>
+                            </div>
+                        </div>
+                        <div class="event-content">
+                            <span class="event-category">Birthday</span>
+                            <h3 class="event-title">Emma's Sweet 16</h3>
+                            <p class="event-description">Sweet sixteen celebration with dinner, dancing, and entertainment.</p>
+                            <div class="event-meta">
+                                <div class="meta-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>Riverside Hall</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-users"></i>
+                                    <span>100 Guests</span>
+                                </div>
+                            </div>
+                            <div class="event-actions">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-edit"></i>
+                                    Manage Event
+                                </button>
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-calendar"></i>
+                                    View Timeline
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+/* Calendar Page Styles */
+
+.calendar-hero {
+  margin-bottom: 24px;
+}
+
+.calendar-hero-text h1 {
+  margin-bottom: 8px;
+}
+
+.calendar-hero-text p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.calendar-page-layout {
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+}
+
+.calendar-availability-card {
+  margin-top: 24px;
+}
+
+/* Calendar Container Styles (most styles are already in the main calendar-overrides.css) */

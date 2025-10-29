@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FAQ | Support</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/layout-fixes.css">
+  <link rel="stylesheet" href="../css/button-overrides.css">
+  <link rel="stylesheet" href="../css/sidebar-submenu.css">
+  <style>
+    /* Page-specific FAQ styles */
+    .faq-header {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      margin-bottom:18px;
+    }
+
+    .faq-search {
+      display:flex;
+      gap:12px;
+      align-items:center;
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      width:100%;
+    }
+
+    .faq-search input[type="search"]{
+      border: none;
+      outline: none;
+      font-size: 16px;
+      width:100%;
+      padding: 6px 8px;
+    }
+
+    .faq-controls {
+      display:flex;
+      gap:8px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .faq-categories {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .faq-category {
+      padding:8px 12px;
+      border-radius:999px;
+      background: #f4f6f9;
+      cursor:pointer;
+      color:var(--text-secondary);
+      border:1px solid transparent;
+      transition: all 0.18s ease;
+      font-size:14px;
+    }
+
+    .faq-category.active {
+      background: var(--primary-color);
+      color:#fff;
+      border-color: rgba(0,0,0,0.04);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    }
+
+    .faq-list {
+      margin-top:20px;
+      display:grid;
+      gap:12px;
+    }
+
+    .faq-card {
+      background: #fff;
+      border-radius:10px;
+      padding:16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .faq-card.highlight {
+      border-left-color: var(--primary-color);
+    }
+
+    .faq-question {
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      cursor:pointer;
+      user-select:none;
+    }
+
+    .faq-question h3 { font-size:16px; margin:0; }
+    .faq-answer { margin-top:12px; color:var(--text-secondary); display:none; line-height:1.6 }
+
+    .faq-meta { display:flex; gap:10px; align-items:center; color:var(--muted-gray); font-size:13px }
+
+    .faq-actions { display:flex; gap:8px; align-items:center }
+
+    .btn-ghost { background:transparent; border:1px solid rgba(0,0,0,0.06); padding:6px 10px; border-radius:8px; cursor:pointer }
+
+    .faq-topbar { display:flex; gap:8px; align-items:center }
+
+    .controls-left { display:flex; gap:8px; align-items:center }
+
+    .small-muted { color:var(--muted-gray); font-size:13px }
+
+    @media (max-width: 720px){
+      .faq-header{flex-direction:column;align-items:stretch}
+      .faq-controls{justify-content:space-between}
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <div class="sidebar-header"><h3>Event Vendor</h3></div>
+      <ul class="sidebar-menu">
+        <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+        <li class="has-submenu">
+          <a href="#"><i class="fas fa-credit-card"></i><span>Finance</span></a>
+          <ul class="submenu">
+            <li><a href="payments.html"><i class="fas fa-money-bill"></i><span>Payments & Transactions</span></a></li>
+            <li><a href="expenses.html"><i class="fas fa-file-invoice-dollar"></i><span>Expenses</span></a></li>
+            <li><a href="subscription.html"><i class="fas fa-star"></i><span>Subscriptions</span></a></li>
+            <li><a href="payout-settings.html"><i class="fas fa-credit-card"></i><span>Accepted Payment Methods</span></a></li>
+          </ul>
+        </li>
+        <li class="has-submenu">
+          <a href="#"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+          <ul class="submenu">
+            <li><a href="analytics.html"><i class="fas fa-chart-bar"></i><span>Performance Metrics</span></a></li>
+            <li><a href="service-performance.html"><i class="fas fa-chart-pie"></i><span>Service Performance</span></a></li>
+          </ul>
+        </li>
+        <li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+        <li><a href="calendar.html"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+        <li><a href="bookings.html"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+        <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+        <li class="has-submenu active">
+          <a href="#"><i class="fas fa-life-ring"></i><span>Support</span></a>
+          <ul class="submenu">
+              <li><a href="contact.html"><i class="fas fa-address-card"></i><span>Contact Support</span></a></li>
+              <li><a href="faq.html" class="active"><i class="fas fa-question-circle"></i><span>FAQ</span></a></li>
+              <li><a href="guide.html"><i class="fas fa-book-open"></i><span>Guide</span></a></li>
+              <li><a href="tickets.html"><i class="fas fa-ticket-alt"></i><span>Support Tickets</span></a></li>
+          </ul>
+        </li>
+        <li><a href="#" onclick="return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <nav class="top-navbar">
+        <button class="sidebar-toggle d-md-none"><i class="fas fa-bars"></i></button>
+        <div class="search-bar"><i class="fas fa-search"></i><input placeholder="Search..."/></div>
+        <div class="user-menu"><div class="user-profile"><img src="https://randomuser.me/api/portraits/women/65.jpg" alt="avatar" style="width:36px;border-radius:6px;"/></div></div>
+      </nav>
+
+      <div class="dashboard-content">
+        <div class="content-header">
+          <h1>Frequently Asked Questions</h1>
+          <p class="small-muted">Find answers, or search quickly to get the help you need.</p>
+        </div>
+
+        <div class="faq-header">
+          <div style="flex:1">
+            <div class="faq-search">
+              <i class="fas fa-search" style="color:var(--muted-gray)"></i>
+              <input id="faqSearch" type="search" placeholder="Search FAQs, keywords, or topics..." aria-label="Search FAQs">
+              <button id="clearSearch" class="btn-ghost" title="Clear search" style="display:none"><i class="fas fa-times"></i></button>
+            </div>
+          </div>
+
+          <div class="faq-controls">
+            <div class="faq-topbar">
+              <div class="controls-left">
+                <button id="expandAll" class="btn btn-outline">Expand all</button>
+                <button id="collapseAll" class="btn btn-outline">Collapse all</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-categories" style="margin-bottom:6px">
+          <div class="faq-category active" data-cat="all">All</div>
+          <div class="faq-category" data-cat="account">Account</div>
+          <div class="faq-category" data-cat="billing">Billing</div>
+          <div class="faq-category" data-cat="booking">Booking</div>
+          <div class="faq-category" data-cat="technical">Technical</div>
+        </div>
+
+        <div id="faqList" class="faq-list">
+          <!-- FAQ items inserted by JS -->
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <template id="faqTemplate">
+    <div class="faq-card" data-cat="{{cat}}" id="faq-{{id}}">
+      <div class="faq-question" tabindex="0">
+        <div style="flex:1">
+          <h3 class="question-text">{{q}}</h3>
+          <div class="faq-meta">Category: <strong style="margin-left:6px">{{catLabel}}</strong></div>
+        </div>
+        <div class="faq-actions">
+          <button class="btn-ghost copy-link" title="Copy link" data-link="#faq-{{id}}"><i class="fas fa-link"></i></button>
+          <button class="btn-ghost helpful" data-helpful="0" title="Mark helpful"><i class="fas fa-thumbs-up"></i></button>
+          <button class="btn btn-outline toggle-answer"><i class="fas fa-chevron-down"></i></button>
+        </div>
+      </div>
+      <div class="faq-answer">{{a}}</div>
+    </div>
+  </template>
+
+  <script>
+    // Sample FAQs data
+    const FAQS = [
+      {id: '1', q: 'How do I add a new service to my vendor profile?', a: 'To add a new service, go to My Services → Click "Add New Service" → Fill in the service details including title, description, pricing, and availability. Upload high-quality images and set your booking preferences before publishing.', cat: 'account'},
+      {id: '2', q: 'What commission rates apply to my bookings?', a: 'Our standard commission rate is 10% per booking. Premium vendors may qualify for reduced rates. View your current rates and tier status in Payments → Commission Structure. Volume-based discounts apply automatically.', cat: 'billing'},
+      {id: '3', q: 'How can I manage multiple event bookings on the same day?', a: 'Use the Calendar view to manage multiple bookings. You can set buffer times between events, specify preparation time, and block out unavailable times. For overlapping requests, you\'ll receive notifications to accept/decline.', cat: 'booking'},
+      {id: '4', q: 'How do I integrate my existing calendar with the platform?', a: 'Go to Calendar → Settings → External Calendar Integration. We support Google Calendar, Outlook, and iCal. Once connected, your external events will sync and show as busy times.', cat: 'technical'},
+      {id: '5', q: 'When and how do I receive my payments?', a: 'Payments are processed every Monday for the previous week\'s completed events. Set up your preferred payout method in Payout Settings. Minimum payout threshold is $50. Track pending payments in the Payments dashboard.', cat: 'billing'},
+      {id: '6', q: 'How do I handle customer disputes or complaints?', a: 'For any customer issues, access Tickets → Create New → Select "Customer Dispute". Attach relevant documentation and respond within 24 hours. Our support team will help mediate if needed.', cat: 'account'},
+      {id: '7', q: 'How can I optimize my service listing to get more bookings?', a: 'Update your service details in Service Management → Add high-quality photos, detailed descriptions, and clear pricing. Use Service Analytics to track performance and adjust based on customer feedback and booking patterns.', cat: 'booking'},
+      {id: '8', q: 'What happens if I need to cancel a confirmed booking?', a: 'While we discourage cancellations, if necessary: Open Bookings → Select booking → Click "Cancel" → Provide reason. Note that frequent cancellations may affect your vendor rating. Contact support for emergency situations.', cat: 'booking'},
+      {id: '9', q: 'How do I set up automated responses for inquiries?', a: 'Go to Messaging → Templates → Create New. Set up automatic responses for common questions. Enable Quick Replies for instant responses during busy times. You can also set availability status for response time expectations.', cat: 'technical'},
+      {id: '10', q: 'How can I track my service performance and analytics?', a: 'Access Analytics → Service Performance to view booking rates, revenue trends, customer satisfaction scores, and comparison with similar vendors. Use these insights to optimize pricing and service offerings.', cat: 'technical'}
+    ];
+
+    const catLabels = {all: 'All', account: 'Account', billing: 'Billing', booking: 'Booking', technical: 'Technical'};
+
+    function renderFAQs(list, container){
+      container.innerHTML = '';
+      const tpl = document.getElementById('faqTemplate').innerHTML;
+      const qfrag = document.createDocumentFragment();
+      list.forEach(item => {
+        let html = tpl.replace(/{{id}}/g, item.id)
+                      .replace('{{q}}', escapeHtml(item.q))
+                      .replace('{{a}}', escapeHtml(item.a))
+                      .replace('{{cat}}', item.cat)
+                      .replace('{{catLabel}}', catLabels[item.cat] || item.cat);
+        const temp = document.createElement('div');
+        temp.innerHTML = html;
+        qfrag.appendChild(temp.firstElementChild);
+      });
+      container.appendChild(qfrag);
+    }
+
+    function escapeHtml(str){
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function initFAQ(){
+      const container = document.getElementById('faqList');
+      renderFAQs(FAQS, container);
+
+      // Toggle answers
+      container.addEventListener('click', (e)=>{
+        const toggle = e.target.closest('.toggle-answer');
+        if (toggle){
+          const card = toggle.closest('.faq-card');
+          toggleAnswer(card);
+          return;
+        }
+        const copy = e.target.closest('.copy-link');
+        if (copy){
+          const link = copy.getAttribute('data-link');
+          copyToClipboard(window.location.origin + window.location.pathname + link);
+          copy.innerHTML = '<i class="fas fa-check"></i>';
+          setTimeout(()=>{ copy.innerHTML = '<i class="fas fa-link"></i>'; }, 1200);
+          return;
+        }
+        const helpful = e.target.closest('.helpful');
+        if (helpful){
+          const count = parseInt(helpful.getAttribute('data-helpful')||'0',10)+1;
+          helpful.setAttribute('data-helpful', count);
+          helpful.style.background = '#eef7ff';
+          helpful.innerHTML = '<i class="fas fa-thumbs-up"></i> '+count;
+          return;
+        }
+      });
+
+      // Keyboard toggle
+      container.addEventListener('keydown', (e)=>{
+        if (e.key === 'Enter' && e.target.closest('.faq-question')){
+          const card = e.target.closest('.faq-card');
+          toggleAnswer(card);
+        }
+      });
+
+      // Search
+      const search = document.getElementById('faqSearch');
+      const clearBtn = document.getElementById('clearSearch');
+      search.addEventListener('input', ()=>{ applyFilters(); clearBtn.style.display = search.value ? 'inline-block':'none'; });
+      clearBtn.addEventListener('click', ()=>{ search.value=''; applyFilters(); clearBtn.style.display='none'; search.focus(); });
+
+      // Categories
+      document.querySelectorAll('.faq-category').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          document.querySelectorAll('.faq-category').forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          applyFilters();
+        });
+      });
+
+      // Expand / Collapse
+      document.getElementById('expandAll').addEventListener('click', ()=>{ document.querySelectorAll('.faq-card').forEach(c=>openAnswer(c)); });
+      document.getElementById('collapseAll').addEventListener('click', ()=>{ document.querySelectorAll('.faq-card').forEach(c=>closeAnswer(c)); });
+
+      // If URL has hash to a FAQ, open it
+      if (location.hash){
+        const el = document.querySelector(location.hash);
+        if (el){ openAnswer(el); el.scrollIntoView({behavior:'smooth', block:'center'}); }
+      }
+    }
+
+    function applyFilters(){
+      const q = document.getElementById('faqSearch').value.trim().toLowerCase();
+      const activeCat = document.querySelector('.faq-category.active').getAttribute('data-cat');
+      document.querySelectorAll('.faq-card').forEach(card=>{
+        const txt = (card.querySelector('.question-text').textContent + ' ' + card.querySelector('.faq-answer').textContent).toLowerCase();
+        const matchesSearch = q === '' || txt.indexOf(q) !== -1;
+        const matchesCat = activeCat === 'all' || card.getAttribute('data-cat') === activeCat;
+        if (matchesSearch && matchesCat){
+          card.style.display = '';
+          // highlight if search present
+          if (q !== '') card.classList.add('highlight'); else card.classList.remove('highlight');
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function toggleAnswer(card){
+      const ans = card.querySelector('.faq-answer');
+      const btn = card.querySelector('.toggle-answer i');
+      if (ans.style.display === 'block') { closeAnswer(card); }
+      else { openAnswer(card); }
+    }
+    function openAnswer(card){
+      const ans = card.querySelector('.faq-answer');
+      ans.style.display = 'block';
+      const icon = card.querySelector('.toggle-answer i');
+      if (icon) icon.className = 'fas fa-chevron-up';
+    }
+    function closeAnswer(card){
+      const ans = card.querySelector('.faq-answer');
+      ans.style.display = 'none';
+      const icon = card.querySelector('.toggle-answer i');
+      if (icon) icon.className = 'fas fa-chevron-down';
+    }
+
+    function copyToClipboard(text){
+      navigator.clipboard && navigator.clipboard.writeText(text).catch(()=>{});
+    }
+
+    // Initialize on DOM ready
+    document.addEventListener('DOMContentLoaded', ()=>{
+      initFAQ();
+    });
+  </script>
+</body>
+</html>

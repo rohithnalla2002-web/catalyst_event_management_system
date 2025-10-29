@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Analysis | Vendor Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/sidebar-submenu.css">
+    <link rel="stylesheet" href="../css/layout-fixes.css">
+    <link rel="stylesheet" href="../css/button-overrides.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Variables */
+        :root {
+            --primary-pink: #1E88E5;
+            --dark-pink: #115293;
+            --light-pink: #D0E9FF;
+            --success-green: #10b981;
+            --warning-orange: #f59e0b;
+            --danger-red: #ef4444;
+            --bg-gradient: linear-gradient(145deg, #ffffff, #f8f9fa);
+            --card-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            --hover-shadow: 0 12px 28px rgba(0,0,0,0.1);
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+            --hover-bg: #f7fafc;
+        }
+
+        .dashboard-content {
+            padding: 24px;
+        }
+
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .header-left h1 {
+            color: var(--text-primary);
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header-left p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 14px;
+            color: var(--text-primary);
+            background: white;
+            min-width: 140px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-pink);
+            margin-bottom: 8px;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .trend-up {
+            color: var(--success-green);
+        }
+
+        .trend-down {
+            color: var(--danger-red);
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-card h3 {
+            font-size: 18px;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            height: 300px;
+        }
+
+        .feedback-list {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            margin-top: 24px;
+        }
+
+        .feedback-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .feedback-header h3 {
+            font-size: 18px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .search-box {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .feedback-item {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .feedback-item:last-child {
+            border-bottom: none;
+        }
+
+        .feedback-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .customer-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .customer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .customer-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .feedback-date {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .rating {
+            display: flex;
+            gap: 4px;
+            color: #fbbf24;
+            margin-bottom: 8px;
+        }
+
+        .feedback-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .feedback-tags {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tag-positive {
+            background: #dcfce7;
+            color: #059669;
+        }
+
+        .tag-negative {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .tag-neutral {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .sentiment-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .sentiment-positive {
+            background: #dcfce7;
+            color: #059669;
+        }
+
+        .sentiment-negative {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .sentiment-neutral {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .word-cloud {
+            margin-top: 24px;
+            padding: 24px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .word-cloud h3 {
+            font-size: 18px;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-flex {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .filter-container {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Event Vendor</h3>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li class="has-submenu">
+                    <a href="#"><i class="fas fa-credit-card"></i><span>Finance</span></a>
+                    <ul class="submenu">
+                        <li><a href="payments.html"><i class="fas fa-money-bill"></i><span>Payments & Transactions</span></a></li>
+                        <li><a href="expenses.html"><i class="fas fa-file-invoice-dollar"></i><span>Expenses</span></a></li>
+                        <li><a href="subscription.html"><i class="fas fa-star"></i><span>Subscriptions</span></a></li>
+                        <li><a href="payout-settings.html"><i class="fas fa-credit-card"></i><span>Accepted Payment Methods</span></a></li>
+                    </ul>
+                </li>
+                <li class="has-submenu">
+                    <a href="#"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+                    <ul class="submenu">
+                        <li><a href="analytics.html"><i class="fas fa-chart-bar"></i><span>Performance Metrics</span></a></li>
+                        <li><a href="service-performance.html"><i class="fas fa-chart-pie"></i><span>Service Performance</span></a></li>
+                        <li><a href="feedback-analysis.html" class="active"><i class="fas fa-comments"></i><span>Feedback Analysis</span></a></li>
+                    </ul>
+                </li>
+                <li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+                <li><a href="calendar.html"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+                <li><a href="bookings.html"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+                <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+                <li><a href="tickets.html"><i class="fas fa-life-ring"></i><span>Support</span></a></li>
+                <li><a href="#" onclick="return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation Bar -->
+            <nav class="top-navbar">
+                <button class="sidebar-toggle d-md-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <form class="search-bar" onsubmit="return false;">
+                    <i class="fas fa-search"></i>
+                    <input type="search" placeholder="Search feedback...">
+                </form>
+                
+                <div class="user-menu">
+                    <button class="notification-btn">
+                        <i class="far fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    
+                    <button class="user-profile-btn">
+                        <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="User Avatar">
+                        <span class="user-name">Jane Smith</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Feedback Analysis Content -->
+            <div class="dashboard-content">
+                <div class="header-flex">
+                    <div class="header-left">
+                        <h1>Feedback Analysis</h1>
+                        <p>Analyze customer feedback and sentiment trends across your services</p>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filter-container">
+                    <select class="filter-select" id="dateFilter">
+                        <option value="7">Last 7 Days</option>
+                        <option value="30" selected>Last 30 Days</option>
+                        <option value="90">Last 3 Months</option>
+                        <option value="180">Last 6 Months</option>
+                        <option value="365">Last Year</option>
+                    </select>
+                    <select class="filter-select" id="serviceFilter">
+                        <option value="all">All Services</option>
+                        <option value="photography">Wedding Photography</option>
+                        <option value="catering">Event Catering</option>
+                        <option value="decoration">Venue Decoration</option>
+                        <option value="dj">DJ Services</option>
+                    </select>
+                    <select class="filter-select" id="ratingFilter">
+                        <option value="all">All Ratings</option>
+                        <option value="5">5 Stars</option>
+                        <option value="4">4 Stars</option>
+                        <option value="3">3 Stars</option>
+                        <option value="2">2 Stars</option>
+                        <option value="1">1 Star</option>
+                    </select>
+                    <select class="filter-select" id="sentimentFilter">
+                        <option value="all">All Sentiments</option>
+                        <option value="positive">Positive</option>
+                        <option value="neutral">Neutral</option>
+                        <option value="negative">Negative</option>
+                    </select>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Average Rating</h3>
+                        <div class="stat-value">4.8</div>
+                        <div class="stat-trend trend-up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>0.2 from last period</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Reviews</h3>
+                        <div class="stat-value">342</div>
+                        <div class="stat-trend trend-up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>24 more than last period</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Sentiment Score</h3>
+                        <div class="stat-value">89%</div>
+                        <div class="stat-trend trend-up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>5% from last period</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Response Rate</h3>
+                        <div class="stat-value">95%</div>
+                        <div class="stat-trend trend-down">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>2% from last period</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="chart-grid">
+                    <!-- Rating Distribution Chart -->
+                    <div class="chart-card">
+                        <h3>Rating Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="ratingDistributionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Sentiment Trend Chart -->
+                    <div class="chart-card">
+                        <h3>Sentiment Trends</h3>
+                        <div class="chart-container">
+                            <canvas id="sentimentTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Word Cloud -->
+                <div class="word-cloud">
+                    <h3>Common Feedback Themes</h3>
+                    <div id="wordCloudContainer" style="height: 300px;"></div>
+                </div>
+
+                <!-- Recent Feedback List -->
+                <div class="feedback-list">
+                    <div class="feedback-header">
+                        <h3>Recent Feedback</h3>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search feedback...">
+                        </div>
+                    </div>
+
+                    <!-- Feedback Items -->
+                    <div class="feedback-item">
+                        <div class="feedback-meta">
+                            <div class="customer-info">
+                                <img src="https://randomuser.me/api/portraits/women/32.jpg" alt="Customer" class="customer-avatar">
+                                <div>
+                                    <div class="customer-name">Sarah Johnson</div>
+                                    <div class="feedback-date">Oct 23, 2025</div>
+                                </div>
+                            </div>
+                            <div class="sentiment-indicator sentiment-positive">
+                                <i class="fas fa-smile"></i>
+                                Positive
+                            </div>
+                        </div>
+                        <div class="rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="feedback-text">
+                            "Exceptional service! The photographer captured every special moment perfectly. Very professional and creative team."
+                        </div>
+                        <div class="feedback-tags">
+                            <span class="tag tag-positive">Professional</span>
+                            <span class="tag tag-positive">Creative</span>
+                            <span class="tag tag-positive">Quality</span>
+                        </div>
+                    </div>
+
+                    <div class="feedback-item">
+                        <div class="feedback-meta">
+                            <div class="customer-info">
+                                <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="Customer" class="customer-avatar">
+                                <div>
+                                    <div class="customer-name">Michael Chen</div>
+                                    <div class="feedback-date">Oct 22, 2025</div>
+                                </div>
+                            </div>
+                            <div class="sentiment-indicator sentiment-neutral">
+                                <i class="fas fa-meh"></i>
+                                Neutral
+                            </div>
+                        </div>
+                        <div class="rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="far fa-star"></i>
+                        </div>
+                        <div class="feedback-text">
+                            "Good service overall, but arrived a bit late. The food quality was excellent though."
+                        </div>
+                        <div class="feedback-tags">
+                            <span class="tag tag-positive">Food Quality</span>
+                            <span class="tag tag-negative">Punctuality</span>
+                        </div>
+                    </div>
+
+                    <div class="feedback-item">
+                        <div class="feedback-meta">
+                            <div class="customer-info">
+                                <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Customer" class="customer-avatar">
+                                <div>
+                                    <div class="customer-name">Emma Wilson</div>
+                                    <div class="feedback-date">Oct 21, 2025</div>
+                                </div>
+                            </div>
+                            <div class="sentiment-indicator sentiment-positive">
+                                <i class="fas fa-smile"></i>
+                                Positive
+                            </div>
+                        </div>
+                        <div class="rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="feedback-text">
+                            "The venue decoration exceeded our expectations! Every detail was perfect and the team was very accommodating."
+                        </div>
+                        <div class="feedback-tags">
+                            <span class="tag tag-positive">Attention to Detail</span>
+                            <span class="tag tag-positive">Customer Service</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Rating Distribution Chart
+            const ratingCtx = document.getElementById('ratingDistributionChart').getContext('2d');
+            new Chart(ratingCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['5 Stars', '4 Stars', '3 Stars', '2 Stars', '1 Star'],
+                    datasets: [{
+                        label: 'Number of Reviews',
+                        data: [180, 95, 45, 15, 7],
+                        backgroundColor: [
+                            '#10b981',
+                            '#60a5fa',
+                            '#f59e0b',
+                            '#f97316',
+                            '#ef4444'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Initialize Sentiment Trend Chart
+            const sentimentCtx = document.getElementById('sentimentTrendChart').getContext('2d');
+            new Chart(sentimentCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [{
+                        label: 'Positive',
+                        data: [75, 82, 85, 89],
+                        borderColor: '#10b981',
+                        tension: 0.4
+                    }, {
+                        label: 'Neutral',
+                        data: [20, 15, 12, 8],
+                        borderColor: '#f59e0b',
+                        tension: 0.4
+                    }, {
+                        label: 'Negative',
+                        data: [5, 3, 3, 3],
+                        borderColor: '#ef4444',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            // Handle filter changes
+            const filters = document.querySelectorAll('.filter-select');
+            filters.forEach(filter => {
+                filter.addEventListener('change', function() {
+                    // Simulate loading state
+                    document.querySelectorAll('.chart-card, .feedback-list').forEach(el => {
+                        el.style.opacity = '0.7';
+                    });
+                    
+                    // Simulate data refresh
+                    setTimeout(() => {
+                        document.querySelectorAll('.chart-card, .feedback-list').forEach(el => {
+                            el.style.opacity = '1';
+                        });
+                    }, 800);
+                });
+            });
+
+            // Initialize search functionality
+            const searchInput = document.querySelector('.search-box input');
+            searchInput.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const feedbackItems = document.querySelectorAll('.feedback-item');
+                
+                feedbackItems.forEach(item => {
+                    const text = item.querySelector('.feedback-text').textContent.toLowerCase();
+                    const name = item.querySelector('.customer-name').textContent.toLowerCase();
+                    
+                    if (text.includes(searchTerm) || name.includes(searchTerm)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

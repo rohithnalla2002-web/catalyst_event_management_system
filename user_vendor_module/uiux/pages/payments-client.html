@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payments & Transactions | Vendor Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header"><h3>Event Vendor</h3></div>
+            <ul class="sidebar-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li><a href="payments.html" class="active"><i class="fas fa-credit-card"></i><span>Payments</span></a></li>
+                <li><a href="analytics.html"><i class="fas fa-chart-line"></i><span>Analytics</span></a></li>
+                <li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+                <li><a href="calendar.html"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+                <li><a href="bookings.html"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+                <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+                <li><a href="subscription.html"><i class="fas fa-star"></i><span>Subscription</span></a></li>
+                <li><a href="payout-settings.html"><i class="fas fa-cog"></i><span>Payout Settings</span></a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <nav class="top-navbar">
+                <button class="sidebar-toggle d-md-none"><i class="fas fa-bars"></i></button>
+                <div class="search-bar"><i class="fas fa-search"></i><input id="paymentSearchInputTop" type="text" placeholder="Search transactions..." /></div>
+                <div class="user-menu"><div class="notification-icon"><i class="fas fa-bell"></i></div><div class="user-profile"><div class="user-avatar"><img src="https://randomuser.me/api/portraits/women/65.jpg"></div><span class="user-name">You</span></div></div>
+            </nav>
+
+            <div class="dashboard-content">
+                <div class="content-header">
+                    <div>
+                        <h1>Payments & Transactions</h1>
+                        <div class="booking-meta">Client: <strong id="clientNameHeading">Sarah Johnson</strong></div>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" id="requestNewPaymentBtn">+ Request New Payment</button>
+                    </div>
+                </div>
+
+                <div class="grid-container col-4 mt-12">
+                    <div class="card">
+                        <div class="form-hint">Total Amount Booked</div>
+                        <div class="stats-value">$12,500</div>
+                    </div>
+                    <div class="card">
+                        <div class="form-hint">Total Amount Paid</div>
+                        <div class="stats-value">$8,750</div>
+                    </div>
+                    <div class="card">
+                        <div class="form-hint">Outstanding Balance</div>
+                        <div class="stats-value" style="color:var(--danger)">$3,750</div>
+                    </div>
+                    <div class="card">
+                        <div class="form-hint">Client Contact</div>
+                            <div style="display:flex;align-items:center;gap:10px">
+                                <div class="small-muted">sarah.johnson@email.com</div>
+                                <a class="btn btn-outline btn-sm" href="invoice.html?client=Sarah%20Johnson" target="_blank">Invoice</a>
+                            </div>
+                    </div>
+                </div>
+
+                <div class="card mt-16">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                        <h2 class="card-title">Payment History</h2>
+                        <div style="width:320px">
+                            <!-- search input is in top nav as well; keep this for the table specifically -->
+                            <div class="search-bar" style="width:100%"><i class="fas fa-search"></i><input id="paymentSearchInput" type="text" placeholder="Search payments..." /></div>
+                        </div>
+                    </div>
+
+                    <div class="table-container mt-12">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientPaymentsTable">
+                                <tr>
+                                    <td>08/15/2024</td>
+                                    <td>Initial Deposit</td>
+                                    <td>$5,000</td>
+                                    <td><span class="status-badge confirmed">Paid</span></td>
+                                    <td><a class="btn btn-outline btn-sm" href="receipt.html?paymentId=pay-001&client=Sarah%20Johnson" target="_blank">Receipt</a></td>
+                                </tr>
+                                <tr>
+                                    <td>09/01/2024</td>
+                                    <td>Second Payment</td>
+                                    <td>$3,750</td>
+                                    <td><span class="status-badge confirmed">Paid</span></td>
+                                    <td><a class="btn btn-outline btn-sm" href="receipt.html?paymentId=pay-002&client=Sarah%20Johnson" target="_blank">Receipt</a></td>
+                                </tr>
+                                <tr>
+                                    <td>09/15/2024</td>
+                                    <td>Final Payment</td>
+                                    <td>$3,750</td>
+                                    <td><span class="status-badge pending">Pending</span></td>
+                                    <td><a class="btn btn-outline btn-sm" href="receipt.html?paymentId=pay-003&client=Sarah%20Johnson" target="_blank">Receipt</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card mt-16">
+                    <h2 class="card-title">Pending Payments</h2>
+                    <div class="table-container mt-12">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Request Date</th>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Due Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingPaymentsTbody">
+                                <tr>
+                                    <td>09/15/2024</td>
+                                    <td>Final Payment</td>
+                                    <td>$3,750</td>
+                                    <td class="small-muted" style="color:var(--danger)">10/01/2024</td>
+                                    <td>
+                                        <button class="btn btn-outline btn-sm">Remind</button>
+                                        <button class="btn btn-outline btn-sm" style="margin-left:8px">Cancel</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card mt-16">
+                    <div class="card-header">
+                        <h2 class="card-title">Monthly Revenue</h2>
+                        <div class="filter-options">
+                            <button class="btn btn-outline active">Last 6 Months</button>
+                            <button class="btn btn-outline">Last Year</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="monthlyRevenueChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Request Payment Modal -->
+    <div id="requestPaymentModal" class="modal" aria-hidden="true" style="display:none;">
+        <div class="modal-content card" role="dialog" aria-modal="true" aria-labelledby="requestPaymentTitle">
+            <form id="paymentRequestForm">
+                <div class="modal-header">
+                    <h2 id="requestPaymentTitle" style="color:var(--primary-pink);">Request Payment from <span id="clientNameInModal">Sarah Johnson</span></h2>
+                    <button type="button" class="close-btn">×</button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="bookingService" class="form-hint">Booking/Service</label>
+                        <select id="bookingService" class="form-control" required>
+                            <option value="wedding-photo">Wedding Photography Package</option>
+                            <option value="engagement">Engagement Photo Session</option>
+                            <option value="event">Event Photography</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group mt-16">
+                        <label class="form-hint">Payment Type</label>
+                        <div class="toggle-group">
+                            <input type="radio" name="paymentType" id="initialDeposit" value="deposit" checked>
+                            <label for="initialDeposit" class="btn btn-outline">Initial Deposit</label>
+                            
+                            <input type="radio" name="paymentType" id="balance" value="balance">
+                            <label for="balance" class="btn btn-outline">Balance</label>
+                            
+                            <input type="radio" name="paymentType" id="custom" value="custom">
+                            <label for="custom" class="btn btn-outline">Custom</label>
+                        </div>
+                    </div>
+
+                    <div class="form-row mt-16">
+                        <div class="form-group flex-1">
+                            <label for="paymentAmount" class="form-hint">Amount to Request</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="text" id="paymentAmount" class="form-control" value="1,250.00" required>
+                            </div>
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="dueDate" class="form-hint">Due Date</label>
+                            <div class="input-group">
+                                <input type="date" id="dueDate" class="form-control" required>
+                                <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-16">
+                        <label for="clientMessage" class="form-hint">Optional Message to Client</label>
+                        <textarea id="clientMessage" class="form-control" rows="4" 
+                            placeholder="e.g., Here is the request for the initial deposit to secure your wedding date. Let me know if you have any questions!"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline close-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="sendPaymentRequestBtn">
+                        <span>Send Payment Request</span>
+                        <div class="loader" style="display:none"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        /* Payment Request Modal Styles */
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .modal-body {
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 16px;
+        }
+
+        .flex-1 { flex: 1; }
+
+        .toggle-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .toggle-group input[type="radio"] {
+            display: none;
+        }
+
+        .toggle-group label.btn {
+            flex: 1;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .toggle-group input[type="radio"]:checked + label.btn {
+            background: var(--primary-pink);
+            color: white;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: stretch;
+        }
+
+        .input-group-text {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--light-gray);
+            border: 1px solid var(--medium-gray);
+            color: var(--dark-gray);
+        }
+
+        .input-group .form-control {
+            flex: 1;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .input-group-text + .form-control {
+            border-left: 0;
+        }
+
+        .form-control + .input-group-text {
+            border-left: 0;
+        }
+
+        /* Loading animation */
+        .loader {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #fff;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            animation: rotation 1s linear infinite;
+            margin-left: 8px;
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+
+    <!-- Payment Request Confirmation Modal -->
+    <div id="paymentRequestConfirmModal" class="modal" aria-hidden="true" style="display:none;">
+        <div class="modal-content card confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmPaymentTitle">
+            <div class="confirm-icon">✓</div>
+            <div class="confirm-body">
+                <h2 id="confirmPaymentTitle">Payment Request Sent to <span id="confirmClientName">Client</span>!</h2>
+                <p class="small-muted">An email notification with the payment details has been sent to the client.</p>
+
+                <div class="confirm-table">
+                    <div class="confirm-row"><div class="confirm-key">Client Name:</div><div class="confirm-value" id="confirmClientNameValue">—</div></div>
+                    <div class="confirm-row"><div class="confirm-key">Requested Service:</div><div class="confirm-value" id="confirmServiceValue">—</div></div>
+                    <div class="confirm-row"><div class="confirm-key">Amount Requested:</div><div class="confirm-value" id="confirmAmountValue">—</div></div>
+                    <div class="confirm-row"><div class="confirm-key">Due Date:</div><div class="confirm-value" id="confirmDueDateValue">—</div></div>
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content:space-between;">
+                <div>
+                    <button class="btn btn-outline close-confirm">Dismiss</button>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center">
+                    <button class="btn btn-outline" id="viewClientPaymentsBtn">View Client Payments</button>
+                    <button class="btn btn-primary" id="sendAnotherRequestBtn">Send Another Request</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Confirmation modal styles */
+        .confirm-modal { max-width: 680px; padding: 28px; text-align: left; position: relative; }
+        .confirm-icon { width:44px;height:44px;border-radius:50%;background:#e6ffef;color:#1a9d5c;display:flex;align-items:center;justify-content:center;font-weight:700;margin:0 auto 8px auto;box-shadow:0 6px 20px rgba(20,20,40,0.06); }
+        .confirm-body h2 { text-align:center; margin:6px 0 8px; }
+        .confirm-body .small-muted { text-align:center; color:var(--dark-gray); margin-bottom:16px; }
+        .confirm-table { width:100%; margin-top:8px; }
+        .confirm-row { display:flex; justify-content:space-between; padding:10px 0; border-top:1px solid #f0f0f2; }
+        .confirm-key { color:var(--dark-gray); }
+        .confirm-value { font-weight:600; text-align:right; }
+        .close-confirm { margin-right:12px; }
+    </style>
+    
+    <script src="../js/dashboard.js"></script>
+    <script>
+        // If a client query param is present, show a client payment header and filter the payments list
+        (function(){
+            const params = new URLSearchParams(window.location.search);
+            const client = params.get('client');
+            if (!client) return;
+            const container = document.getElementById('clientPaymentsContainer');
+            if (!container) return;
+            container.innerHTML = `<div class="card"><h2>Client Payment History: <span style="color:var(--dark-pink)">${client}</span></h2><div style="display:flex;gap:16px;margin-top:12px"><div class="card" style="padding:12px"><div class="form-hint">Total Amount Booked</div><div style="font-weight:700">$—</div></div><div class="card" style="padding:12px"><div class="form-hint">Total Amount Paid</div><div style="font-weight:700">$—</div></div><div class="card" style="padding:12px"><div class="form-hint">Outstanding Balance</div><div style="font-weight:700;color:var(--danger)">$—</div></div></div></div>`;
+            // optionally filter payments in localStorage and display under Payment History
+            if (typeof renderPaymentsReceived === 'function') {
+                // attach a small filter so renderPaymentsReceived will search the payments list
+                const searchInput = document.querySelector('.search-bar input');
+                if (searchInput) { searchInput.value = client; searchInput.dispatchEvent(new Event('input')); }
+            }
+        })();
+    </script>
+    <script>
+        // Robust Payment Request Modal Handlers + Monthly Revenue Chart
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('requestPaymentModal');
+            const modalContent = modal ? modal.querySelector('.modal-content') : null;
+            const form = document.getElementById('paymentRequestForm');
+            const paymentTypes = form ? form.querySelectorAll('input[name="paymentType"]') : [];
+            const amountInput = document.getElementById('paymentAmount');
+            const clientNameInModal = document.getElementById('clientNameInModal');
+            const sendBtn = document.getElementById('sendPaymentRequestBtn');
+            const loader = sendBtn ? sendBtn.querySelector('.loader') : null;
+            const btnText = sendBtn ? sendBtn.querySelector('span') : null;
+
+            if (!modal || !form) {
+                // nothing to do
+            } else {
+                // Helpers: show/hide modal using class + body state (consistent with other modals)
+                function openModal() {
+                    // ensure visible even if inline style exists
+                    modal.style.display = 'flex';
+                    modal.classList.add('show');
+                    modal.setAttribute('aria-hidden', 'false');
+                    document.body.classList.add('modal-open');
+                }
+                function closeModal() {
+                    modal.style.display = 'none';
+                    modal.classList.remove('show');
+                    modal.setAttribute('aria-hidden', 'true');
+                    document.body.classList.remove('modal-open');
+                }
+
+                // Prevent clicks inside modal content from closing via delegated handlers
+                if (modalContent) modalContent.addEventListener('click', function(ev){ ev.stopPropagation(); });
+
+                // populate client name
+                const clientName = (document.getElementById('clientNameHeading') || {}).textContent || 'Client';
+                if (clientNameInModal) clientNameInModal.textContent = clientName;
+
+                // set min date
+                const dueDateInput = document.getElementById('dueDate');
+                const today = new Date().toISOString().split('T')[0];
+                if (dueDateInput) { dueDateInput.setAttribute('min', today); dueDateInput.value = today; }
+
+                // payment type quick presets
+                paymentTypes.forEach(radio => {
+                    radio.addEventListener('change', function() {
+                        if (!amountInput) return;
+                        if (this.value === 'deposit') amountInput.value = '1,250.00';
+                        else if (this.value === 'balance') amountInput.value = '3,750.00';
+                        else { amountInput.value = ''; amountInput.focus(); }
+                    });
+                });
+
+                // format amount
+                if (amountInput) amountInput.addEventListener('blur', function() {
+                    const value = this.value.replace(/[^\d.]/g, '');
+                    if (value) this.value = Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                });
+
+                // wire open button
+                const openBtn = document.getElementById('requestNewPaymentBtn');
+                if (openBtn) openBtn.addEventListener('click', function(e) { e.preventDefault(); openModal(); });
+
+                // close buttons inside modal
+                modal.querySelectorAll('.close-btn').forEach(btn => btn.addEventListener('click', function(){ closeModal(); }));
+
+                // clicking backdrop closes modal (but clicks inside modal-content are stopped)
+                modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
+
+                // handle submit
+                form.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    if (loader) loader.style.display = 'inline-block';
+                    if (btnText) btnText.textContent = 'Sending...';
+                    if (sendBtn) sendBtn.disabled = true;
+
+                    await new Promise(resolve => setTimeout(resolve, 1200));
+
+                    const formData = {
+                        clientName,
+                        service: (document.getElementById('bookingService') || {}).value || '',
+                        paymentType: (document.querySelector('input[name="paymentType"]:checked') || {}).value || 'custom',
+                        amount: (amountInput && amountInput.value) || '',
+                        dueDate: (dueDateInput && dueDateInput.value) || '',
+                        message: (document.getElementById('clientMessage') || {}).value || ''
+                    };
+
+                    // Insert into a targeted pending payments tbody if present, otherwise fallback to first tbody
+                    const pendingTbody = document.getElementById('pendingPaymentsTbody') || document.querySelector('tbody');
+                    if (pendingTbody) {
+                        const newRow = document.createElement('tr');
+                        newRow.innerHTML = `
+                            <td>${new Date().toLocaleDateString()}</td>
+                            <td>${formData.paymentType === 'deposit' ? 'Initial Deposit' : formData.paymentType === 'balance' ? 'Balance Payment' : 'Custom Payment'}</td>
+                            <td>$${formData.amount}</td>
+                            <td class="small-muted" style="color:var(--danger)">${formData.dueDate ? new Date(formData.dueDate).toLocaleDateString() : '—'}</td>
+                            <td>
+                                <button class="btn btn-outline btn-sm">Remind</button>
+                                <button class="btn btn-outline btn-sm" style="margin-left:8px">Cancel</button>
+                            </td>
+                        `;
+                        pendingTbody.insertBefore(newRow, pendingTbody.firstChild);
+                    }
+
+                    // populate and show confirmation modal
+                    const conf = document.getElementById('paymentRequestConfirmModal');
+                    if (conf) {
+                        const vClient = document.getElementById('confirmClientNameValue');
+                        const vService = document.getElementById('confirmServiceValue');
+                        const vAmount = document.getElementById('confirmAmountValue');
+                        const vDue = document.getElementById('confirmDueDateValue');
+                        const titleClient = document.getElementById('confirmClientName');
+                        if (vClient) vClient.textContent = formData.clientName || '—';
+                        if (titleClient) titleClient.textContent = formData.clientName || 'Client';
+                        if (vService) vService.textContent = formData.service || '—';
+                        if (vAmount) vAmount.textContent = `$${formData.amount || '0.00'}`;
+                        if (vDue) vDue.textContent = formData.dueDate ? new Date(formData.dueDate).toLocaleDateString() : '—';
+                        conf.style.display = 'flex'; conf.classList.add('show'); conf.setAttribute('aria-hidden','false'); document.body.classList.add('modal-open');
+                    }
+
+                    // reset request form but keep confirmation open
+                    form.reset();
+                    if (loader) loader.style.display = 'none';
+                    if (btnText) btnText.textContent = 'Send Payment Request';
+                    if (sendBtn) sendBtn.disabled = false;
+                });
+
+                // Confirmation modal button wiring (Dismiss / View / Send Another)
+                const confModal = document.getElementById('paymentRequestConfirmModal');
+                const closeConfirmBtns = confModal ? confModal.querySelectorAll('.close-confirm') : [];
+                const viewClientBtn = document.getElementById('viewClientPaymentsBtn');
+                const sendAnotherBtn = document.getElementById('sendAnotherRequestBtn');
+
+                closeConfirmBtns.forEach(b => b.addEventListener('click', function(){
+                    if (!confModal) return;
+                    confModal.style.display = 'none';
+                    confModal.classList.remove('show');
+                    confModal.setAttribute('aria-hidden','true');
+                    document.body.classList.remove('modal-open');
+                }));
+
+                if (viewClientBtn) viewClientBtn.addEventListener('click', function(){
+                    const name = (document.getElementById('clientNameHeading')||{}).textContent || '';
+                    // navigate to client payments view (same page filtered)
+                    window.location.href = `payments.html?client=${encodeURIComponent(name)}`;
+                });
+
+                if (sendAnotherBtn) sendAnotherBtn.addEventListener('click', function(){
+                    if (confModal) {
+                        confModal.style.display = 'none';
+                        confModal.classList.remove('show');
+                        confModal.setAttribute('aria-hidden','true');
+                        document.body.classList.remove('modal-open');
+                    }
+                    // reopen the request modal
+                    if (openBtn) setTimeout(() => openBtn.click(), 80);
+                });
+            }
+
+            // Monthly Revenue Chart (left untouched)
+            if (typeof Chart !== 'undefined') {
+                const monthlyRevenueChartEl = document.getElementById('monthlyRevenueChart');
+                if (monthlyRevenueChartEl) {
+                    new Chart(monthlyRevenueChartEl, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+                            datasets: [{
+                                label: 'Revenue',
+                                data: [2500, 3000, 3500, 4000, 3500, 4500],
+                                backgroundColor: 'rgba(30, 136, 229, 0.7)',
+                                borderColor: '#FF5A8C',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: true } }
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>

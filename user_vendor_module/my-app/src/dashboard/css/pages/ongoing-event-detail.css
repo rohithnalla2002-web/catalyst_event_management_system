@@ -1,0 +1,250 @@
+/* Ongoing Event Detail Page Styles */
+
+.ongoing-event-detail-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.ongoing-event-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.ongoing-event-header-left {
+  flex: 1;
+}
+
+.ongoing-event-back-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1.5px solid #e0e4e8;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+.ongoing-event-title {
+  font-size: 1.8rem;
+  margin: 12px 0 4px;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.ongoing-event-meta {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.ongoing-event-meta i {
+  color: var(--primary-pink);
+  margin-right: 8px;
+}
+
+.ongoing-event-status-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: #fff3d4;
+  color: #b87503;
+}
+
+.ongoing-event-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 24px;
+}
+
+.ongoing-event-card {
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.ongoing-event-card h3 {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+}
+
+.ongoing-event-card h3 i {
+  color: var(--primary-pink);
+  margin-right: 8px;
+}
+
+.ongoing-event-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ongoing-event-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.ongoing-event-value {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.ongoing-event-description {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.ongoing-event-cost-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ongoing-event-cost-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.ongoing-event-cost-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--primary-pink);
+  margin-top: 6px;
+}
+
+.ongoing-event-notes {
+  margin-top: 10px;
+}
+
+.ongoing-event-notes-text {
+  color: var(--text-secondary);
+  font-weight: normal;
+  text-transform: none;
+}
+
+.ongoing-event-aside {
+  width: 100%;
+}
+
+.ongoing-event-client-info {
+  padding: 24px;
+}
+
+.ongoing-event-client-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.ongoing-event-client-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.ongoing-event-client-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ongoing-event-client-name {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.ongoing-event-client-email {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ongoing-event-message-btn {
+  width: 100%;
+}
+
+/* Modal Styles */
+.ongoing-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.ongoing-modal-content {
+  max-width: 500px;
+  width: 90%;
+  padding: 24px;
+  position: relative;
+}
+
+.ongoing-modal-close {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.ongoing-modal h2 {
+  color: var(--primary-pink);
+  margin-bottom: 12px;
+}
+
+.ongoing-modal p {
+  margin-bottom: 12px;
+}
+
+.ongoing-modal-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.ongoing-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.ongoing-modal-form-group {
+  margin-bottom: 18px;
+}

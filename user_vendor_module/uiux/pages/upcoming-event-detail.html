@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Booking Detail — Vendor Dashboard</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/sidebar-submenu.css">
+    <link rel="stylesheet" href="../css/layout-fixes.css">
+    <link rel="stylesheet" href="../css/button-overrides.css">
+  <style>
+    :root {
+      --text-primary: #2c3e50;
+      --text-secondary: #34495e;
+      --text-muted: #7f8c8d;
+      --link-color: #3498db;
+    }
+
+    .dashboard-content { padding: 24px; max-width: 1400px; margin: 0 auto; }
+    .content-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+    .content-header-title { font-size: 1.8rem; margin: 12px 0 4px; color: var(--text-primary); font-weight: 700; }
+    .booking-meta { color: var(--text-secondary); font-size: 0.9rem; font-weight: 500; }
+    
+    .icon-pink { color: var(--primary-pink); margin-right: 8px; }
+    .card { transition: transform 0.2s, box-shadow 0.2s; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    
+    .avatar-lg { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; }
+    .price-highlight { 
+      font-size: 1.4rem; 
+      font-weight: 700; 
+      color: var(--primary-pink);
+      margin-top: 6px;
+    }
+    
+    .flex-between { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+    .grid-container { display: grid; gap: 24px; }
+    .two-col-360 { grid-template-columns: 1fr 360px; }
+    
+    @media (max-width: 1024px) {
+      .two-col-360 { grid-template-columns: 1fr; }
+    }
+    
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .status-badge.pending {
+      background: #fff3d4;
+      color: #b87503;
+    }
+
+    .status-badge.confirmed {
+      background: #e6fff0;
+      color: #0d9f4f;
+    }
+    
+    .btn { 
+      transition: all 0.2s;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(1px); }
+    
+    .btn-primary { 
+      background: var(--primary-pink); 
+      color: white;
+    }
+    .btn-primary:hover { 
+      background: var(--dark-pink);
+      color: white;
+    }
+    
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #d32f2f; }
+
+    .btn-outline {
+      border: 1px solid #e0e0e0;
+      color: var(--text-secondary);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary-pink);
+      color: var(--primary-pink);
+      background: #fff9fb;
+    }
+    
+    .form-hint { 
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+    
+    .modal .modal-content {
+      border-radius: 12px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.2);
+    }
+    
+    .small-muted {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .card h3 {
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+    }
+    /* Page-specific top navbar tweaks */
+    .top-navbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--white);
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(30,136,229,0.06);
+      margin-bottom: 18px;
+    }
+
+    .top-navbar .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--very-light-pink);
+      padding: 8px 12px;
+      border-radius: 999px;
+      width: 420px;
+      border: 1px solid rgba(30,136,229,0.06);
+    }
+
+    .top-navbar .search-bar input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .top-navbar .user-menu { display:flex; align-items:center; gap:12px; }
+
+    .notification-btn {
+      background: transparent;
+      border: none;
+      position: relative;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .notification-btn .badge { background: var(--primary-pink); color: #fff; border-radius: 50%; padding: 2px 6px; font-size: 0.75rem; position: absolute; top: 4px; right: 4px; }
+
+    .user-profile-btn { display:flex; align-items:center; gap:8px; background:transparent; border:none; cursor:pointer; }
+    .user-profile-btn img { width:36px; height:36px; border-radius:50%; object-fit:cover; }
+
+    @media (max-width: 900px) {
+      .top-navbar .search-bar { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+    <!-- Sidebar Navigation (canonical) -->
+    <aside class="sidebar">
+      <div class="sidebar-header"><h3>Event Vendor</h3></div>
+      <ul class="sidebar-menu">
+        <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+        <li class="has-submenu">
+          <a href="#"><i class="fas fa-credit-card"></i><span>Finance</span></a>
+          <ul class="submenu">
+            <li><a href="payments.html"><i class="fas fa-money-bill"></i><span>Payments & Transactions</span></a></li>
+            <li><a href="expenses.html"><i class="fas fa-file-invoice-dollar"></i><span>Expenses</span></a></li>
+            <li><a href="subscription.html"><i class="fas fa-star"></i><span>Subscriptions</span></a></li>
+            <li><a href="payout-settings.html"><i class="fas fa-credit-card"></i><span>Accepted Payment Methods</span></a></li>
+          </ul>
+        </li>
+        <li class="has-submenu">
+          <a href="#"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+          <ul class="submenu">
+            <li><a href="analytics.html"><i class="fas fa-chart-bar"></i><span>Performance Metrics</span></a></li>
+            <li><a href="service-performance.html"><i class="fas fa-chart-pie"></i><span>Service Performance</span></a></li>
+          </ul>
+        </li>
+        <li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+        <li><a href="calendar.html"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+        <li><a href="bookings.html" class="active"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+        <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+        <li><a href="tickets.html"><i class="fas fa-life-ring"></i><span>Support</span></a></li>
+        <li><a href="#" onclick="return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <nav class="top-navbar">
+        <button class="sidebar-toggle d-md-none"><i class="fas fa-bars"></i></button>
+          <form class="search-bar" onsubmit="return false;">
+            <i class="fas fa-search"></i>
+            <input type="search" placeholder="Search bookings...">
+          </form>
+        
+          <div class="user-menu">
+            <button class="notification-btn">
+              <i class="far fa-bell"></i>
+              <span class="badge">3</span>
+            </button>
+          
+            <button class="user-profile-btn">
+              <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="User Avatar">
+              <span class="user-name">You</span>
+            </button>
+          </div>
+      </nav>
+
+  <div class="dashboard-content">
+        <div class="content-header">
+          <div>
+            <a href="upcoming-events.html" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Back to Bookings</a>
+            <h1 id="" class="content-header-title">Wedding Reception</h1>
+            <div id="bookingMeta" class="booking-meta">
+              <i class="fas fa-hashtag icon-pink"></i>Booking ID: #12345
+            </div>
+          </div>
+          <div>
+            <div id="bookingStatusBadge" class="status-badge pending">Pending Review</div>
+          </div>
+        </div>
+
+  <div class="grid-container two-col-360">
+          <div>
+            <div class="card">
+              <h3><i class="fas fa-calendar-day icon-pink"></i> Event Details</h3>
+              <div class="grid-container col-2 mt-12" style="gap:12px;">
+                <div>
+                  <div class="form-hint">Date</div>
+                  <div id="bookingDate" class="small-muted" style="font-weight:600;margin-top:6px">August 15, 2024</div>
+                </div>
+                <div>
+                  <div class="form-hint">Time</div>
+                  <div id="bookingTime" class="small-muted" style="font-weight:600;margin-top:6px">6:00 PM - 11:00 PM</div>
+                </div>
+              </div>
+              <div style="margin-top:12px;">
+                <div class="form-hint">Location</div>
+                <div id="bookingLocation" class="small-muted" style="font-weight:600;margin-top:6px">The Grand Ballroom, 123 Main Street, Anytown, USA</div>
+              </div>
+            </div>
+
+              <div class="card mt-16">
+              <h3><i class="fas fa-concierge-bell icon-pink"></i> Service Details</h3>
+              <div id="bookingServiceDetail" class="mt-10 small-muted">Premium Photography Package — Includes full-day coverage, two photographers, and a digital album.</div>
+              <div class="flex-between">
+                <div>
+                  <div class="form-hint">Total Cost</div>
+                  <div id="bookingCost" class="price-highlight">$1,200.00</div>
+                </div>
+                <div>
+                  <a href="payments-client.html" class="btn btn-primary">Manage Payments</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="card mt-16">
+              <h3><i class="fas fa-sticky-note" style="color:var(--primary-pink)"></i> Special Notes & Requirements</h3>
+                <div id="bookingNotes" class="form-hint" style="margin-top:10px"><div style="color:var(--text-secondary);font-weight:normal;text-transform:none;">The client has requested a focus on candid shots during the reception. Also, please ensure to capture the details of the venue decor before guests arrive. A specific shot list will be provided a week before the event.</div></div>
+            </div>
+          </div>
+
+            <aside>
+            <div class="card">
+              <h3>Client Information</h3>
+              <div class="mt-10" style="display:flex;gap:12px;align-items:center">
+                <div class="user-avatar avatar-lg"><img id="clientAvatar" src="https://randomuser.me/api/portraits/women/65.jpg" style="width:100%;height:100%;object-fit:cover"/></div>
+                <div>
+                  <div id="clientName" style="font-weight:700">Jane Doe</div>
+              <div id="clientEmail" style="color:var(--text-secondary);font-size:13px;font-weight:500;">jane.doe@email.com</div>
+                </div>
+              </div>
+              <div style="margin-top:12px"><button id="clientManagePayments" class="btn btn-outline">Message client</button></div>
+            </div>
+
+            <div class="card" style="margin-top:16px">
+              <h3>Actions</h3>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+                <button id="requestRescheduleBtn" class="btn btn-primary">Request Reschedule</button>
+                <button id="cancelBookingBtn" class="btn btn-danger">Cancel Booking</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Approve modal -->
+  <div id="approveModal" class="modal" aria-hidden="true" style="display:none;">
+    <div class="modal-content card" role="dialog" aria-modal="true" aria-labelledby="approveModalTitle">
+      <button class="close-btn">×</button>
+      <h2 id="approveModalTitle" style="color:var(--primary-pink);">Approve Booking</h2>
+      <p>Enter an advance amount to request from the client (for confirmation).</p>
+      <div style="margin-top:12px">
+        <label class="form-hint">Advance Amount</label>
+        <input id="advanceAmountInput" type="number" class="form-control" placeholder="e.g., 200" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+        <button id="approveCancelBtn" class="btn btn-outline close-btn">Cancel</button>
+        <button id="approveConfirmBtn" class="btn btn-primary">Request Confirmation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reject modal -->
+  <div id="rejectModal" class="modal" aria-hidden="true" style="display:none;">
+    <div class="modal-content card" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
+      <button class="close-btn">×</button>
+      <h2 id="rejectModalTitle" style="color:var(--primary-pink);">Confirm Booking Rejection</h2>
+      <p>Are you sure you want to reject this booking? Optionally add a reason for the client.</p>
+      <div style="margin-top:12px">
+        <label class="form-hint">Reason for Rejection (optional)</label>
+        <textarea id="rejectReasonInput" class="form-control" rows="4" placeholder="e.g., I'm already booked for that day."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+        <button id="rejectCancelBtn" class="btn btn-outline close-btn">Cancel</button>
+        <button id="rejectConfirmBtn" class="btn btn-danger">Confirm Rejection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation modal (approve) -->
+  <div id="approveConfirmModal" class="modal" aria-hidden="true" style="display:none;">
+    <div class="modal-content card" role="dialog" aria-modal="true">
+      <button class="close-btn">×</button>
+      <h2 style="color:var(--primary-pink);">Advance Request Sent</h2>
+    <p style="color:var(--text-secondary);">A request for an advance of <strong id="approvedAmountText" style="color:var(--text-primary)">$0.00</strong> has been sent to the client for confirmation.</p>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px">
+        <button class="btn btn-primary close-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation modal (reject) -->
+  <div id="rejectConfirmModal" class="modal" aria-hidden="true" style="display:none;">
+    <div class="modal-content card" role="dialog" aria-modal="true">
+      <button class="close-btn">×</button>
+      <h2 style="color:var(--primary-pink);">Booking Rejected</h2>
+      <p>The following rejection notice was recorded for the client:</p>
+      <div class="card" style="background:var(--very-light-pink);padding:12px;margin-top:12px">
+  <div><strong style="color:var(--text-primary)">User Name</strong><span id="rejectConfirmClient" style="float:right;color:var(--text-secondary);font-weight:500;">-</span></div>
+  <div style="margin-top:8px"><strong style="color:var(--text-primary)">Service Requested</strong><span id="rejectConfirmService" style="float:right;color:var(--text-secondary);font-weight:500;">-</span></div>
+  <div style="margin-top:8px"><strong style="color:var(--text-primary)">Date & Time</strong><span id="rejectConfirmDate" style="float:right;color:var(--text-secondary);font-weight:500;">-</span></div>
+  <div style="margin-top:12px"><strong style="color:var(--text-primary)">Reason for Rejection</strong><div id="rejectConfirmReason" style="margin-top:6px;color:var(--text-secondary)">-</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:16px">
+        <button class="btn btn-primary" id="viewAllRequestsBtn">View All Requests</button>
+        <button class="btn btn-outline close-btn">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Request Payment Modal -->
+  <div id="requestPaymentModal" class="modal" aria-hidden="true" style="display:none;">
+    <div class="modal-content card" role="dialog" aria-modal="true" aria-labelledby="requestPaymentTitle">
+      <form id="paymentRequestForm">
+        <div class="modal-header">
+          <h2 id="requestPaymentTitle" style="color:var(--primary-pink);">Request Payment from Olivia Carter</h2>
+          <button type="button" class="close-btn">×</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="bookingService" class="form-hint">Booking/Service</label>
+            <select id="bookingService" class="form-control" required>
+              <option value="wedding-photo">Wedding Photography Package</option>
+              <option value="engagement">Engagement Photo Session</option>
+              <option value="event">Event Photography</option>
+            </select>
+          </div>
+
+          <div class="form-group mt-16">
+            <label class="form-hint" style="color:var(--text-primary)">Payment Type</label>
+            <div class="toggle-group">
+              <input type="radio" name="paymentType" id="initialDeposit" value="deposit" checked>
+              <label for="initialDeposit" class="btn btn-outline">Initial Deposit</label>
+              
+              <input type="radio" name="paymentType" id="balance" value="balance">
+              <label for="balance" class="btn btn-outline">Balance</label>
+              
+              <input type="radio" name="paymentType" id="custom" value="custom">
+              <label for="custom" class="btn btn-outline">Custom</label>
+            </div>
+          </div>
+
+          <div class="form-row mt-16">
+            <div class="form-group flex-1">
+              <label for="paymentAmount" class="form-hint" style="color:var(--text-primary)">Amount to Request</label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="text" id="paymentAmount" class="form-control" value="1,250.00" required>
+              </div>
+            </div>
+            <div class="form-group flex-1">
+              <label for="dueDate" class="form-hint" style="color:var(--text-primary)">Due Date</label>
+              <div class="input-group">
+                <input type="date" id="dueDate" class="form-control" required>
+                <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group mt-16">
+            <label for="clientMessage" class="form-hint" style="color:var(--text-primary)">Optional Message to Client</label>
+            <textarea id="clientMessage" class="form-control" rows="4" 
+              placeholder="e.g., Here is the request for the initial deposit to secure your wedding date. Let me know if you have any questions!"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Send Payment Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <style>
+    /* Payment Request Modal Styles */
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .modal-body {
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--light-gray);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 16px;
+    }
+
+    .flex-1 { flex: 1; }
+
+    .toggle-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .toggle-group input[type="radio"] {
+      display: none;
+    }
+
+    .toggle-group label.btn {
+      flex: 1;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .toggle-group input[type="radio"]:checked + label.btn {
+      background: var(--primary-pink);
+      color: white;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .input-group-text {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--light-gray);
+      border: 1px solid var(--medium-gray);
+      color: var(--dark-gray);
+    }
+
+    .input-group .form-control {
+      flex: 1;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .input-group-text + .form-control {
+      border-left: 0;
+    }
+
+    .form-control + .input-group-text {
+      border-left: 0;
+    }
+
+    @media (max-width: 640px) {
+      .form-row {
+        flex-direction: column;
+        gap: 16px;
+      }
+    }
+  </style>
+
+  <script src="../js/dashboard.js"></script>
+  <script>
+    // Payment Request Modal Handlers
+    document.addEventListener('DOMContentLoaded', function() {
+      const modal = document.getElementById('requestPaymentModal');
+      const form = document.getElementById('paymentRequestForm');
+      const paymentTypes = form.querySelectorAll('input[name="paymentType"]');
+      const amountInput = document.getElementById('paymentAmount');
+      
+      // Set today as min date for due date
+      const dueDateInput = document.getElementById('dueDate');
+      const today = new Date().toISOString().split('T')[0];
+      dueDateInput.setAttribute('min', today);
+      dueDateInput.value = today;
+
+      // Handle payment type changes
+      paymentTypes.forEach(radio => {
+        radio.addEventListener('change', function() {
+          switch(this.value) {
+            case 'deposit':
+              amountInput.value = '1,250.00';
+              break;
+            case 'balance':
+              amountInput.value = '3,750.00';
+              break;
+            case 'custom':
+              amountInput.value = '';
+              amountInput.focus();
+              break;
+          }
+        });
+      });
+
+      // Format amount input
+      amountInput.addEventListener('blur', function() {
+        const value = this.value.replace(/[^\d.]/g, '');
+        if (value) {
+          this.value = Number(value).toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+        }
+      });
+
+      // Handle form submission
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        window.location.href = 'payments-client.html';
+      });
+    });
+  </script>
+</body>
+</html>

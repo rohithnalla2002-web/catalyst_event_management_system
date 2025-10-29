@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Dashboard | Event Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Left Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="vendor-profile">
+                    <img src="assets/images/vendor-logo.png" alt="Vendor Logo">
+                    <h3>Elegant Events</h3>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active">
+                        <a href="index.html">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="pages/payments.html">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Payments & Transactions</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="pages/analytics.html">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="pages/services.html">
+                            <i class="fas fa-concierge-bell"></i>
+                            <span>My Services</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="pages/calendar.html">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Calendar</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="pages/bookings.html">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>Booking Requests</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="pages/messaging.html">
+                            <i class="fas fa-comments"></i>
+                            <span>Messaging</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="pages/payout-settings.html">
+                            <i class="fas fa-cog"></i>
+                            <span>Payout Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="#" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                
+                <div class="header-actions">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-count">5</span>
+                    </div>
+                    
+                    <div class="user-profile">
+                        <img src="assets/images/user-avatar.jpg" alt="User Avatar">
+                        <div class="user-info">
+                            <h4>John Doe</h4>
+                            <p>Premium Vendor</p>
+                        </div>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <div class="page-header">
+                    <h1>Dashboard</h1>
+                    <p>Welcome back, John! Here's what's happening with your business today.</p>
+                </div>
+
+                <!-- Overview Statistics -->
+                <section class="stats-overview">
+                    <div class="stats-card">
+                        <div class="stats-icon">
+                            <i class="fas fa-concierge-bell"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3>Total Services</h3>
+                            <h2>12</h2>
+                            <p class="stats-change positive">
+                                <i class="fas fa-arrow-up"></i> 8% from last month
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-card">
+                        <div class="stats-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3>Pending Bookings</h3>
+                            <h2>8</h2>
+                            <p class="stats-change positive">
+                                <i class="fas fa-arrow-up"></i> 12% from last month
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-card">
+                        <div class="stats-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3>Confirmed Bookings</h3>
+                            <h2>24</h2>
+                            <p class="stats-change positive">
+                                <i class="fas fa-arrow-up"></i> 18% from last month
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-card">
+                        <div class="stats-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3>Total Earnings</h3>
+                            <h2>$8,245</h2>
+                            <p class="stats-change positive">
+                                <i class="fas fa-arrow-up"></i> 15% from last month
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Booking Overview -->
+                <section class="booking-overview">
+                    <div class="section-header">
+                        <h2>Booking Overview</h2>
+                        <div class="section-actions">
+                            <select id="bookingPeriod">
+                                <option value="daily">Daily</option>
+                                <option value="weekly" selected>Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="bookingChart"></canvas>
+                    </div>
+                </section>
+
+                <!-- Service Management & Recent Activities -->
+                <div class="dashboard-grid">
+                    <!-- Service Management -->
+                    <section class="service-management">
+                        <div class="section-header">
+                            <h2>Service Management</h2>
+                            <button class="btn-primary">
+                                <i class="fas fa-plus"></i> Add Service
+                            </button>
+                        </div>
+                        
+                        <div class="service-list">
+                            <div class="service-item">
+                                <img src="assets/images/service-1.jpg" alt="Wedding Photography">
+                                <div class="service-details">
+                                    <h3>Wedding Photography</h3>
+                                    <p class="service-price">$1,200</p>
+                                    <span class="service-status active">Active</span>
+                                </div>
+                                <div class="service-stats">
+                                    <div class="stat">
+                                        <i class="fas fa-calendar-check"></i>
+                                        <span>18 Bookings</span>
+                                    </div>
+                                    <div class="stat">
+                                        <i class="fas fa-star"></i>
+                                        <span>4.8 Rating</span>
+                                    </div>
+                                </div>
+                                <div class="service-actions">
+                                    <button class="btn-icon">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-icon">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="service-item">
+                                <img src="assets/images/service-2.jpg" alt="Corporate Event Catering">
+                                <div class="service-details">
+                                    <h3>Corporate Event Catering</h3>
+                                    <p class="service-price">$2,500</p>
+                                    <span class="service-status active">Active</span>
+                                </div>
+                                <div class="service-stats">
+                                    <div class="stat">
+                                        <i class="fas fa-calendar-check"></i>
+                                        <span>12 Bookings</span>
+                                    </div>
+                                    <div class="stat">
+                                        <i class="fas fa-star"></i>
+                                        <span>4.6 Rating</span>
+                                    </div>
+                                </div>
+                                <div class="service-actions">
+                                    <button class="btn-icon">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-icon">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="service-item">
+                                <img src="assets/images/service-3.jpg" alt="Birthday Party Decoration">
+                                <div class="service-details">
+                                    <h3>Birthday Party Decoration</h3>
+                                    <p class="service-price">$800</p>
+                                    <span class="service-status active">Active</span>
+                                </div>
+                                <div class="service-stats">
+                                    <div class="stat">
+                                        <i class="fas fa-calendar-check"></i>
+                                        <span>9 Bookings</span>
+                                    </div>
+                                    <div class="stat">
+                                        <i class="fas fa-star"></i>
+                                        <span>4.9 Rating</span>
+                                    </div>
+                                </div>
+                                <div class="service-actions">
+                                    <button class="btn-icon">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-icon">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="view-all">
+                                <a href="pages/services.html">View All Services <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Recent Activities -->
+                    <section class="recent-activities">
+                        <div class="section-header">
+                            <h2>Recent Activities</h2>
+                        </div>
+                        
+                        <div class="activity-timeline">
+                            <div class="activity-item">
+                                <div class="activity-icon booking">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <h4>New Booking Received</h4>
+                                    <p>Wedding Photography for Emily Johnson</p>
+                                    <span class="activity-time">2 hours ago</span>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon payment">
+                                    <i class="fas fa-credit-card"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <h4>Payment Received</h4>
+                                    <p>$1,200 for Corporate Event Catering</p>
+                                    <span class="activity-time">Yesterday</span>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon review">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <h4>New Review</h4>
+                                    <p>5-star review from Michael Brown</p>
+                                    <span class="activity-time">2 days ago</span>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon service">
+                                    <i class="fas fa-concierge-bell"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <h4>Service Updated</h4>
+                                    <p>Price updated for Birthday Party Decoration</p>
+                                    <span class="activity-time">3 days ago</span>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon message">
+                                    <i class="fas fa-comments"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <h4>New Message</h4>
+                                    <p>Message from Sarah Williams about her booking</p>
+                                    <span class="activity-time">4 days ago</span>
+                                </div>
+                            </div>
+                            
+                            <div class="view-all">
+                                <a href="#">View All Activities <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+    <script src="js/charts.js"></script>
+</body>
+</html>

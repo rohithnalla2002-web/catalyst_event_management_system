@@ -1,0 +1,199 @@
+/* Calendar overrides and layout tweaks */
+
+/* Ensure the calendar page layout has a defined grid for main calendar + sidebar */
+.calendar-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.calendar-page .calendar-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.calendar-hero-text h1 {
+  font-size: 1.6rem;
+  margin-bottom: 6px;
+}
+
+.calendar-container {
+  min-height: 120px;
+  padding: 16px;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+  background: linear-gradient(135deg, var(--glass, rgba(255,255,255,0.9)), var(--glass-2, rgba(248,252,255,0.95)));
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.05);
+  backdrop-filter: blur(10px);
+}
+
+/* Match index page calendar styles */
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.calendar-day {
+  aspect-ratio: 3/2; /* smaller calendar */
+  padding: 6px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.5);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(0,0,0,0.05);
+  font-size: 0.8rem;
+  min-height: 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* Make calendar-days wrap nicely on small screens */
+@media (max-width: 900px) {
+  .grid-container.calendar-page-layout {
+    grid-template-columns: 1fr;
+  }
+
+    .calendar-weekdays, .calendar-days {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .calendar-container {
+      padding: 12px; /* tighter padding on small screens */
+    }
+
+  .event-details {
+    width: 100% !important;
+  }
+}
+
+/* Event details tweaks */
+.event-details {
+  padding: 12px;
+}
+
+.event-date {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--dark-gray);
+  margin-bottom: 12px;
+}
+
+.event-date i { color: var(--primary-pink); }
+
+.event-list p { color: var(--dark-gray); }
+
+.event-item {
+  align-items: flex-start;
+  padding: 12px;
+  gap: 8px;
+}
+
+.event-time { color: var(--dark-gray); font-weight: 700; }
+
+.event-details .form-group p { margin: 6px 0 0; color: var(--dark-gray); }
+
+.date-actions { display: flex; gap: 10px; margin-top: 18px; }
+
+/* Improve accessibility and hit targets */
+.calendar-nav button { cursor: pointer; }
+
+/* Slightly smaller weekday labels on narrow screens */
+/* Add additional calendar styles to match index page */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  min-height: 36px;
+}
+
+.calendar-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.weekday {
+  text-align: center;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  padding: 4px 0;
+}
+
+.day-number {
+  font-weight: 600;
+  margin-bottom: 2px;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.day-events {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.688rem;
+  line-height: 1.2;
+}
+
+.day-event {
+  font-size: 0.65rem;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: rgba(var(--primary-rgb), 0.1);
+  color: var(--primary-pink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.1;
+}
+
+/* Mobile responsive styles */
+@media (max-width: 576px) {
+  .calendar-controls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .calendar-day {
+    padding: 4px;
+  }
+
+  .day-event {
+    font-size: 0.7rem;
+    padding: 1px 4px;
+  }
+}
+
+/* Add a subtle border to the event sidebar to visually separate it */
+.event-details.card { border-left: 1px solid rgba(33,37,41,0.06); }
+
+/* Misc helpers */
+.selected-date-banner { display:flex; justify-content:space-between; align-items:center; gap:8px; margin: 12px 0; }
+
+/* Ensure table on upcoming events is readable on small screens */
+.table-container table td, .table-container table th { white-space: nowrap; }
+
+/* Make legend icons more visible */
+.legend-color { box-shadow: 0 3px 8px rgba(0,0,0,0.06); }

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Vendor Dashboard - Star Schema Design</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        h1 {
+            color: #ff9900; /* Star Color */
+            border-bottom: 3px solid #ff9900;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #343a40;
+            margin-top: 30px;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .table-group {
+            flex: 1 1 45%;
+            min-width: 300px;
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .table-box {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        .fact {
+            background-color: #fff9e6; /* Light Orange/Yellow */
+            border-left: 5px solid #ff9900;
+        }
+        .dimension {
+            background-color: #e6f7ff; /* Light Blue */
+            border-left: 5px solid #007bff;
+        }
+        .reference {
+            background-color: #f0fff4; /* Light Green */
+            border-left: 5px solid #28a745;
+        }
+        .table-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .key {
+            font-style: italic;
+            color: #5a6268;
+        }
+        .attribute {
+            color: #343a40;
+        }
+        code {
+            background-color: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>⭐ Event Vendor Dashboard - Star Schema Design</h1>
+    <p>This design uses the Star Schema model for efficient reporting, centered around the <code>FactOrder</code> table and directly linked to descriptive dimensions.</p>
+
+    <div class="container">
+        <div class="table-group">
+            <h2>📊 Fact Tables (The Star's Core)</h2>
+            
+            <div class="table-box fact">
+                <span class="table-name">FactOrder (Central)</span>
+                <span class="key">PK: order_id | Measures: <strong>price</strong></span><br>
+                <span class="key">FKs: vendor_id, customer_id, event_key, date_id (for event_date)</span>
+            </div>
+            
+            <h3>Helper Fact Tables (Transactional Grains)</h3>
+            <div class="table-box fact">
+                <span class="table-name">FactTransactions</span>
+                <span class="key">PK: transaction_id | Measures: <strong>amount</strong></span><br>
+                <span class="key">FKs: vendor_id, customer_id, event_id, date_id</span>
+            </div>
+            <div class="table-box fact">
+                <span class="table-name">FactExpenses</span>
+                <span class="key">PK: expense_id | Measures: <strong>expenditure</strong></span><br>
+                <span class="key">FKs: date_id, order_id (links to FactOrder)</span>
+            </div>
+            <div class="table-box fact">
+                <span class="table-name">FactMessaging</span>
+                <span class="key">PK: message_id | Implicit Measure: message_count</span><br>
+                <span class="key">FKs: vendor_id, customer_id, date_id</span>
+            </div>
+            <div class="table-box fact">
+                <span class="table-name">FactTickets</span>
+                <span class="key">PK: ticket_id | Measures/Attributes: <strong>priority</strong></span><br>
+                <span class="key">FK: vendor_id</span>
+            </div>
+        </div>
+
+        <div class="table-group">
+            <h2>🔗 Dimension Tables (The Star's Points)</h2>
+
+            <div class="table-box dimension">
+                <span class="table-name">DimVendor (Denormalized)</span>
+                <span class="key">PK: vendor_id</span><br>
+                <span class="attribute">Attributes: <strong>personal_name, phn, address, business_category, business_location, subscription_type</strong>.</span>
+            </div>
+            
+            <div class="table-box dimension">
+                <span class="table-name">DimCustomer</span>
+                <span class="key">PK: customer_id</span><br>
+                <span class="attribute">Attributes: name, email, phone.</span>
+            </div>
+
+            <div class="table-box dimension">
+                <span class="table-name">DimEvent</span>
+                <span class="key">PK: event_key</span><br>
+                <span class="attribute">Attributes: <strong>type, description, status</strong> (completed, ongoing, upcoming).</span>
+            </div>
+
+            <div class="table-box dimension">
+                <span class="table-name">DimDate</span>
+                <span class="key">PK: date_id</span><br>
+                <span class="attribute">Attributes: full_date, year, month, day_of_week, is_weekend.</span>
+            </div>
+
+            <div class="table-box dimension">
+                <span class="table-name">DimService (Bridge to Vendor)</span>
+                <span class="key">PK: service_key</span><br>
+                <span class="attribute">Attributes: vendor_id (FK), service_type, Location(state, city), prices, capacity, venue_type.</span>
+            </div>
+
+            <div class="table-box reference">
+                <span class="table-name">DimPaymentMethod (Bridge Table needed)</span>
+                <span class="key">PK: method_type_id</span><br>
+                <span class="attribute">Attributes: type (UPI, CREDIT), label. (Requires a bridge table <code>VendorAcceptedPayments</code> to link to <code>DimVendor</code>)</span>
+            </div>
+        </div>
+    </div>
+
+    <h2>📚 Reference Tables (Static Lookups)</h2>
+    <div class="container">
+        <div class="table-group">
+            <div class="table-box reference">
+                <span class="table-name">RefFAQ</span>
+                <span class="attribute">Used for static application content/knowledge base. No direct link to Facts.</span>
+            </div>
+            <div class="table-box reference">
+                <span class="table-name">RefGuide</span>
+                <span class="attribute">Attributes: title, description, pdf_link. Static content table.</span>
+            </div>
+        </div>
+    </div>
+
+    <h2>💻 Example Query: Vendor Revenue by Event Type</h2>
+    <p>A simple analytical query using the <code>FactOrder</code> and its core dimensions.</p>
+    <pre>
+SELECT 
+    v.vendor_name,
+    e.event_type,
+    d.year,
+    COUNT(f.order_id) AS Total_Orders,
+    SUM(f.price) AS Total_Revenue
+FROM FactOrder f
+JOIN DimVendor v ON f.vendor_id = v.vendor_id
+JOIN DimEvent e ON f.event_key = e.event_key
+JOIN DimDate d ON f.date_id = d.date_id
+GROUP BY 1, 2, 3
+ORDER BY Total_Revenue DESC;
+    </pre>
+
+</body>
+</html>

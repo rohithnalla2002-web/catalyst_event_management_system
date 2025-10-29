@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Add Service | Vendor Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/sidebar-submenu.css">
+        <link rel="stylesheet" href="../css/layout-fixes.css">
+        <link rel="stylesheet" href="../css/button-overrides.css">
+    <style>
+        .form-container {
+            max-width: 980px;
+            margin: 0 auto;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                    <h3>Event Vendor</h3>
+            }
+        }
+                    <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                    <li><a href="services.html" class="active"><i class="fas fa-concierge-bell"></i><span>Services</span></a></li>
+                    <li class="has-submenu">
+                        <a href="#" class="submenu-toggle">
+                            <i class="fas fa-calendar"></i>
+                            <span>Bookings & Calendar</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="bookings.html"><i class="fas fa-calendar-check"></i><span>All Bookings</span></a></li>
+                            <li><a href="calendar.html"><i class="fas fa-calendar-days"></i><span>Calendar View</span></a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu">
+                        <a href="#" class="submenu-toggle">
+                            <i class="fas fa-money-bill"></i>
+                            <span>Payments & Revenue</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="payments.html"><i class="fas fa-credit-card"></i><span>Client Payments</span></a></li>
+                            <li><a href="expenses.html"><i class="fas fa-file-invoice-dollar"></i><span>Expenses</span></a></li>
+                            <li><a href="invoice.html"><i class="fas fa-file-invoice"></i><span>Invoices</span></a></li>
+                            <li><a href="payout-settings.html"><i class="fas fa-money-check"></i><span>Payout Settings</span></a></li>
+                            <li><a href="subscription.html"><i class="fas fa-star"></i><span>Subscription</span></a></li>
+                        </ul>
+                    </li>
+                    <li><a href="analytics.html"><i class="fas fa-chart-line"></i><span>Analytics</span></a></li>
+                    <li class="has-submenu">
+                        <a href="#" class="submenu-toggle">
+                            <i class="fas fa-ticket"></i>
+                            <span>Support</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="tickets.html"><i class="fas fa-ticket-alt"></i><span>All Tickets</span></a></li>
+                            <li><a href="raise-ticket.html"><i class="fas fa-flag"></i><span>Raise Ticket</span></a></li>
+                        </ul>
+                    </li>
+                    <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messages</span></a></li>
+
+        .form-header {
+            margin-bottom: 28px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+                    <button class="sidebar-toggle d-md-none">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                
+                    <form class="search-bar" onsubmit="return false;">
+            to { opacity: 1; }
+                        <input type="search" placeholder="Search services...">
+                    </form>
+        .form-header h1 {
+            font-size: 2rem;
+                        <button class="notification-btn">
+                            <i class="far fa-bell"></i>
+                            <span class="badge">3</span>
+                        </button>
+                    
+                        <button class="user-profile-btn">
+                            <img src="https://ui-avatars.com/api/?name=John+Doe" alt="User Avatar">
+            color: var(--dark-gray);
+                        </button>
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            animation: fadeIn 0.7s ease-out 0.2s backwards;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--black);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 16px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary-pink);
+            box-shadow: 0 0 0 4px rgba(30, 136, 229, 0.1);
+            outline: none;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .submit-row {
+            margin-top: 32px;
+            display: flex;
+            gap: 16px;
+            justify-content: flex-end;
+            animation: fadeIn 0.8s ease-out 0.4s backwards;
+        }
+
+        .submit-row .btn {
+            padding: 12px 28px;
+            font-size: 1rem;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-submit {
+            background: linear-gradient(90deg, var(--primary-pink), var(--dark-pink));
+            color: var(--white);
+            border: none;
+            box-shadow: 0 10px 25px rgba(30, 136, 229, 0.25);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(30, 136, 229, 0.35);
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 2px solid var(--medium-gray);
+            color: var(--dark-gray);
+        }
+
+        .btn-cancel:hover {
+            border-color: var(--dark-gray);
+            color: var(--black);
+            transform: translateY(-3px);
+        }
+
+        .form-group input::placeholder,
+        .form-group select::placeholder {
+            color: var(--dark-gray);
+            opacity: 0.7;
+        }
+
+        .price-input {
+            position: relative;
+        }
+
+        .price-input:before {
+            content: "₹";
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--dark-gray);
+        }
+
+        .price-input input {
+            padding-left: 32px;
+        }
+
+        @media (max-width: 880px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .service-form {
+                margin: 20px;
+                padding: 20px;
+            }
+            
+            .form-header h1 {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Vendor Dashboard</h3>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+                <li><a href="services.html" class="active"><i class="fas fa-concierge-bell"></i> <span>Services</span></a></li>
+                <li><a href="bookings.html"><i class="fas fa-calendar-check"></i> <span>Bookings</span></a></li>
+                <li><a href="calendar.html"><i class="fas fa-calendar-alt"></i> <span>Calendar</span></a></li>
+                <li><a href="analytics.html"><i class="fas fa-chart-line"></i> <span>Analytics</span></a></li>
+                <li><a href="messaging.html"><i class="fas fa-comments"></i> <span>Messages</span></a></li>
+                <li><a href="subscription.html"><i class="fas fa-star"></i> <span>Subscription</span></a></li>
+                <li><a href="payments.html"><i class="fas fa-wallet"></i> <span>Payments</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation -->
+            <nav class="top-navbar">
+                <button class="sidebar-toggle d-md-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+
+                <div class="user-menu">
+                    <a href="tickets.html" class="nav-link" style="display: flex; align-items: center; gap: 8px; padding: 0 16px; color: inherit; text-decoration: none;">
+                        <i class="fas fa-life-ring"></i>
+                        <span>Support</span>
+                    </a>
+                    <div class="notification-icon">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                        <div class="notification-dropdown"></div>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            <img src="https://ui-avatars.com/api/?name=John+Doe" alt="User Avatar">
+                        </div>
+                        <span class="user-name">John Doe</span>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Form Container -->
+            <div class="form-container">
+                <div class="service-form">
+                    <div class="form-header">
+                        <h1>Add New Service</h1>
+                        <p>Create a new service offering for your customers</p>
+                    </div>
+
+                    <form id="addServiceForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="type">Service Type</label>
+                                <select id="type" required>
+                                    <option value="">Select type</option>
+                                    <option>Wedding Venues</option>
+                                    <option>Photography</option>
+                                    <option>Catering</option>
+                                    <option>Decoration</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="subcategory">Subcategory</label>
+                                <select id="subcategory">
+                                    <option value="">Select subcategory</option>
+                                    <option>Banquet</option>
+                                    <option>Resort</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="name">Service Name</label>
+                                <input id="name" type="text" placeholder="Enter service name" required />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="city">City</label>
+                                <select id="city" required>
+                                    <option value="">Select city</option>
+                                    <option>Mumbai</option>
+                                    <option>Delhi</option>
+                                    <option>Bengaluru</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="location">Location</label>
+                                <input id="location" type="text" placeholder="Enter full address" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="imageUrl">Image URL</label>
+                                <input id="imageUrl" type="text" placeholder="Enter image URL" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="vegPrice">Veg Price (per plate)</label>
+                                <div class="price-input">
+                                    <input id="vegPrice" type="text" placeholder="1,700" />
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="nonVegPrice">Non-Veg Price (per plate)</label>
+                                <div class="price-input">
+                                    <input id="nonVegPrice" type="text" placeholder="1,900" />
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="capacity">Capacity</label>
+                                <input id="capacity" type="text" placeholder="e.g., 250-700 pax" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rooms">Rooms Available</label>
+                                <input id="rooms" type="number" placeholder="e.g., 10" min="0" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rental">Rental Cost</label>
+                                <div class="price-input">
+                                    <input id="rental" type="text" placeholder="1,10,000" />
+                                </div>
+                            </div>
+
+                            <div class="form-group full">
+                                <label for="venueTypes">Venue Types</label>
+                                <input id="venueTypes" type="text" placeholder="e.g., Banquet Halls, Wedding Resorts (comma separated)" />
+                            </div>
+
+                            <div class="form-group full">
+                                <label for="features">Features & Amenities</label>
+                                <input id="features" type="text" placeholder="e.g., Parking, WiFi, Air Conditioning (comma separated)" />
+                            </div>
+
+                            <div class="form-group full">
+                                <label for="notes">Additional Notes</label>
+                                <textarea id="notes" rows="4" placeholder="Enter any additional information about your service"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="submit-row">
+                            <button type="button" class="btn btn-cancel" onclick="history.back()">Cancel</button>
+                            <button type="submit" class="btn btn-submit">Add Service</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.getElementById('addServiceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form elements
+            const form = e.target;
+            const formData = new FormData(form);
+            const data = {};
+            
+            // Basic validation
+            let hasError = false;
+            const requiredFields = ['type', 'name', 'city'];
+            
+            requiredFields.forEach(field => {
+                const input = document.getElementById(field);
+                const value = input.value.trim();
+                
+                if (!value) {
+                    hasError = true;
+                    input.style.borderColor = 'var(--danger)';
+                    showFieldError(input, 'This field is required');
+                } else {
+                    input.style.borderColor = '';
+                    hideFieldError(input);
+                }
+            });
+            
+            if (hasError) return;
+            
+            // Simulate successful submission
+            const submitBtn = form.querySelector('.btn-submit');
+            const originalText = submitBtn.textContent;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            
+            setTimeout(() => {
+                showSuccessMessage();
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+                
+                // Redirect after short delay
+                setTimeout(() => {
+                    window.location.href = 'services.html';
+                }, 1500);
+            }, 1000);
+        });
+        
+        // Show error message below field
+        function showFieldError(input, message) {
+            let errorDiv = input.parentNode.querySelector('.field-error');
+            if (!errorDiv) {
+                errorDiv = document.createElement('div');
+                errorDiv.className = 'field-error';
+                errorDiv.style.color = 'var(--danger)';
+                errorDiv.style.fontSize = '0.85rem';
+                errorDiv.style.marginTop = '6px';
+                input.parentNode.appendChild(errorDiv);
+            }
+            errorDiv.textContent = message;
+            
+            // Add shake animation
+            input.style.animation = 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both';
+            input.addEventListener('animationend', () => {
+                input.style.animation = '';
+            });
+        }
+        
+        // Hide error message
+        function hideFieldError(input) {
+            const errorDiv = input.parentNode.querySelector('.field-error');
+            if (errorDiv) {
+                errorDiv.remove();
+            }
+        }
+        
+        // Show success message
+        function showSuccessMessage() {
+            const message = document.createElement('div');
+            message.className = 'success-message';
+            message.style.position = 'fixed';
+            message.style.top = '20px';
+            message.style.left = '50%';
+            message.style.transform = 'translateX(-50%)';
+            message.style.background = 'var(--success)';
+            message.style.color = 'white';
+            message.style.padding = '16px 24px';
+            message.style.borderRadius = '12px';
+            message.style.boxShadow = '0 10px 30px rgba(40, 167, 69, 0.2)';
+            message.style.animation = 'slideDown 0.5s ease-out';
+            message.innerHTML = '<i class="fas fa-check-circle"></i> Service added successfully!';
+            
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.style.animation = 'slideUp 0.5s ease-out forwards';
+                setTimeout(() => message.remove(), 500);
+            }, 3000);
+        }
+        
+        // Add input animations
+        document.querySelectorAll('input, select, textarea').forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentNode.style.transform = 'translateY(-2px)';
+                input.parentNode.style.transition = 'transform 0.3s ease';
+            });
+            
+            input.addEventListener('blur', () => {
+                input.parentNode.style.transform = '';
+            });
+        });
+    </script>
+    
+    <style>
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        
+        @keyframes slideDown {
+            from { 
+                opacity: 0;
+                transform: translate(-50%, -20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+            to { 
+                opacity: 0;
+                transform: translate(-50%, -20px);
+            }
+        }
+    </style>
+</body>
+</html>

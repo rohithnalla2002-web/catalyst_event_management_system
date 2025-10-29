@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contact Support | Vendor Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/layout-fixes.css">
+    <link rel="stylesheet" href="../css/button-overrides.css">
+    <link rel="stylesheet" href="../css/sidebar-submenu.css">
+    <style>
+        .contact-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            padding: 20px;
+        }
+
+        .contact-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            border-color: var(--primary-color);
+        }
+
+        .contact-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-color-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .contact-icon i {
+            font-size: 32px;
+            color: var(--primary-color);
+        }
+
+        .contact-card h3 {
+            margin-bottom: 12px;
+            font-size: 20px;
+            color: #2c3e50;
+        }
+
+        .contact-card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .contact-card .btn {
+            margin-top: auto;
+        }
+
+        .support-hours {
+            text-align: center;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+
+        .support-hours h4 {
+            color: #2c3e50;
+            margin-bottom: 12px;
+        }
+
+        .support-hours p {
+            color: #666;
+            margin: 8px 0;
+        }
+
+        .availability-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-radius: 20px;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .contact-options {
+                grid-template-columns: 1fr;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header"><h3>Event Vendor</h3></div>
+            <ul class="sidebar-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li class="has-submenu">
+                    <a href="#"><i class="fas fa-credit-card"></i><span>Finance</span></a>
+                    <ul class="submenu">
+                        <li><a href="payments.html"><i class="fas fa-money-bill"></i><span>Payments & Transactions</span></a></li>
+                        <li><a href="expenses.html"><i class="fas fa-file-invoice-dollar"></i><span>Expenses</span></a></li>
+                        <li><a href="subscription.html"><i class="fas fa-star"></i><span>Subscriptions</span></a></li>
+                        <li><a href="payout-settings.html"><i class="fas fa-credit-card"></i><span>Accepted Payment Methods</span></a></li>
+                    </ul>
+                </li>
+                <li class="has-submenu">
+                    <a href="#"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+                    <ul class="submenu">
+                        <li><a href="analytics.html"><i class="fas fa-chart-bar"></i><span>Performance Metrics</span></a></li>
+                        <li><a href="service-performance.html"><i class="fas fa-chart-pie"></i><span>Service Performance</span></a></li>
+                    </ul>
+                </li>
+                <li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+                <li><a href="calendar.html"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+                <li><a href="bookings.html"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+                <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+                <li class="has-submenu active">
+                    <a href="#"><i class="fas fa-life-ring"></i><span>Support</span></a>
+                    <ul class="submenu">
+                        <li><a href="contact.html" class="active"><i class="fas fa-address-card"></i><span>Contact Support</span></a></li>
+                        <li><a href="faq.html"><i class="fas fa-question-circle"></i><span>FAQ</span></a></li>
+                        <li><a href="guide.html"><i class="fas fa-book-open"></i><span>Guide</span></a></li>
+                        <li><a href="tickets.html"><i class="fas fa-ticket-alt"></i><span>Support Tickets</span></a></li>
+                    </ul>
+                </li>
+                <li><a href="#" onclick="return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <!-- Top Navigation Bar -->
+            <nav class="top-navbar">
+                <button class="sidebar-toggle d-md-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                
+                <div class="user-menu">
+                    <a href="tickets.html" class="nav-link" style="display: flex; align-items: center; gap: 8px; padding: 0 16px; color: inherit; text-decoration: none;">
+                        <i class="fas fa-life-ring"></i>
+                        <span>Support</span>
+                    </a>
+                    <div class="notification-icon">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                        
+                        <div class="notification-dropdown">
+                            <!-- Notification items would go here -->
+                        </div>
+                    </div>
+                    
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="User Avatar">
+                        </div>
+                        <span class="user-name">Jane Smith</span>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <div class="dashboard-content">
+                <div class="content-header">
+                    <h1>Contact Support</h1>
+                </div>
+
+                <div class="contact-options">
+                    <a href="messaging.html" class="contact-card">
+                        <div class="contact-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h3>Message Support</h3>
+                        <p>Get instant help from our support team through our messaging system. We typically respond within minutes during business hours.</p>
+                        <button class="btn btn-primary">Start Chat</button>
+                    </a>
+
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <h3>Request a Call</h3>
+                        <p>Schedule a call with our support team at your preferred time. We'll call you back to discuss your concerns in detail.</p>
+                        <button class="btn btn-primary" onclick="showCallbackForm()">Schedule Call</button>
+                    </div>
+                </div>
+
+                <div class="support-hours">
+                    <h4>Support Hours</h4>
+                    <p>Monday - Friday: 9:00 AM - 8:00 PM EST</p>
+                    <p>Saturday: 10:00 AM - 6:00 PM EST</p>
+                    <p>Sunday: Closed</p>
+                    <div class="availability-status">
+                        <i class="fas fa-circle"></i>
+                        Support is currently available
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function showCallbackForm() {
+            // Implement callback form modal
+            alert('Schedule a Call feature coming soon!');
+        }
+
+        // Update availability status based on current time
+        function updateAvailabilityStatus() {
+            const status = document.querySelector('.availability-status');
+            const now = new Date();
+            const day = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
+            const hour = now.getHours();
+            
+            let isAvailable = false;
+            
+            if (day >= 1 && day <= 5) { // Monday to Friday
+                isAvailable = hour >= 9 && hour < 20;
+            } else if (day === 6) { // Saturday
+                isAvailable = hour >= 10 && hour < 18;
+            }
+            
+            if (isAvailable) {
+                status.style.background = '#e8f5e9';
+                status.style.color = '#2e7d32';
+                status.innerHTML = '<i class="fas fa-circle"></i> Support is currently available';
+            } else {
+                status.style.background = '#ffebee';
+                status.style.color = '#c62828';
+                status.innerHTML = '<i class="fas fa-circle"></i> Support is currently offline';
+            }
+        }
+
+        // Update status when page loads
+        updateAvailabilityStatus();
+
+        // Update status every minute
+        setInterval(updateAvailabilityStatus, 60000);
+    </script>
+</body>
+</html>

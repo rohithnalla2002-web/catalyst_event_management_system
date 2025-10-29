@@ -1,0 +1,253 @@
+/* Receipt Page Styles */
+
+.receipt-container {
+  max-width: 1100px;
+  margin: 18px auto;
+  padding: 8px;
+}
+
+.receipt-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.receipt-actions button {
+  padding: 10px 20px;
+}
+
+.receipt-wrapper {
+  max-width: 900px;
+  margin: 0 auto;
+  background: white;
+  padding: 28px;
+  border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+  position: relative;
+}
+
+.receipt-stamp {
+  position: absolute;
+  right: 40px;
+  top: 140px;
+  opacity: 0.06;
+  font-size: 6rem;
+  color: var(--primary-pink);
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+.receipt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.receipt-company-logo {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.receipt-company-name {
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.receipt-company-address {
+  font-size: 0.95rem;
+  color: var(--dark-gray);
+}
+
+.receipt-meta {
+  text-align: right;
+}
+
+.receipt-title {
+  font-size: 1.6rem;
+  color: var(--primary-pink);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.receipt-divider {
+  margin: 16px 0;
+  border: none;
+  border-top: 1px solid var(--medium-gray);
+}
+
+.receipt-bill-to {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.receipt-bill-to section {
+  flex: 1;
+}
+
+.receipt-section-title {
+  font-weight: 700;
+}
+
+.receipt-section-value {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.receipt-section-value.address {
+  margin-top: 8px;
+}
+
+.receipt-transaction-summary {
+  margin-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.receipt-transaction-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.receipt-transaction-value {
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.receipt-transaction-total {
+  text-align: right;
+}
+
+.receipt-balance-remaining {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.receipt-balance-value {
+  font-weight: 700;
+  color: var(--danger);
+  margin-top: 6px;
+}
+
+.receipt-notes-section {
+  margin-top: 18px;
+}
+
+.receipt-notes-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.receipt-notes-text {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+
+.receipt-history-divider {
+  margin: 24px 0;
+  border: none;
+  border-top: 1px solid var(--medium-gray);
+}
+
+.receipt-history-section {
+  margin-top: 24px;
+}
+
+.receipt-history-title {
+  font-size: 1.1rem;
+  color: var(--dark-gray);
+  margin-bottom: 16px;
+}
+
+.receipt-history-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.receipt-history-table th {
+  text-align: left;
+  padding: 12px 8px;
+}
+
+.receipt-history-table th.text-right {
+  text-align: right;
+}
+
+.receipt-history-table td {
+  padding: 12px 8px;
+}
+
+.receipt-history-table td.text-right {
+  text-align: right;
+}
+
+.receipt-history-table tbody tr {
+  border-bottom: 1px solid #eee;
+}
+
+.receipt-history-table tbody tr.total-row {
+  font-weight: 600;
+  border-top: 2px solid #eee;
+}
+
+.receipt-history-table tbody tr.balance-row {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.receipt-status-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.receipt-status-badge.confirmed {
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+}
+
+.receipt-status-badge.pending {
+  background: rgba(255, 152, 0, 0.1);
+  color: #f57c00;
+}
+
+/* Print Styles */
+@media print {
+  body {
+    background: white;
+  }
+  
+  .dashboard-container,
+  .sidebar,
+  .top-navbar {
+    display: none !important;
+  }
+  
+  .receipt-wrapper {
+    box-shadow: none;
+    border-radius: 0;
+    margin: 0;
+    width: 100%;
+  }
+}

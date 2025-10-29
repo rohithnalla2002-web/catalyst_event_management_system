@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Guide | Vendor Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/layout-fixes.css">
+  <link rel="stylesheet" href="../css/button-overrides.css">
+  <link rel="stylesheet" href="../css/sidebar-submenu.css">
+  <style>
+    .guide-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .guide-search{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,0.06);flex:1}
+    .guide-search input{border:none;outline:none;font-size:16px;width:100%}
+    .guide-list{display:grid;gap:14px;margin-top:18px}
+    .guide-article{
+      background:#fff;
+      padding:24px;
+      border-radius:12px;
+      box-shadow:0 8px 28px rgba(0,0,0,0.04);
+      display:grid;
+      grid-template-columns:1fr 320px;
+      gap:24px;
+      align-items:start;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .guide-article:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+    }
+    .guide-article h2{
+      margin:0 0 12px 0;
+      font-size:20px;
+      line-height:1.4;
+      color:var(--text-primary);
+    }
+    .guide-article p{
+      color:var(--text-secondary);
+      line-height:1.6;
+      font-size:15px;
+      margin-bottom:16px;
+    }
+    .guide-article .screenshot {
+      position: relative;
+      overflow: hidden;
+      border-radius:8px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.08);
+      transition: transform 0.2s ease;
+    }
+    .guide-article:hover .screenshot {
+      transform: translateY(-2px);
+    }
+    .guide-article .screenshot img{
+      width:100%;
+      border-radius:8px;
+      border:1px solid rgba(0,0,0,0.04);
+      display:block;
+    }
+    .guide-actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:14px;
+      opacity:0.9;
+      transition: opacity 0.2s ease;
+    }
+    .guide-article:hover .guide-actions {
+      opacity:1;
+    }
+    .tag{
+      display:inline-block;
+      padding:6px 12px;
+      border-radius:999px;
+      background:#f4f6f9;
+      color:var(--text-secondary);
+      font-size:13px;
+      transition: all 0.2s ease;
+    }
+    .tag:hover {
+      background:var(--primary-color);
+      color:#fff;
+    }
+
+    @media(max-width:920px){
+      .guide-article{grid-template-columns:1fr}
+      .guide-search input{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <div class="sidebar-header"><h3>Event Vendor</h3></div>
+      <ul class="sidebar-menu">
+        <li><a href="../index.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+        <li class="has-submenu">
+          <a href="#"><i class="fas fa-credit-card"></i><span>Finance</span></a>
+          <ul class="submenu">
+            <li><a href="payments.html"><i class="fas fa-money-bill"></i><span>Payments & Transactions</span></a></li>
+            <li><a href="expenses.html"><i class="fas fa-file-invoice-dollar"></i><span>Expenses</span></a></li>
+            <li><a href="subscription.html"><i class="fas fa-star"></i><span>Subscriptions</span></a></li>
+            <li><a href="payout-settings.html"><i class="fas fa-credit-card"></i><span>Accepted Payment Methods</span></a></li>
+          </ul>
+        </li>
+        <li class="has-submenu">
+          <a href="#"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+          <ul class="submenu">
+            <li><a href="analytics.html"><i class="fas fa-chart-bar"></i><span>Performance Metrics</span></a></li>
+            <li><a href="service-performance.html"><i class="fas fa-chart-pie"></i><span>Service Performance</span></a></li>
+          </ul>
+        </li>
+        <li><a href="services.html"><i class="fas fa-concierge-bell"></i><span>My Services</span></a></li>
+        <li><a href="calendar.html"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+        <li><a href="bookings.html"><i class="fas fa-clipboard-list"></i><span>Bookings</span></a></li>
+        <li><a href="messaging.html"><i class="fas fa-comments"></i><span>Messaging</span></a></li>
+        <li class="has-submenu active">
+          <a href="#"><i class="fas fa-life-ring"></i><span>Support</span></a>
+          <ul class="submenu">
+            <li><a href="contact.html"><i class="fas fa-address-card"></i><span>Contact Support</span></a></li>
+            <li><a href="faq.html"><i class="fas fa-question-circle"></i><span>FAQ</span></a></li>
+            <li><a href="guide.html" class="active"><i class="fas fa-book-open"></i><span>Guide</span></a></li>
+            <li><a href="tickets.html"><i class="fas fa-ticket-alt"></i><span>Support Tickets</span></a></li>
+          </ul>
+        </li>
+        <li><a href="#" onclick="return false;" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <nav class="top-navbar">
+        <button class="sidebar-toggle d-md-none"><i class="fas fa-bars"></i></button>
+        <div class="search-bar"><i class="fas fa-search"></i><input placeholder="Search..."/></div>
+        <div class="user-menu"><div class="user-profile"><img src="https://randomuser.me/api/portraits/women/65.jpg" alt="avatar" style="width:36px;border-radius:6px;"/></div></div>
+      </nav>
+
+      <div class="dashboard-content">
+        <div class="content-header">
+          <h1>Guides & How-tos</h1>
+          <p class="small-muted">Search step-by-step guides and download printable PDF guides with screenshots.</p>
+        </div>
+
+        <div class="guide-header">
+          <div class="guide-search" style="flex:1">
+            <i class="fas fa-search" style="color:var(--muted-gray)"></i>
+            <input id="guideSearch" type="search" placeholder="Search guides, e.g., add service, accept order..." aria-label="Search guides">
+            <button id="clearGuide" class="btn-ghost" style="display:none"><i class="fas fa-times"></i></button>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="tag">Printable PDFs</span>
+            <span class="tag">Screenshots</span>
+            <span class="tag">Step-by-step</span>
+          </div>
+        </div>
+
+        <div id="guideList" class="guide-list">
+          <!-- Articles inserted by JS -->
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- PDF Preview Modal -->
+  <div id="pdfPreviewModal" class="modal" style="display:none">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle"></h2>
+        <button class="close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="pdfContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <template id="guideTpl">
+    <article class="guide-article" data-title="{{title}}">
+      <div>
+        <h2 class="guide-question">{{title}}</h2>
+        <p>{{summary}}</p>
+        <div class="guide-actions">
+          <button class="btn btn-outline view-pdf" data-id="{{id}}">View Guide</button>
+          <button class="btn btn-primary download-pdf">Download PDF</button>
+        </div>
+      </div>
+      <div class="screenshot">
+        <img src="{{img}}" alt="Guide screenshot for {{title}}">
+      </div>
+    </article>
+  </template>
+
+  <style>
+    /* Modal styles */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    
+    .modal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: #fff;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 900px;
+      max-height: 90vh;
+      position: relative;
+      transform: translateY(-20px);
+      transition: transform 0.3s ease;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.2);
+    }
+
+    .modal.show .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--text-primary);
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .close-modal:hover {
+      background: #f4f6f9;
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      max-height: calc(90vh - 80px);
+    }
+
+    #pdfContent {
+      background: #fff;
+      padding: 32px;
+      border-radius: 8px;
+      line-height: 1.6;
+    }
+
+    #pdfContent img {
+      max-width: 100%;
+      border-radius: 8px;
+      margin: 16px 0;
+      border: 1px solid #eee;
+    }
+
+    #pdfContent h1 {
+      margin: 0 0 24px 0;
+      color: var(--text-primary);
+    }
+
+    #pdfContent ol, #pdfContent ul {
+      margin: 16px 0;
+      padding-left: 24px;
+    }
+
+    #pdfContent li {
+      margin: 8px 0;
+    }
+
+    /* Update existing guide styles */
+    .guide-question {
+      color: var(--primary-color);
+      font-size: 22px;
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+  <script>
+    const GUIDES = [
+      {
+        id:'add-service',
+        title:'How do I create and list a new service package?',
+        summary:'Complete guide to setting up your service listing with pricing tiers, availability, and promotional images.',
+        img:'../assets/guide_add_service.svg',
+        content: `
+          <h1>Creating a New Service Package</h1>
+          <p>Follow these steps to create an attractive and complete service listing that will appeal to potential clients:</p>
+          <ol>
+            <li>Go to Services → Click "Add New Service"</li>
+            <li>Fill in basic details:
+              <ul>
+                <li>Service title (be specific and descriptive)</li>
+                <li>Category and sub-categories</li>
+                <li>Detailed description of what's included</li>
+              </ul>
+            </li>
+            <li>Set up pricing:
+              <ul>
+                <li>Base price and optional packages</li>
+                <li>Additional services/add-ons</li>
+                <li>Special pricing for events/seasons</li>
+              </ul>
+            </li>
+            <li>Upload high-quality images:
+              <ul>
+                <li>Portfolio samples (at least 5 images)</li>
+                <li>Equipment/venue photos if applicable</li>
+                <li>Team or staff photos (optional)</li>
+              </ul>
+            </li>
+            <li>Configure availability:
+              <ul>
+                <li>Set regular business hours</li>
+                <li>Block out unavailable dates</li>
+                <li>Set preparation time needed</li>
+              </ul>
+            </li>
+            <li>Preview and publish your listing</li>
+          </ol>
+          <p>Tips for success:</p>
+          <ul>
+            <li>Use high-quality, well-lit images</li>
+            <li>Write clear, detailed descriptions</li>
+            <li>Set competitive but profitable pricing</li>
+            <li>Keep your calendar up to date</li>
+          </ul>
+        `
+      },
+      {
+        id:'manage-bookings',
+        title:'How do I manage multiple event bookings and handle scheduling conflicts?',
+        summary:'Master the booking system: Accept/reject requests, manage your calendar, and handle scheduling conflicts efficiently.',
+        img:'../assets/guide_accept_order.svg',
+        content:`
+          <h1>Managing Event Bookings & Scheduling</h1>
+          <p>Learn to efficiently manage multiple bookings and avoid scheduling conflicts:</p>
+          <ol>
+            <li>Reviewing New Bookings:
+              <ul>
+                <li>Check Bookings dashboard daily</li>
+                <li>Review event details and requirements</li>
+                <li>Verify availability in Calendar</li>
+              </ul>
+            </li>
+            <li>Accepting/Rejecting Bookings:
+              <ul>
+                <li>Respond within 24 hours</li>
+                <li>Check for scheduling conflicts</li>
+                <li>Consider setup/travel time</li>
+              </ul>
+            </li>
+            <li>Managing Your Schedule:
+              <ul>
+                <li>Set buffer times between events</li>
+                <li>Block off preparation days</li>
+                <li>Mark travel time in calendar</li>
+              </ul>
+            </li>
+          </ol>
+          <p>Pro Tips:</p>
+          <ul>
+            <li>Use calendar blocking for better time management</li>
+            <li>Set up automatic booking rules</li>
+            <li>Keep communication clear with clients</li>
+          </ul>
+        `
+      },
+      {
+        id:'payment-tracking',
+        title:'How do I track payments and manage my revenue?',
+        summary:'Complete guide to payment processing, invoicing, and financial reporting in your vendor dashboard.',
+        img:'../assets/guide_view_payments.svg',
+        content:`
+          <h1>Payment & Revenue Management</h1>
+          <p>Master your financial tracking and reporting:</p>
+          <ol>
+            <li>Viewing Payment Status:
+              <ul>
+                <li>Check Payments dashboard</li>
+                <li>Review pending transactions</li>
+                <li>Track completed payments</li>
+              </ul>
+            </li>
+            <li>Managing Invoices:
+              <ul>
+                <li>Create professional invoices</li>
+                <li>Set payment terms</li>
+                <li>Send payment reminders</li>
+              </ul>
+            </li>
+            <li>Financial Reporting:
+              <ul>
+                <li>Generate monthly statements</li>
+                <li>Export transaction history</li>
+                <li>Track revenue trends</li>
+              </ul>
+            </li>
+          </ol>
+        `
+      },
+      {
+        id:'expense-management',
+        title:'How do I track and categorize my business expenses?',
+        summary:'Learn to manage your business expenses, categorize costs, and maintain proper financial records.',
+        img:'../assets/guide_add_expense.svg',
+        content:`
+          <h1>Business Expense Management</h1>
+          <p>Track and categorize your business expenses effectively:</p>
+          <ol>
+            <li>Recording Expenses:
+              <ul>
+                <li>Enter expense details promptly</li>
+                <li>Categorize properly</li>
+                <li>Attach receipts/invoices</li>
+              </ul>
+            </li>
+            <li>Expense Categories:
+              <ul>
+                <li>Equipment/supplies</li>
+                <li>Transportation</li>
+                <li>Marketing costs</li>
+                <li>Staff payments</li>
+              </ul>
+            </li>
+            <li>Reporting:
+              <ul>
+                <li>Monthly expense summaries</li>
+                <li>Category-wise analysis</li>
+                <li>Tax preparation reports</li>
+              </ul>
+            </li>
+          </ol>
+        `
+      },
+      {
+        id:'calendar-optimization',
+        title:'How can I optimize my availability calendar for maximum bookings?',
+        summary:'Learn to manage your calendar effectively, set smart availability, and handle seasonal scheduling.',
+        img:'../assets/guide_manage_calendar.svg',
+        content:`
+          <h1>Calendar Optimization Guide</h1>
+          <p>Maximize your booking potential with smart calendar management:</p>
+          <ol>
+            <li>Setting Availability:
+              <ul>
+                <li>Regular business hours</li>
+                <li>Special event times</li>
+                <li>Seasonal adjustments</li>
+              </ul>
+            </li>
+            <li>Calendar Features:
+              <ul>
+                <li>Block booking windows</li>
+                <li>Buffer time settings</li>
+                <li>Holiday scheduling</li>
+              </ul>
+            </li>
+            <li>Integration Options:
+              <ul>
+                <li>Sync with Google Calendar</li>
+                <li>Mobile app access</li>
+                <li>Team calendar sharing</li>
+              </ul>
+            </li>
+          </ol>
+        `
+      },
+      {
+        id:'analytics-insights',
+        title:'How do I understand and improve my service performance metrics?',
+        summary:'Guide to analyzing your performance data, understanding metrics, and making data-driven decisions.',
+        img:'../assets/guide_view_payments.svg',
+        content:`
+          <h1>Understanding Performance Analytics</h1>
+          <p>Make data-driven decisions to improve your business:</p>
+          <ol>
+            <li>Key Metrics:
+              <ul>
+                <li>Booking rate analysis</li>
+                <li>Revenue trends</li>
+                <li>Customer satisfaction scores</li>
+              </ul>
+            </li>
+            <li>Performance Reports:
+              <ul>
+                <li>Monthly comparisons</li>
+                <li>Service popularity</li>
+                <li>Peak booking times</li>
+              </ul>
+            </li>
+            <li>Optimization Strategies:
+              <ul>
+                <li>Pricing adjustments</li>
+                <li>Service improvements</li>
+                <li>Marketing focus areas</li>
+              </ul>
+            </li>
+          </ol>
+        `
+      },
+      {
+        id:'client-communication',
+        title:'What\'s the best way to handle client communications and inquiries?',
+        summary:'Master client communication tools, response templates, and professional messaging practices.',
+        img:'../assets/guide_message_client.svg',
+        content:`
+          <h1>Professional Client Communication</h1>
+          <p>Maintain professional and efficient client communications:</p>
+          <ol>
+            <li>Messaging Best Practices:
+              <ul>
+                <li>Quick response times</li>
+                <li>Professional tone</li>
+                <li>Clear information</li>
+              </ul>
+            </li>
+            <li>Using Templates:
+              <ul>
+                <li>Welcome messages</li>
+                <li>Booking confirmations</li>
+                <li>Follow-up communications</li>
+              </ul>
+            </li>
+            <li>Managing Inquiries:
+              <ul>
+                <li>FAQ responses</li>
+                <li>Quote requests</li>
+                <li>Special arrangements</li>
+              </ul>
+            </li>
+          </ol>
+        `
+      },
+      {
+        id:'dispute-resolution',
+        title:'How do I handle customer disputes and refund requests?',
+        summary:'Step-by-step guide to managing customer disputes, processing refunds, and maintaining good ratings.',
+        img:'../assets/guide_request_money.svg',
+        content:`
+          <h1>Managing Disputes & Refunds</h1>
+          <p>Handle customer issues professionally and fairly:</p>
+          <ol>
+            <li>Dispute Resolution Steps:
+              <ul>
+                <li>Document the issue</li>
+                <li>Communicate with client</li>
+                <li>Propose solutions</li>
+              </ul>
+            </li>
+            <li>Refund Processing:
+              <ul>
+                <li>Review refund policy</li>
+                <li>Calculate refund amount</li>
+                <li>Process payment return</li>
+              </ul>
+            </li>
+            <li>Prevention Strategies:
+              <ul>
+                <li>Clear terms & conditions</li>
+                <li>Detailed service descriptions</li>
+                <li>Regular communication</li>
+              </ul>
+            </li>
+          </ol>
+        `
+      }
+    ];
+
+    function buildGuides(){
+      const tpl = document.getElementById('guideTpl').innerHTML;
+      const container = document.getElementById('guideList');
+      GUIDES.forEach(g=>{
+        let html = tpl.replace('{{title}}', g.title).replace('{{summary}}', g.summary).replace('{{img}}', g.img);
+        const el = document.createElement('div'); el.innerHTML = html; container.appendChild(el.firstElementChild);
+      });
+    }
+
+    function init(){
+      buildGuides();
+      const search = document.getElementById('guideSearch');
+      const clearBtn = document.getElementById('clearGuide');
+      search.addEventListener('input', ()=>{ applyFilter(); clearBtn.style.display = search.value? 'inline-block':'none'; });
+      clearBtn.addEventListener('click', ()=>{ search.value=''; applyFilter(); clearBtn.style.display='none'; search.focus(); });
+
+      // Modal handling
+      const modal = document.getElementById('pdfPreviewModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const pdfContent = document.getElementById('pdfContent');
+      const closeBtn = document.querySelector('.close-modal');
+
+      function showModal(guide) {
+        modalTitle.textContent = guide.title;
+        pdfContent.innerHTML = `${guide.content}<img src='${guide.img}' style='width:100%;margin-top:12px;border:1px solid #eee;border-radius:6px'/>`;
+        modal.style.display = 'flex';
+        setTimeout(() => modal.classList.add('show'), 10);
+        document.body.style.overflow = 'hidden';
+      }
+
+      function hideModal() {
+        modal.classList.remove('show');
+        setTimeout(() => {
+          modal.style.display = 'none';
+          document.body.style.overflow = '';
+        }, 300);
+      }
+
+      closeBtn.addEventListener('click', hideModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) hideModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') hideModal();
+      });
+
+      // Handle guide interactions
+      document.getElementById('guideList').addEventListener('click', async (e)=>{
+        const article = e.target.closest('.guide-article');
+        if (!article) return;
+        const g = GUIDES.find(x => x.id === e.target.closest('[data-id]')?.dataset.id);
+        if (!g) return;
+
+        if (e.target.closest('.view-pdf')){
+          showModal(g);
+          return;
+        }
+
+        if (e.target.closest('.download-pdf')){
+          const content = `<div style="font-family:Arial;padding:20px">${g.content}<img src='${g.img}' style='width:100%;margin-top:12px;border:1px solid #eee;border-radius:6px'/></div>`;
+          const opt = { 
+            margin: 0.5, 
+            filename: g.id + '.pdf', 
+            image: {type: 'jpeg', quality: 0.95}, 
+            html2canvas: {scale: 2}, 
+            jsPDF: {unit: 'in', format: 'a4', orientation: 'portrait'} 
+          };
+          const element = document.createElement('div'); 
+          element.innerHTML = content; 
+          document.body.appendChild(element);
+          try { 
+            await html2pdf().from(element).set(opt).save(); 
+          } catch(err) { 
+            console.error(err); 
+            alert('Failed to download PDF'); 
+          }
+          element.remove();
+        }
+      });
+
+      // basic keyboard support: Enter opens first match
+      document.getElementById('guideSearch').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ const first = document.querySelector('.guide-article'); if(first) first.scrollIntoView({behavior:'smooth'}); }});
+    }
+
+    function applyFilter(){
+      const q = document.getElementById('guideSearch').value.trim().toLowerCase();
+      document.querySelectorAll('.guide-article').forEach(a=>{
+        const txt = (a.querySelector('h2').textContent + ' ' + a.querySelector('p').textContent).toLowerCase();
+        a.style.display = txt.indexOf(q) !== -1 ? '' : 'none';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', ()=>{ init(); });
+  </script>
+</body>
+</html>
