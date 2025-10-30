@@ -19,7 +19,7 @@ import {
   FaSortAmountDown,
   FaSortAmountUp
 } from 'react-icons/fa';
-import './VendorListingPage.css';
+import './vendor-list.css';
 import { vendorCategories, cities, priceRanges, ratings } from './vendorData';
 
 const VendorListingPage = ({ onNavigate, initialFilters = {} }) => {
@@ -183,31 +183,31 @@ const VendorListingPage = ({ onNavigate, initialFilters = {} }) => {
   const currentCategoryData = vendorCategories[currentCategory];
 
   return (
-    <div className="vendor-listing-page">
+    <div className="vl-page">
       {/* Header Section */}
-      <div className="listing-header">
-        <div className="container">
-          <div className="breadcrumb">
+      <div className="vl-header">
+        <div className="vl-container">
+          <div className="vl-breadcrumb">
             <span>Home</span> / <span>Vendors</span> / <span>{currentCategoryData?.title || 'All'}</span>
           </div>
           <h1>{currentCategoryData?.title || 'Wedding Vendors'}</h1>
-          <p className="results-count">Showing {filteredVendors.length} results as per your search criteria</p>
+          <p className="vl-results">Showing {filteredVendors.length} results as per your search criteria</p>
         </div>
       </div>
 
-      <div className="container listing-container">
+      <div className="vl-container vl-layout">
         {/* Filters Sidebar */}
-        <div className={`filters-sidebar ${showFilters ? 'show' : ''}`}>
-          <div className="filters-header">
+        <div className={`vl-filters ${showFilters ? 'is-open' : ''}`}>
+          <div className="vl-filters__header">
             <h3>Filters</h3>
-            <button className="close-filters" onClick={() => setShowFilters(false)}>
+            <button className="vl-filters__close" onClick={() => setShowFilters(false)}>
               <FaTimes />
             </button>
           </div>
 
-          <div className="filter-section">
+          <div className="vl-filter">
             <h4>City</h4>
-            <div className="filter-options">
+            <div className="vl-filter__options">
               {cities.map(city => (
                 <label key={city}>
                   <input 
@@ -223,9 +223,9 @@ const VendorListingPage = ({ onNavigate, initialFilters = {} }) => {
             </div>
           </div>
 
-          <div className="filter-section">
+          <div className="vl-filter">
             <h4>Price Range</h4>
-            <div className="filter-options">
+            <div className="vl-filter__options">
               {priceRanges.map(range => (
                 <label key={range.label}>
                   <input 
@@ -241,9 +241,9 @@ const VendorListingPage = ({ onNavigate, initialFilters = {} }) => {
             </div>
           </div>
 
-          <div className="filter-section">
+          <div className="vl-filter">
             <h4>Rating</h4>
-            <div className="filter-options">
+            <div className="vl-filter__options">
               {ratings.map(rating => (
                 <label key={rating.value}>
                   <input 
@@ -259,19 +259,19 @@ const VendorListingPage = ({ onNavigate, initialFilters = {} }) => {
             </div>
           </div>
 
-          <div className="filter-actions">
-            <button className="clear-filters-btn" onClick={clearFilters}>
+          <div className="vl-filter__actions">
+            <button className="vl-btn-clear" onClick={clearFilters}>
               Clear All
             </button>
           </div>
         </div>
 
         {/* Main Content */}
-        <div className="main-content">
+        <div className="vl-content">
           {/* Search Bar */}
-          <div className="search-section">
-            <div className="search-bar">
-              <FaSearch className="search-icon" />
+          <div className="vl-search">
+            <div className="vl-search__bar">
+              <FaSearch className="vl-search__icon" />
               <input
                 type="text"
                 placeholder={`Search ${currentCategoryData?.title?.toLowerCase() || 'vendors'}...`}
@@ -281,30 +281,30 @@ const VendorListingPage = ({ onNavigate, initialFilters = {} }) => {
             </div>
           </div>
           {/* Sort and Filter Bar */}
-          <div className="sort-filter-bar">
+          <div className="vl-toolbar">
             <button 
-              className="mobile-filter-btn"
+              className="vl-toolbar__filter-btn"
               onClick={() => setShowFilters(true)}
             >
               <FaFilter /> Filters
             </button>
             
-            <div className="view-toggle">
+            <div className="vl-toolbar__views">
               <button 
-                className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
+                className={`vl-view-btn ${viewMode === 'list' ? 'is-active' : ''}`}
                 onClick={() => setViewMode('list')}
               >
                 <FaList /> List
               </button>
               <button 
-                className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                className={`vl-view-btn ${viewMode === 'grid' ? 'is-active' : ''}`}
                 onClick={() => setViewMode('grid')}
               >
                 <FaTh /> Grid
               </button>
             </div>
             
-            <div className="sort-options">
+            <div className="vl-toolbar__sort">
               <label>Sort by:</label>
               <select value={sortBy} onChange={(e) => handleSort(e.target.value)}>
                 <option value="relevance">Relevance</option>
@@ -317,85 +317,85 @@ const VendorListingPage = ({ onNavigate, initialFilters = {} }) => {
           </div>
 
           {/* Vendor Cards */}
-          <div className={`vendor-cards ${viewMode}`}>
+          <div className={`vl-grid vl-grid--${viewMode}`}>
             {filteredVendors.length > 0 ? (
               filteredVendors.map(vendor => (
-                <div key={vendor.id} className="vendor-card" onClick={() => {
+                <div key={vendor.id} className="vl-card" onClick={() => {
                   const base = new URL(window.location);
                   base.searchParams.set('page', 'vendor-detail');
                   base.searchParams.set('id', vendor._id || vendor.id);
                   base.searchParams.set('type', currentCategory);
                   window.open(base.toString(), '_blank');
                 }} style={{ cursor: 'pointer' }}>
-                  <div className="vendor-image">
+                  <div className="vl-card__image">
                     <img src={vendor.image} alt={vendor.name} />
                     <button 
-                      className={`favorite-btn ${vendor.isFavorite ? 'active' : ''}`}
+                      className={`vl-card__fav ${vendor.isFavorite ? 'is-active' : ''}`}
                       onClick={() => toggleFavorite(vendor.id)}
                     >
                       <FaHeart />
                     </button>
                     {vendor.isHandpicked && (
-                      <div className="handpicked-badge">
+                      <div className="vl-card__badge">
                         handpicked
                       </div>
                     )}
                   </div>
                   
-                  <div className="vendor-info">
-                    <div className="vendor-header">
+                  <div className="vl-card__body">
+                    <div className="vl-card__header">
                       <h3>{vendor.name}</h3>
-                      <div className="rating">
-                        <FaStar className="star" />
+                      <div className="vl-rating">
+                        <FaStar className="vl-rating__star" />
                         <span>{vendor.rating}</span>
-                        <span className="reviews">({vendor.reviews} reviews)</span>
+                        <span className="vl-rating__reviews">({vendor.reviews} reviews)</span>
                       </div>
                     </div>
                     
-                    <div className="vendor-details">
-                      <div className="location">
+                    <div className="vl-card__details">
+                      <div className="vl-location">
                         <FaMapMarkerAlt />
                         <span>{vendor.location}</span>
                       </div>
                       
                       {vendor.services && (
-                        <div className="services">
-                          <span className="service-tag">{vendor.services}</span>
+                        <div className="vl-services">
+                          <span className="vl-service-tag">{vendor.services}</span>
                         </div>
                       )}
                     </div>
                     
-                    <div className="pricing-info">
+                    <div className="vl-pricing">
                       {vendor.price && (
-                        <div className="price-item">
-                          <span className="price-value">{vendor.price}</span>
-                          <span className="price-unit">{vendor.priceUnit}</span>
+                        <div className="vl-price">
+                          <span className="vl-price__value">{vendor.price}</span>
+                          <span className="vl-price__unit">{vendor.priceUnit}</span>
                         </div>
                       )}
                       {vendor.vegPrice && (
-                        <div className="price-item">
-                          <span className="price-label">Veg</span>
-                          <span className="price-value">{vendor.vegPrice}</span>
-                          <span className="price-unit">per plate</span>
+                        <div className="vl-price">
+                          <span className="vl-price__label">Veg</span>
+                          <span className="vl-price__value">{vendor.vegPrice}</span>
+                          <span className="vl-price__unit">per plate</span>
                         </div>
                       )}
                       {vendor.nonVegPrice && (
-                        <div className="price-item">
-                          <span className="price-label">Non veg</span>
-                          <span className="price-value">{vendor.nonVegPrice}</span>
-                          <span className="price-unit">per plate</span>
+                        <div className="vl-price">
+                          <span className="vl-price__label">Non veg</span>
+                          <span className="vl-price__value">{vendor.nonVegPrice}</span>
+                          <span className="vl-price__unit">per plate</span>
                         </div>
                       )}
                     </div>
                     
                     {vendor.capacity && (
-                      <div className="capacity-info">
-                        <div className="capacity">
+                      <div className="vl-meta">
+                        <div className="vl-meta__capacity">
                           <FaUsers />
                           <span>{vendor.capacity}</span>
                         </div>
                         {vendor.rooms && (
-                          <div className="rooms">
+                          <div className="vl-meta__rooms">
                             <span>{vendor.rooms} Rooms</span>
                           </div>
                         )}
@@ -403,36 +403,36 @@ const VendorListingPage = ({ onNavigate, initialFilters = {} }) => {
                     )}
                     
                     {vendor.features && (
-                      <div className="features">
+                      <div className="vl-features">
                         {vendor.features.slice(0, 2).map((feature, idx) => (
-                          <span key={idx} className="feature-tag">{feature}</span>
+                          <span key={idx} className="vl-feature">{feature}</span>
                         ))}
                         {vendor.features.length > 2 && (
-                          <span className="more-features">+{vendor.features.length - 2} more</span>
+                          <span className="vl-feature vl-feature--more">+{vendor.features.length - 2} more</span>
                         )}
                       </div>
                     )}
                     
-                    <div className="vendor-actions">
-                      <button className="contact-btn">
+                    <div className="vl-card__actions">
+                      <button className="vl-btn-contact">
                         <FaPhone /> Contact
                       </button>
-                      <button className="more-btn">+7 more</button>
+                      <button className="vl-btn-more">+7 more</button>
                     </div>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="no-vendors-message">
-                <h3>There are no such vendors</h3>
-                <p>Try adjusting your filters or search criteria to find more vendors.</p>
+              <div className="vl-empty">
+                <h3 className="vl-empty__title">There are no such vendors</h3>
+                <p className="vl-empty__text">Try adjusting your filters or search criteria to find more vendors.</p>
               </div>
             )}
           </div>
 
           {/* Load More Button */}
-          <div className="load-more-section">
-            <button className="load-more-btn">Load More Vendors</button>
+          <div className="vl-load-more">
+            <button className="vl-btn-load-more">Load More Vendors</button>
           </div>
         </div>
       </div>

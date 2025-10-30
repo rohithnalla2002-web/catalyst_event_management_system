@@ -1,0 +1,51 @@
+/* Venues New Naming + Stylish Overrides */
+
+.venues-page { background: #f9fafb; }
+
+.venues-header {
+  background: linear-gradient(135deg, #1E88E5 0%, #5BAEFF 100%);
+  padding: 48px 0 28px;
+}
+
+.venues-container { gap: 16px; }
+
+/* Filters as drawer on mobile */
+.venues-filters { border-radius: 16px; }
+
+@media (max-width: 1024px) {
+  .venues-filters { width: 82vw; max-width: 360px; border-radius: 0 16px 16px 0; }
+}
+
+.venues-content { border-radius: 16px; padding: 20px; }
+
+.venues-toolbar { gap: 12px; border-bottom: 1px solid #eef2f7; padding-bottom: 16px; }
+
+/* Grid and Cards */
+.venues-grid { gap: 16px; }
+
+.venues-card { border-radius: 16px; border: 1px solid #e5e7eb; overflow: hidden; }
+.venues-card:hover { border-color: #1E88E5; box-shadow: 0 12px 30px rgba(30,136,229,.15); }
+
+.venues-card__image { height: 200px; }
+
+.venues-card__body { padding: 16px; }
+.venues-card__header { margin-bottom: 10px; }
+.venues-card__details { margin-bottom: 10px; }
+.venues-card__tags { gap: 6px; }
+.venues-card__pricing { padding: 12px; }
+.venues-card__meta { padding: 10px 0; }
+.venues-card__actions { justify-content: flex-start; }
+
+/* Mobile polish */
+@media (max-width: 768px) {
+  .venues-header { padding: 28px 0 18px; }
+  .venues-content { padding: 12px; border-radius: 12px; }
+  .venues-grid { gap: 12px; }
+  .venues-card__image { height: 160px; }
+  .venues-card { border-radius: 12px; }
+}
+
+/* Prevent horizontal overflow */
+.venues-page, .venues-container, .venues-content, .venues-grid, .venues-card,
+.venues-card__body, .venues-card__details { box-sizing: border-box; max-width: 100%; }
+

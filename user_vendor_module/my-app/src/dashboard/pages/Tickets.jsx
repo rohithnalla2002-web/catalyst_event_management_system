@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import '../css/pages/tickets.css'
 
 const Tickets = ({ onNavigate }) => {
+  const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
   const [tickets, setTickets] = useState([])
   const [filteredTickets, setFilteredTickets] = useState([])
   const [statusFilter, setStatusFilter] = useState('all')
@@ -11,6 +12,16 @@ const Tickets = ({ onNavigate }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const [showModal, setShowModal] = useState(false)
   const [selectedTicket, setSelectedTicket] = useState(null)
+  const [showRaiseTicketModal, setShowRaiseTicketModal] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    priority: 'Normal',
+    email: '',
+    attachment: null
+  })
 
   useEffect(() => {
     loadTickets()
@@ -20,20 +31,42 @@ const Tickets = ({ onNavigate }) => {
     filterTickets()
   }, [tickets, statusFilter, priorityFilter, startDate, endDate, searchQuery])
 
-  const loadTickets = () => {
-    const stored = localStorage.getItem('supportTickets_v1')
-    const loadedTickets = stored ? JSON.parse(stored) : []
-    setTickets(loadedTickets)
+  const loadTickets = async () => {
+    try {
+      setLoading(true)
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setLoading(false)
+        return
+      }
+
+      const response = await fetch(`${API_BASE}/tickets`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setTickets(data.tickets || [])
+      } else {
+        console.error('Failed to fetch tickets')
+      }
+    } catch (error) {
+      console.error('Error fetching tickets:', error)
+    } finally {
+      setLoading(false)
+    }
   }
 
   const filterTickets = () => {
     let filtered = [...tickets]
 
-    if (statusFilter == 'all') {
+    if (statusFilter !== 'all') {
       filtered = filtered.filter(t => t.status === statusFilter)
     }
 
-    if (priorityFilter == 'all') {
+    if (priorityFilter !== 'all') {
       filtered = filtered.filter(t => t.priority === priorityFilter)
     }
 
@@ -55,12 +88,93 @@ const Tickets = ({ onNavigate }) => {
     setFilteredTickets(filtered)
   }
 
-  const closeTicket = (id) => {
-    const updated = tickets.map(t => 
-      t.id === id ? {...t, status: 'Closed', updatedAt: new Date().toISOString()} : t
-    )
-    setTickets(updated)
-    localStorage.setItem('supportTickets_v1', JSON.stringify(updated))
+  const closeTicket = async (id) => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        alert('Please login to close tickets')
+        return
+      }
+
+      const response = await fetch(`${API_BASE}/tickets/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ status: 'Closed' })
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setTickets(tickets.map(t => t._id === id ? data.ticket : t))
+        alert('Ticket closed successfully')
+      } else {
+        const errorData = await response.json()
+        alert(errorData.message || 'Failed to close ticket')
+      }
+    } catch (error) {
+      console.error('Error closing ticket:', error)
+      alert('Error closing ticket')
+    }
+  }
+
+  const handleRaiseTicket = () => {
+    setShowRaiseTicketModal(true)
+  }
+
+  const handleRaiseTicketSubmit = async (e) => {
+    e.preventDefault()
+    if (!formData.title || !formData.description) {
+      alert('Please fill in title and description')
+      return
+    }
+
+    try {
+      setSubmitting(true)
+      const token = localStorage.getItem('token')
+      if (!token) {
+        alert('Please login to raise a ticket')
+        return
+      }
+
+      const response = await fetch(`${API_BASE}/tickets`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          title: formData.title,
+          description: formData.description,
+          priority: formData.priority,
+          email: formData.email,
+          attachment: formData.attachment
+        })
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setTickets([data.ticket, ...tickets])
+        setFormData({
+          title: '',
+          description: '',
+          priority: 'Normal',
+          email: '',
+          attachment: null
+        })
+        setShowRaiseTicketModal(false)
+        alert('Ticket raised successfully')
+      } else {
+        const errorData = await response.json()
+        alert(errorData.message || 'Failed to raise ticket')
+      }
+    } catch (error) {
+      console.error('Error raising ticket:', error)
+      alert('Error raising ticket')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const clearFilters = () => {
@@ -104,7 +218,7 @@ const Tickets = ({ onNavigate }) => {
           <h1>Support Tickets</h1>
         </div>
         <button 
-          onClick={() => onNavigate && onNavigate('raise-ticket')} 
+          onClick={handleRaiseTicket} 
           className="btn btn-primary"
         >
           <i className="fas fa-plus"></i> Raise Ticket
@@ -112,7 +226,7 @@ const Tickets = ({ onNavigate }) => {
       </div>
 
       <div className="card tickets-filter-card">
-        <div className="card-body">
+        <div className="card-body" style={{ padding: 0 }}>
           <div className="tickets-filters-container">
             <div className="tickets-filter-group">
               <label className="tickets-filter-label">Status</label>
@@ -140,6 +254,17 @@ const Tickets = ({ onNavigate }) => {
                 <input type="date" className="form-control" value={endDate} onChange={(e) => setEndDate(e.target.value)} placeholder="End Date" />
               </div>
             </div>
+
+            <div className="tickets-filter-group">
+              <label className="tickets-filter-label">Search</label>
+              <input 
+                type="text" 
+                className="form-control tickets-filter-control" 
+                value={searchQuery} 
+                onChange={(e) => setSearchQuery(e.target.value)} 
+                placeholder="Search tickets..."
+              />
+            </div>
             
             <div className="tickets-filter-actions">
               <button className="btn btn-outline tickets-filter-clear-btn" onClick={clearFilters}>
@@ -150,16 +275,22 @@ const Tickets = ({ onNavigate }) => {
         </div>
       </div>
 
-      <div className="card">
-        <div className="card-header">
+      <div className="card tickets-results-card">
+        <div className="card-header" style={{ padding: 0 }}>
           <div className="tickets-results-info">
             <span className="tickets-results-count">{filteredTickets.length} ticket{filteredTickets.length !== 1 ? 's' : ''}</span>
             <span className="tickets-active-filters">{activeFiltersDisplay()}</span>
           </div>
         </div>
         <div className="card-body">
-          {filteredTickets.length === 0 ? (
-            <p>No tickets found matching your filters.</p>
+          {loading ? (
+            <div className="tickets-loading">
+              <div>Loading tickets...</div>
+            </div>
+          ) : filteredTickets.length === 0 ? (
+            <div className="tickets-empty-state">
+              <p>No tickets found matching your filters.</p>
+            </div>
           ) : (
             <div className="table-container">
               <table>
@@ -175,9 +306,13 @@ const Tickets = ({ onNavigate }) => {
                 </thead>
                 <tbody>
                   {filteredTickets.map(ticket => (
-                    <tr key={ticket.id}>
+                    <tr key={ticket._id}>
                       <td>{ticket.title}</td>
-                      <td>{ticket.priority}</td>
+                      <td>
+                        <span className={`priority-badge ${ticket.priority.toLowerCase()}`}>
+                          {ticket.priority}
+                        </span>
+                      </td>
                       <td>{ticket.email || '-'}</td>
                       <td>
                         <span className={`status-badge ${ticket.status === 'Open' ? 'pending' : 'completed'}`}>
@@ -190,7 +325,7 @@ const Tickets = ({ onNavigate }) => {
                           View
                         </button>
                         {ticket.status === 'Open' && (
-                          <button className="btn btn-danger btn-sm tickets-close-btn" onClick={() => closeTicket(ticket.id)}>
+                          <button className="btn btn-danger btn-sm tickets-close-btn" onClick={() => closeTicket(ticket._id)}>
                             Close
                           </button>
                         )}
@@ -226,6 +361,104 @@ const Tickets = ({ onNavigate }) => {
               <button className="btn btn-secondary tickets-modal-close-footer-btn" onClick={() => setShowModal(false)}>
                 Close
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Raise Ticket Modal */}
+      {showRaiseTicketModal && (
+        <div className="tickets-modal" onClick={() => setShowRaiseTicketModal(false)}>
+          <div className="tickets-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="tickets-modal-header">
+              <h2>Raise Support Ticket</h2>
+              <button className="modal-close-btn" onClick={() => setShowRaiseTicketModal(false)}>&times;</button>
+            </div>
+            <div className="tickets-modal-body">
+              <form onSubmit={handleRaiseTicketSubmit}>
+                <div className="form-group">
+                  <label htmlFor="ticket-title">
+                    Issue Title <span style={{ color: '#ef4444' }}>*</span>
+                  </label>
+                  <input
+                    id="ticket-title"
+                    type="text"
+                    value={formData.title}
+                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    placeholder="Brief summary of the issue"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="ticket-description">
+                    Description <span style={{ color: '#ef4444' }}>*</span>
+                  </label>
+                  <textarea
+                    id="ticket-description"
+                    rows="6"
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    placeholder="Describe the issue in detail"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="ticket-priority">
+                    Priority
+                  </label>
+                  <select
+                    id="ticket-priority"
+                    value={formData.priority}
+                    onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
+                  >
+                    <option value="Low">Low</option>
+                    <option value="Normal">Normal</option>
+                    <option value="High">High</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="ticket-email">
+                    Contact Email
+                  </label>
+                  <input
+                    id="ticket-email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder="your@email.com"
+                  />
+                </div>
+
+                <div className="tickets-modal-footer">
+                  <button 
+                    type="button"
+                    className="tickets-modal-close-footer-btn" 
+                    onClick={() => {
+                      setShowRaiseTicketModal(false)
+                      setFormData({
+                        title: '',
+                        description: '',
+                        priority: 'Normal',
+                        email: '',
+                        attachment: null
+                      })
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button 
+                    type="submit" 
+                    className="btn-primary"
+                    disabled={submitting}
+                  >
+                    <i className="fas fa-paper-plane"></i>
+                    {submitting ? 'Submitting...' : 'Raise Ticket'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>

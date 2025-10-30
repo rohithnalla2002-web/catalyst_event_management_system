@@ -1,25 +1,123 @@
-import { useState } from 'react'
-import { useDashboard } from '../contexts/DashboardContext.jsx'
+import { useState, useEffect } from 'react'
 import '../css/pages/payout-settings.css'
 
 const PayoutSettings = () => {
-  const { payoutMethods, addPayoutMethod, removePayoutMethod } = useDashboard()
+  const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
+  const [payoutMethods, setPayoutMethods] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
   const [formData, setFormData] = useState({
     type: 'Bank Account',
     label: '',
     details: ''
   })
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (formData.label && formData.details) {
-      addPayoutMethod({
-        type: formData.type,
-        label: formData.label,
-        details: formData.details
+  useEffect(() => {
+    fetchPayoutMethods()
+  }, [])
+
+  const fetchPayoutMethods = async () => {
+    try {
+      setLoading(true)
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setLoading(false)
+        return
+      }
+
+      const response = await fetch(`${API_BASE}/payout-methods`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       })
-      setFormData({ type: 'Bank Account', label: '', details: '' })
-      alert('Payout method added successfully')
+
+      if (response.ok) {
+        const data = await response.json()
+        setPayoutMethods(data.payoutMethods || [])
+      } else {
+        console.error('Failed to fetch payout methods')
+      }
+    } catch (error) {
+      console.error('Error fetching payout methods:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!formData.label || !formData.details) {
+      alert('Please fill in all required fields')
+      return
+    }
+
+    try {
+      setSubmitting(true)
+      const token = localStorage.getItem('token')
+      if (!token) {
+        alert('Please login to add payout methods')
+        return
+      }
+
+      const response = await fetch(`${API_BASE}/payout-methods`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          type: formData.type,
+          label: formData.label,
+          details: formData.details
+        })
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setPayoutMethods([data.payoutMethod, ...payoutMethods])
+        setFormData({ type: 'Bank Account', label: '', details: '' })
+        alert('Payout method added successfully')
+      } else {
+        const errorData = await response.json()
+        alert(errorData.message || 'Failed to add payout method')
+      }
+    } catch (error) {
+      console.error('Error adding payout method:', error)
+      alert('Error adding payout method')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleDelete = async (methodId) => {
+    if (!window.confirm('Are you sure you want to delete this payout method?')) {
+      return
+    }
+
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        alert('Please login to delete payout methods')
+        return
+      }
+
+      const response = await fetch(`${API_BASE}/payout-methods/${methodId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      if (response.ok) {
+        setPayoutMethods(payoutMethods.filter(m => m._id !== methodId))
+        alert('Payout method deleted successfully')
+      } else {
+        const errorData = await response.json()
+        alert(errorData.message || 'Failed to delete payout method')
+      }
+    } catch (error) {
+      console.error('Error deleting payout method:', error)
+      alert('Error deleting payout method')
     }
   }
 
@@ -29,7 +127,7 @@ const PayoutSettings = () => {
         <h1 className="payout-settings-title">Payout Settings</h1>
         <p className="payout-settings-description">
           Manage your payout methods. Add bank accounts, UPI IDs, PayPal or card transfers.  
-          For demo this stores methods locally in the browser.
+          These details will be visible to users when they make payments.
         </p>
       </div>
 
@@ -92,8 +190,8 @@ const PayoutSettings = () => {
                 />
               </div>
 
-              <button type="submit" className="payout-settings-submit-btn">
-                Add Method
+              <button type="submit" className="payout-settings-submit-btn" disabled={submitting}>
+                {submitting ? 'Adding...' : 'Add Method'}
               </button>
             </form>
           </div>
@@ -103,10 +201,12 @@ const PayoutSettings = () => {
             <h3 className="payout-settings-methods-title">
               Current Payment Methods
             </h3>
-            {payoutMethods.length > 0 ? (
+            {loading ? (
+              <p className="payout-settings-empty-state">Loading...</p>
+            ) : payoutMethods.length > 0 ? (
               <div className="payout-settings-methods-list">
-                {payoutMethods.map((method, idx) => (
-                  <div key={idx} className="payout-settings-method-item">
+                {payoutMethods.map((method) => (
+                  <div key={method._id} className="payout-settings-method-item">
                     <div className="payout-settings-method-info">
                       <div className="payout-settings-method-type">{method.type}</div>
                       <div className="payout-settings-method-label">{method.label}</div>
@@ -114,7 +214,7 @@ const PayoutSettings = () => {
                     </div>
                     <button
                       className="btn btn-outline payout-settings-remove-btn"
-                      onClick={() => removePayoutMethod(idx)}
+                      onClick={() => handleDelete(method._id)}
                     >
                       <i className="fas fa-trash"></i> Remove
                     </button>

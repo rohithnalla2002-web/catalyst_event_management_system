@@ -3,6 +3,9 @@ import Sidebar from './Sidebar';
 import TopNavbar from './TopNavbar';
 import './Sidebar.css';
 import './TopNavbar.css';
+import '../css/mobile-responsive.css';
+import '../css/pages-responsive.css';
+import '../css/sidebar-mobile-fix.css';
 
 const Layout = ({ children, onNavigate }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -23,7 +26,7 @@ const Layout = ({ children, onNavigate }) => {
     <div className="dashboard-container">
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} onNavigate={onNavigate} />
       <main className="main-content">
-        <TopNavbar onMenuClick={() => setSidebarOpen(true)} />
+        <TopNavbar onMenuClick={() => setSidebarOpen(true)} onNavigate={onNavigate} />
         {children}
       </main>
     </div>

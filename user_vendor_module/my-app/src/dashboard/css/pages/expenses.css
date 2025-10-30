@@ -78,6 +78,41 @@
   margin-bottom: 8px;
 }
 
+/* Mobile: horizontal scroll and reduced sizing */
+@media (max-width: 768px) {
+  .expenses-stats-grid {
+    display: flex;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 0 12px;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+  }
+
+  .expenses-stat-card {
+    min-width: 170px;
+    padding: 12px;
+    border-radius: 12px;
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  .expenses-stat-card-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.1rem;
+  }
+
+  .expenses-stat-value {
+    font-size: 1.25rem;
+    margin: 6px 0;
+  }
+
+  .expenses-stat-label {
+    font-size: 0.8rem;
+  }
+}
+
 .expenses-stat-change {
   display: inline-flex;
   align-items: center;

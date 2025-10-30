@@ -11,6 +11,7 @@ const Messaging = ({ onNavigate }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const messagesEndRef = useRef(null)
   const [sending, setSending] = useState(false)
+  const [showChatView, setShowChatView] = useState(false) // Mobile: control chat view
 
   // Scroll to bottom function
   const scrollToBottom = () => {
@@ -23,6 +24,9 @@ const Messaging = ({ onNavigate }) => {
     // Set up polling to refresh conversations every 10 seconds
     const interval = setInterval(() => {
       fetchConversations()
+      if (selectedChat) {
+        fetchMessages(selectedChat.userId, selectedChat.vendorId)
+      }
     }, 10000)
 
     return () => clearInterval(interval)
@@ -31,6 +35,10 @@ const Messaging = ({ onNavigate }) => {
   useEffect(() => {
     if (selectedChat && selectedChat.userId && selectedChat.vendorId) {
       fetchMessages(selectedChat.userId, selectedChat.vendorId)
+      // On mobile, show chat view when chat is selected
+      if (window.innerWidth <= 768) {
+        setShowChatView(true)
+      }
     }
   }, [selectedChat])
 
@@ -61,15 +69,13 @@ const Messaging = ({ onNavigate }) => {
         const currentVendorId = payload.id
         
         const formattedConversations = (data.conversations || []).map(conv => {
-          // _id is the userId (the other party in the conversation)
-          // currentVendorId is the logged-in vendor
           return {
             userId: conv._id,
             vendorId: currentVendorId,
             name: conv.userName || 'Unknown User',
             lastMessage: conv.lastMessage?.message || 'No message',
             time: conv.lastMessage?.createdAt 
-              ? new Date(conv.lastMessage.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+              ? formatMessageTime(new Date(conv.lastMessage.createdAt))
               : '',
             unread: conv.unreadCount || 0,
             online: false,
@@ -83,8 +89,8 @@ const Messaging = ({ onNavigate }) => {
         console.log('Formatted conversations:', formattedConversations)
         setConversations(formattedConversations)
         
-        // If no chat is selected and there are conversations, select the first one
-        if (!selectedChat && formattedConversations.length > 0) {
+        // On desktop, if no chat is selected and there are conversations, select the first one
+        if (!selectedChat && formattedConversations.length > 0 && window.innerWidth > 768) {
           setSelectedChat(formattedConversations[0])
         }
         
@@ -106,7 +112,6 @@ const Messaging = ({ onNavigate }) => {
       if (response.ok) {
         const data = await response.json()
         console.log('Messages data:', data)
-        console.log('Number of messages received:', data.messages?.length || 0)
         
         if (data.messages && Array.isArray(data.messages)) {
           setMessages(data.messages)
@@ -169,6 +174,24 @@ const Messaging = ({ onNavigate }) => {
     }
   }
 
+  // Format message time for display
+  const formatMessageTime = (date) => {
+    const now = new Date()
+    const msgDate = new Date(date)
+    const diffMs = now - msgDate
+    const diffDays = Math.floor(diffMs / 86400000)
+    
+    if (diffDays === 0) {
+      return msgDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    } else if (diffDays === 1) {
+      return 'Yesterday'
+    } else if (diffDays < 7) {
+      return msgDate.toLocaleDateString('en-US', { weekday: 'short' })
+    } else {
+      return msgDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    }
+  }
+
   // Filter conversations based on search query
   const filteredConversations = conversations.filter(conv =>
     conv.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -177,12 +200,17 @@ const Messaging = ({ onNavigate }) => {
 
   const selected = conversations.find(c => c.userId === selectedChat?.userId)
 
+  // Handle back button on mobile
+  const handleBackToList = () => {
+    setShowChatView(false)
+  }
+
   if (loading) {
     return (
-      <div className="dashboard-content">
-        <div style={{ padding: '40px', textAlign: 'center' }}>
-          <i className="fas fa-spinner fa-spin" style={{ fontSize: '2rem', color: '#1E88E5' }}></i>
-          <p style={{ marginTop: '10px' }}>Loading conversations...</p>
+      <div className="dashboard-content messaging-loading">
+        <div className="messaging-loading-content">
+          <i className="fas fa-spinner fa-spin"></i>
+          <p>Loading conversations...</p>
         </div>
       </div>
     )
@@ -190,10 +218,17 @@ const Messaging = ({ onNavigate }) => {
 
   return (
     <div className="dashboard-content messaging-container">
-      <div className="messaging-sidebar">
+      {/* User List Sidebar */}
+      <div className={`messaging-sidebar ${showChatView ? 'mobile-hidden' : ''}`}>
         <div className="messaging-header">
-          <h2>Messages</h2>
+          <div className="messaging-header-top">
+            <h2>Messages</h2>
+            <button className="messaging-new-chat-btn" title="New chat">
+              <i className="fas fa-plus"></i>
+            </button>
+          </div>
           <div className="messaging-search-container">
+            <i className="fas fa-search messaging-search-icon-left"></i>
             <input 
               type="text" 
               placeholder="Search conversations..." 
@@ -201,7 +236,6 @@ const Messaging = ({ onNavigate }) => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
-            <i className="fas fa-search messaging-search-icon"></i>
           </div>
         </div>
 
@@ -210,50 +244,64 @@ const Messaging = ({ onNavigate }) => {
             filteredConversations.map((chat) => (
               <div
                 key={chat.userId}
-                onClick={() => setSelectedChat(chat)}
+                onClick={() => {
+                  setSelectedChat(chat)
+                  if (window.innerWidth <= 768) {
+                    setShowChatView(true)
+                  }
+                }}
                 className={`messaging-chat-item ${selectedChat?.userId === chat.userId ? 'active' : ''}`}
               >
                 <div className="messaging-avatar-container">
                   <div className="messaging-avatar-initials">
                     {chat.name.charAt(0).toUpperCase()}
                   </div>
-                  {chat.online && (
-                    <span className="messaging-online-badge"></span>
+                  {chat.unread > 0 && (
+                    <span className="messaging-unread-indicator"></span>
                   )}
                 </div>
 
                 <div className="messaging-chat-content">
-                  <h4 className="messaging-chat-name">{chat.name}</h4>
-                  <p className="messaging-chat-preview">
-                    {chat.lastMessage.length > 50 
-                      ? chat.lastMessage.substring(0, 50) + '...'
-                      : chat.lastMessage}
-                  </p>
-                </div>
-
-                <div className="messaging-chat-meta">
-                  <span className="messaging-chat-time">{chat.time}</span>
-                  {chat.unread > 0 && (
-                    <span className="messaging-unread-badge">
-                      {chat.unread}
-                    </span>
-                  )}
+                  <div className="messaging-chat-header-row">
+                    <h4 className="messaging-chat-name">{chat.name}</h4>
+                    <span className="messaging-chat-time">{chat.time}</span>
+                  </div>
+                  <div className="messaging-chat-footer-row">
+                    <p className="messaging-chat-preview">
+                      {chat.lastMessage.length > 40 
+                        ? chat.lastMessage.substring(0, 40) + '...'
+                        : chat.lastMessage}
+                    </p>
+                    {chat.unread > 0 && (
+                      <span className="messaging-unread-badge">
+                        {chat.unread > 99 ? '99+' : chat.unread}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             ))
           ) : (
-            <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>
-              {searchQuery ? 'No conversations found' : 'No conversations yet'}
+            <div className="messaging-empty-state">
+              <i className="fas fa-comments"></i>
+              <p>{searchQuery ? 'No conversations found' : 'No conversations yet'}</p>
             </div>
           )}
         </div>
       </div>
 
-      <div className="messaging-main">
+      {/* Chat View */}
+      <div className={`messaging-main ${showChatView ? 'mobile-show' : ''}`}>
         {selected && selectedChat ? (
           <>
             <div className="messaging-chat-header">
               <div className="messaging-chat-header-left">
+                <button 
+                  className="messaging-back-btn mobile-only"
+                  onClick={handleBackToList}
+                >
+                  <i className="fas fa-arrow-left"></i>
+                </button>
                 <div className="messaging-chat-header-avatar-initials">
                   {selected.name.charAt(0).toUpperCase()}
                 </div>
@@ -264,25 +312,56 @@ const Messaging = ({ onNavigate }) => {
                   </span>
                 </div>
               </div>
-              <button className="btn btn-outline" title="Call feature coming soon">
-                <i className="fas fa-phone"></i> Call
-              </button>
+              <div className="messaging-chat-header-actions">
+                <button className="messaging-header-btn" title="Call feature coming soon">
+                  <i className="fas fa-phone"></i>
+                </button>
+                <button className="messaging-header-btn" title="Video call feature coming soon">
+                  <i className="fas fa-video"></i>
+                </button>
+                <button className="messaging-header-btn" title="More options">
+                  <i className="fas fa-ellipsis-v"></i>
+                </button>
+              </div>
             </div>
 
-            <div className="messaging-chat-content">
+            <div className="messaging-chat-messages">
               <div className="messaging-messages-container">
                 {messages.length > 0 ? (
-                  messages.map((msg) => (
-                    <div key={msg._id} className={`messaging-message ${msg.senderType === 'vendor' ? 'sent' : ''}`}>
-                      <p className="messaging-message-text">{msg.message}</p>
-                      <span className="messaging-message-time">
-                        {new Date(msg.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
-                      </span>
-                    </div>
-                  ))
+                  messages.map((msg, index) => {
+                    const prevMessage = index > 0 ? messages[index - 1] : null
+                    const showDateDivider = !prevMessage || 
+                      new Date(msg.createdAt).toDateString() !== new Date(prevMessage.createdAt).toDateString()
+                    
+                    return (
+                      <div key={msg._id}>
+                        {showDateDivider && (
+                          <div className="messaging-date-divider">
+                            <span>{new Date(msg.createdAt).toLocaleDateString('en-US', { 
+                              weekday: 'long', 
+                              year: 'numeric', 
+                              month: 'long', 
+                              day: 'numeric' 
+                            })}</span>
+                          </div>
+                        )}
+                        <div className={`messaging-message ${msg.senderType === 'vendor' ? 'sent' : 'received'}`}>
+                          <div className="messaging-message-bubble">
+                            <p className="messaging-message-text">{msg.message}</p>
+                            <span className="messaging-message-time">
+                              {new Date(msg.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                              {msg.senderType === 'vendor' && (
+                                <i className="fas fa-check-double messaging-message-status"></i>
+                              )}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })
                 ) : (
-                  <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>
-                    <i className="fas fa-comments" style={{ fontSize: '3rem', opacity: 0.3, marginBottom: '10px' }}></i>
+                  <div className="messaging-empty-chat">
+                    <i className="fas fa-comments"></i>
                     <p>No messages yet. Start the conversation!</p>
                   </div>
                 )}
@@ -291,6 +370,13 @@ const Messaging = ({ onNavigate }) => {
             </div>
 
             <form onSubmit={sendMessage} className="messaging-input-container">
+              <button 
+                type="button" 
+                className="messaging-attach-btn"
+                title="Attach file"
+              >
+                <i className="fas fa-paperclip"></i>
+              </button>
               <input 
                 type="text" 
                 placeholder="Type a message..." 
@@ -299,21 +385,26 @@ const Messaging = ({ onNavigate }) => {
                 onChange={(e) => setNewMessage(e.target.value)}
                 disabled={sending}
               />
-              <button type="submit" className="btn btn-primary" disabled={sending || !newMessage.trim()}>
+              <button 
+                type="submit" 
+                className={`messaging-send-btn ${!newMessage.trim() ? 'disabled' : ''}`}
+                disabled={sending || !newMessage.trim()}
+              >
                 {sending ? (
                   <i className="fas fa-spinner fa-spin"></i>
                 ) : (
-                  <>
-                    <i className="fas fa-paper-plane"></i> Send
-                  </>
+                  <i className="fas fa-paper-plane"></i>
                 )}
               </button>
             </form>
           </>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#666', flexDirection: 'column' }}>
-            <i className="fas fa-comments" style={{ fontSize: '4rem', opacity: 0.3, marginBottom: '20px' }}></i>
-            <p style={{ fontSize: '1.1rem' }}>Select a conversation to start messaging</p>
+          <div className="messaging-empty-chat-view">
+            <div className="messaging-empty-chat-content">
+              <i className="fas fa-comments"></i>
+              <h3>Select a conversation</h3>
+              <p>Choose a conversation from the list to start messaging</p>
+            </div>
           </div>
         )}
       </div>

@@ -1,0 +1,788 @@
+/* ============================================
+   Page-Specific Responsive Styles
+   Only affects mobile/tablet - Desktop unchanged
+   ============================================ */
+
+/* Dashboard Content Wrapper */
+.dashboard-content {
+  padding: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .dashboard-content {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-content {
+    padding: 0.75rem;
+  }
+}
+
+/* ============================================
+   Common Header Patterns
+   ============================================ */
+
+/* Bookings Header */
+.bookings-header,
+.payments-header,
+.ledger-header-flex,
+.analytics-header,
+.expenses-header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .bookings-header,
+  .payments-header,
+  .ledger-header-flex,
+  .analytics-header,
+  .expenses-header {
+    margin-bottom: 1rem;
+  }
+  
+  .bookings-header h1,
+  .payments-header h1,
+  .ledger-header-flex h1,
+  .analytics-header h1 {
+    font-size: 1.5rem;
+  }
+  
+  .bookings-header-actions,
+  .payments-header-actions,
+  .ledger-header-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .bookings-header-actions .btn,
+  .payments-header-actions .btn {
+    width: 100%;
+  }
+}
+
+/* Booking Detail Header */
+.booking-detail-header {
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .booking-detail-header {
+    align-items: flex-start;
+  }
+  
+  .booking-detail-title {
+    font-size: 1.5rem;
+  }
+}
+
+/* ============================================
+   Summary/Stats Grids
+   ============================================ */
+
+.bookings-stats-grid,
+.payments-summary-grid,
+.ledger-summary-grid,
+.expenses-stats-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .bookings-stats-grid,
+  .payments-summary-grid,
+  .ledger-summary-grid,
+  .expenses-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .bookings-stats-card,
+  .payments-summary-card,
+  .ledger-summary-card,
+  .expenses-stats-card {
+    padding: 0.875rem;
+  }
+  
+  .bookings-stats-card-header,
+  .payments-summary-label,
+  .ledger-summary-label {
+    font-size: 0.813rem;
+  }
+  
+  .bookings-stats-card-value,
+  .payments-summary-value,
+  .ledger-summary-value {
+    font-size: 1.25rem;
+  }
+}
+
+/* ============================================
+   Filter Bars & Controls
+   ============================================ */
+
+.bookings-filter-bar,
+.payments-filter-bar,
+.ledger-card-header-actions,
+.expenses-filter-bar {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .bookings-filter-bar,
+  .payments-filter-bar,
+  .expenses-filter-bar {
+    width: 100%;
+  }
+  
+  .bookings-filter-bar button,
+  .payments-period-btn {
+    flex: 1;
+    min-width: calc(33.333% - 0.5rem);
+    font-size: 0.813rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .bookings-filter-bar button,
+  .payments-period-btn {
+    min-width: calc(50% - 0.25rem);
+    font-size: 0.75rem;
+    padding: 0.5rem;
+  }
+}
+
+/* Ledger Filters */
+.ledger-card-header {
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .ledger-card-header-left,
+  .ledger-card-header-actions {
+    width: 100%;
+  }
+  
+  .ledger-card-header-actions {
+    flex-direction: column;
+  }
+  
+  .ledger-filter-select {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+  
+  .ledger-action-btn {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* ============================================
+   Table Responsive
+   ============================================ */
+
+.bookings-table,
+.payments-table,
+.expenses-table,
+.services-table,
+.payments-client-table {
+  font-size: 0.813rem;
+}
+
+@media (max-width: 768px) {
+  .table-container {
+    margin: 0 -1rem;
+    padding: 0 1rem;
+  }
+  
+  .bookings-table,
+  .payments-table,
+  .expenses-table,
+  .services-table,
+  .payments-client-table {
+    min-width: 700px;
+  }
+  
+  table thead th,
+  table tbody td {
+    padding: 0.625rem 0.5rem;
+    font-size: 0.813rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .bookings-table,
+  .payments-table,
+  .expenses-table,
+  .services-table,
+  .payments-client-table {
+    min-width: 600px;
+    font-size: 0.75rem;
+  }
+  
+  table thead th,
+  table tbody td {
+    padding: 0.5rem 0.375rem;
+    font-size: 0.75rem;
+  }
+  
+  /* Hide less critical columns */
+  .bookings-table .mobile-hide,
+  .payments-table .mobile-hide,
+  .expenses-table .mobile-hide {
+    display: none;
+  }
+}
+
+/* Action Buttons in Tables */
+.action-buttons {
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+@media (max-width: 768px) {
+  .action-buttons .btn {
+    padding: 0.375rem 0.625rem;
+    font-size: 0.813rem;
+    min-width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .action-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .action-buttons .btn {
+    width: 100%;
+    margin: 0.25rem 0;
+  }
+}
+
+/* ============================================
+   Ledger Specific
+   ============================================ */
+
+.ledger-entries-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 768px) {
+  .ledger-summary-grid {
+    gap: 0.75rem;
+  }
+  
+  .ledger-summary-card {
+    padding: 1rem;
+  }
+  
+  .ledger-entry-card {
+    padding: 0.875rem;
+  }
+  
+  .ledger-entry-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .ledger-list-card {
+    margin-bottom: 1rem;
+  }
+  
+  .ledger-profit-container {
+    margin-top: 1rem;
+  }
+}
+
+/* ============================================
+   Forms
+   ============================================ */
+
+.expenses-form-grid,
+.bookings-form,
+.payments-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .expenses-form-label,
+  label {
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .form-control,
+  .form-select,
+  input,
+  select,
+  textarea {
+    font-size: 1rem; /* Prevents zoom on iOS */
+    min-height: 44px;
+    padding: 0.75rem;
+  }
+  
+  .form-group {
+    margin-bottom: 1rem;
+  }
+}
+
+/* ============================================
+   Payment Request Modal
+   ============================================ */
+
+.payments-request-modal .modal-content,
+.expenses-modal .modal-content,
+.booking-modal .modal-content {
+  max-width: calc(100vw - 2rem);
+  margin: 1rem;
+}
+
+@media (max-width: 480px) {
+  .payments-request-modal .modal-content,
+  .expenses-modal .modal-content,
+  .booking-modal .modal-content {
+    max-width: calc(100vw - 1rem);
+    margin: 0.5rem;
+    max-height: calc(100vh - 1rem);
+    overflow-y: auto;
+  }
+  
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 1rem;
+  }
+  
+  .modal-footer {
+    flex-direction: column;
+  }
+  
+  .modal-footer .btn {
+    width: 100%;
+    margin: 0.375rem 0;
+  }
+}
+
+/* ============================================
+   Charts
+   ============================================ */
+
+.payments-chart-container,
+.analytics-chart-container,
+.dashboard-chart-container {
+  padding: 1rem;
+}
+
+@media (max-width: 768px) {
+  .payments-chart,
+  .analytics-chart,
+  .dashboard-chart {
+    height: 250px;
+  }
+  
+  .payments-chart-title,
+  .analytics-chart-title {
+    font-size: 1.125rem;
+    margin-bottom: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .payments-chart,
+  .analytics-chart,
+  .dashboard-chart {
+    height: 200px;
+  }
+  
+  .payments-chart-container,
+  .analytics-chart-container {
+    padding: 0.75rem;
+  }
+}
+
+/* ============================================
+   Service Grid/List Views
+   ============================================ */
+
+.services-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 481px) and (max-width: 992px) {
+  .services-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .services-card {
+    padding: 1rem;
+  }
+  
+  .services-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  
+  .services-view-toggle {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ============================================
+   Calendar
+   ============================================ */
+
+.calendar-page-layout {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 768px) {
+  .calendar-controls {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  
+  .calendar-month-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .calendar-view-toggle {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .calendar-container {
+    padding: 0.5rem;
+  }
+  
+  .calendar-day {
+    min-height: 40px;
+    padding: 0.25rem;
+  }
+  
+  .day-event {
+    font-size: 0.563rem;
+    padding: 2px 4px;
+  }
+}
+
+/* ============================================
+   Messaging
+   ============================================ */
+
+@media (max-width: 768px) {
+  .messaging-layout {
+    flex-direction: column;
+    height: auto;
+  }
+  
+  .messaging-sidebar {
+    width: 100%;
+    max-height: 300px;
+    border-right: none;
+    border-bottom: 1px solid #e9ecef;
+  }
+  
+  .messaging-main {
+    width: 100%;
+    height: calc(100vh - 300px - 100px);
+  }
+}
+
+@media (max-width: 480px) {
+  .messaging-sidebar {
+    max-height: 250px;
+  }
+  
+  .messaging-main {
+    height: calc(100vh - 250px - 80px);
+  }
+  
+  .message-input-container {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .message-input-container input {
+    width: 100%;
+  }
+  
+  .message-send-btn {
+    width: 100%;
+  }
+}
+
+/* ============================================
+   Ticket Page
+   ============================================ */
+
+@media (max-width: 768px) {
+  .tickets-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .tickets-filter-bar {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  
+  .ticket-card {
+    padding: 1rem;
+  }
+  
+  .ticket-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  
+  .ticket-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  
+  .ticket-actions .btn {
+    width: 100%;
+  }
+}
+
+/* ============================================
+   Contact/Support
+   ============================================ */
+
+@media (max-width: 768px) {
+  .contact-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .schedule-call-form {
+    padding: 1rem;
+  }
+  
+  .calling-history-table {
+    font-size: 0.813rem;
+    min-width: 600px;
+  }
+}
+
+/* ============================================
+   Subscription Page
+   ============================================ */
+
+@media (max-width: 768px) {
+  .subscription-plans-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .subscription-plan-card {
+    padding: 1.5rem;
+  }
+  
+  .subscription-features {
+    padding: 1rem;
+  }
+}
+
+/* ============================================
+   Event Detail Pages
+   ============================================ */
+
+@media (max-width: 768px) {
+  .event-detail-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .event-detail-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .event-detail-actions .btn {
+    width: 100%;
+  }
+  
+  .event-info-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .event-timeline {
+    padding: 1rem;
+  }
+}
+
+/* ============================================
+   Analytics Page
+   ============================================ */
+
+@media (max-width: 768px) {
+  .analytics-header {
+    padding: 1.5rem 1.25rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .analytics-header h1 {
+    font-size: 1.75rem;
+  }
+  
+  .analytics-filters {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  
+  .filter-select {
+    flex: 1;
+    min-width: calc(50% - 0.5rem);
+  }
+  
+  .analytics-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .analytics-header {
+    padding: 1.25rem 1rem;
+  }
+  
+  .analytics-header h1 {
+    font-size: 1.5rem;
+  }
+  
+  .filter-select {
+    width: 100%;
+    min-width: 100%;
+  }
+}
+
+/* ============================================
+   Service Performance
+   ============================================ */
+
+@media (max-width: 768px) {
+  .service-performance-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .service-performance-filters {
+    width: 100%;
+    flex-direction: column;
+  }
+  
+  .service-performance-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================
+   General Ledger Enhancements
+   ============================================ */
+
+@media (max-width: 768px) {
+  .ledger-header-flex {
+    flex-direction: column;
+  }
+  
+  .ledger-card {
+    padding: 1rem;
+  }
+  
+  .ledger-card-header {
+    padding: 0.875rem;
+    margin-bottom: 1rem;
+  }
+}
+
+/* ============================================
+   Payments Client Page
+   ============================================ */
+
+@media (max-width: 768px) {
+  .payments-client-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .payments-client-summary {
+    grid-template-columns: 1fr;
+  }
+  
+  .payment-request-card {
+    padding: 1rem;
+  }
+  
+  .payment-history-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================
+   Utility Classes for Mobile
+   ============================================ */
+
+@media (max-width: 768px) {
+  .mobile-full-width {
+    width: 100% !important;
+  }
+  
+  .mobile-hide {
+    display: none !important;
+  }
+  
+  .mobile-stack {
+    flex-direction: column !important;
+  }
+  
+  .mobile-center {
+    text-align: center;
+    justify-content: center;
+  }
+}
+
+/* ============================================
+   Touch-Friendly Improvements
+   ============================================ */
+
+@media (hover: none) and (pointer: coarse) {
+  .btn,
+  .nav-link,
+  .filter-btn,
+  .period-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .btn:active {
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+}
+

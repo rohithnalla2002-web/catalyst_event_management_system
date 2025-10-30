@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Line } from 'react-chartjs-2'
+import { formatINR, parseNumber } from '../../utils/currency'
 import {
   Chart,
   CategoryScale,
@@ -94,15 +95,15 @@ const Payments = () => {
   }
 
   const computeSummaries = () => {
-    const totalEarnings = payments.filter(p => p.status === 'paid').reduce((sum, p) => sum + (parseFloat(String(p.amount)) || 0), 0)
+    const totalEarnings = payments.filter(p => p.status === 'paid').reduce((sum, p) => sum + (parseNumber(p.amount)), 0)
     const amountsReceived = totalEarnings
-    const totalExpenses = expenses.reduce((sum, e) => sum + (parseFloat(String(e.amount)) || 0), 0)
+    const totalExpenses = expenses.reduce((sum, e) => sum + (parseNumber(e.amount)), 0)
     const profits = totalEarnings - totalExpenses
-    const upcomingPayouts = upcomingPayments.reduce((sum, u) => sum + (parseFloat(String(u.amount)) || 0), 0)
+    const upcomingPayouts = upcomingPayments.reduce((sum, u) => sum + (parseNumber(u.amount)), 0)
     return { totalEarnings, amountsReceived, totalExpenses, profits, upcomingPayouts }
   }
 
-  const formatMoney = (n) => '$' + Number(n||0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2})
+  const formatMoney = (n) => formatINR(n)
 
   const summaries = computeSummaries()
 
@@ -437,7 +438,7 @@ const Payments = () => {
                 <div className="payments-modal-form-group">
                   <label className="payments-modal-label">Amount</label>
                   <div className="payments-amount-input-wrapper">
-                    <span className="payments-amount-currency">$</span>
+                    <span className="payments-amount-currency">₹</span>
                     <input className="form-control payments-amount-input" placeholder="0.00" type="number" step="0.01" value={formData.amount} onChange={(e) => setFormData({...formData, amount:e.target.value})} required />
                   </div>
                 </div>

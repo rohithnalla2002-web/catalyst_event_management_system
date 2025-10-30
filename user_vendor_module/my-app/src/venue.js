@@ -17,7 +17,7 @@ import {
   FaList,
   FaTh
 } from 'react-icons/fa';
-import './venue.css';
+import './venues.css';
 
 const VendorListing = ({ initialFilters = {} }) => {
   const [vendors, setVendors] = useState([]);
@@ -334,31 +334,31 @@ const VendorListing = ({ initialFilters = {} }) => {
   const venueTypes = ["Banquet Halls", "Marriage Garden / Lawns", "Wedding Resorts", "Small Function / Party Halls", "Destination Wedding Venues", "Kalyana Mandapams", "4 Star & Above Wedding Hotels"];
 
   return (
-    <div className="vendor-listing-page">
+    <div className="v-page">
       {/* Header Section */}
-      <div className="listing-header">
-        <div className="container">
-          <div className="breadcrumb">
+      <div className="v-header">
+        <div className="v-container">
+          <div className="v-breadcrumb">
             <span>Home</span> / <span>Vendors</span> / <span>All</span> / <span>Wedding Venues</span>
           </div>
           <h1>Wedding Venues</h1>
-          <p className="results-count">Showing {filteredVendors.length} results as per your search criteria</p>
+          <p className="v-results">Showing {filteredVendors.length} results as per your search criteria</p>
         </div>
       </div>
 
-      <div className="container listing-container">
+      <div className="v-container v-layout">
         {/* Filters Sidebar */}
-        <div className={`filters-sidebar ${showFilters ? 'show' : ''}`}>
-          <div className="filters-header">
+        <div className={`v-filters ${showFilters ? 'is-open' : ''}`}>
+          <div className="v-filters__header">
             <h3>Filters</h3>
-            <button className="close-filters" onClick={() => setShowFilters(false)}>
+            <button className="v-filters__close" onClick={() => setShowFilters(false)}>
               <FaTimes />
             </button>
           </div>
 
-          <div className="filter-section">
+          <div className="v-filter">
             <h4>City</h4>
-            <div className="filter-options">
+            <div className="v-filter__options">
               {cities.map(city => (
                 <label key={city}>
                   <input 
@@ -374,9 +374,9 @@ const VendorListing = ({ initialFilters = {} }) => {
             </div>
           </div>
 
-          <div className="filter-section">
+          <div className="v-filter">
             <h4>Venue Type</h4>
-            <div className="filter-options">
+            <div className="v-filter__options">
               {venueTypes.map(type => (
                 <label key={type}>
                   <input 
@@ -392,9 +392,9 @@ const VendorListing = ({ initialFilters = {} }) => {
             </div>
           </div>
 
-          <div className="filter-section">
+          <div className="v-filter">
             <h4>Rating</h4>
-            <div className="filter-options">
+            <div className="v-filter__options">
               <label>
                 <input 
                   type="radio" 
@@ -418,43 +418,43 @@ const VendorListing = ({ initialFilters = {} }) => {
             </div>
           </div>
 
-          <div className="filter-actions">
-            <button className="apply-filters-btn" onClick={applyFilters}>
+          <div className="v-filter__actions">
+            <button className="v-btn-apply" onClick={applyFilters}>
               Apply Filters
             </button>
-            <button className="clear-filters-btn" onClick={clearFilters}>
+            <button className="v-btn-clear" onClick={clearFilters}>
               Clear All
             </button>
           </div>
         </div>
 
         {/* Main Content */}
-        <div className="main-content">
+        <div className="v-content">
           {/* Sort and Filter Bar */}
-          <div className="sort-filter-bar">
+          <div className="v-toolbar">
             <button 
-              className="mobile-filter-btn"
+              className="v-toolbar__filter-btn"
               onClick={() => setShowFilters(true)}
             >
               <FaFilter /> Filters
             </button>
             
-            <div className="view-toggle">
+            <div className="v-toolbar__views">
               <button 
-                className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
+                className={`v-view-btn ${viewMode === 'list' ? 'is-active' : ''}`}
                 onClick={() => setViewMode('list')}
               >
                 <FaList /> List
               </button>
               <button 
-                className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                className={`v-view-btn ${viewMode === 'grid' ? 'is-active' : ''}`}
                 onClick={() => setViewMode('grid')}
               >
                 <FaTh /> Grid
               </button>
             </div>
             
-            <div className="sort-options">
+            <div className="v-toolbar__sort">
               <label>Sort by:</label>
               <select value={sortBy} onChange={(e) => handleSort(e.target.value)}>
                 <option value="relevance">Relevance</option>
@@ -469,12 +469,12 @@ const VendorListing = ({ initialFilters = {} }) => {
 
 
           {/* Vendor Cards */}
-          <div className={`vendor-cards ${viewMode}`}>
+          <div className={`v-grid v-grid--${viewMode}`}>
             {filteredVendors.length > 0 ? (
               filteredVendors.map(vendor => (
                 <div
                   key={vendor.id}
-                  className="vendor-card"
+                  className="v-card"
                   onClick={() => {
                     const base = new URL(window.location);
                     base.searchParams.set('page', 'vendor-detail');
@@ -489,87 +489,87 @@ const VendorListing = ({ initialFilters = {} }) => {
                   }}
                   style={{ cursor: 'pointer' }}
                 >
-                  <div className="vendor-image">
+                  <div className="v-card__image">
                     <img src={vendor.image} alt={vendor.name} />
                     <button 
-                      className={`favorite-btn ${vendor.isFavorite ? 'active' : ''}`}
+                      className={`v-card__fav ${vendor.isFavorite ? 'is-active' : ''}`}
                       onClick={() => toggleFavorite(vendor.id)}
                     >
                       <FaHeart />
                     </button>
                     {vendor.isHandpicked && (
-                      <div className="handpicked-badge">
+                      <div className="v-card__badge">
                         handpicked
                       </div>
                     )}
                   </div>
                   
-                  <div className="vendor-info">
-                    <div className="vendor-header">
+                  <div className="v-card__body">
+                    <div className="v-card__header">
                       <h3>{vendor.name}</h3>
-                      <div className="rating">
-                        <FaStar className="star" />
+                      <div className="v-rating">
+                        <FaStar className="v-rating__star" />
                         <span>{vendor.rating}</span>
-                        <span className="reviews">({vendor.reviews} reviews)</span>
+                        <span className="v-rating__reviews">({vendor.reviews} reviews)</span>
                       </div>
                     </div>
                     
-                    <div className="vendor-details">
-                      <div className="location">
+                    <div className="v-card__details">
+                      <div className="v-location">
                         <FaMapMarkerAlt />
                         <span>{vendor.location}</span>
                       </div>
                       
-                      <div className="venue-types">
+                      <div className="v-tags">
                         {vendor.venueTypes.map(type => (
-                          <span key={type} className="venue-type-tag">{type}</span>
+                          <span key={type} className="v-tag">{type}</span>
                         ))}
                       </div>
                     </div>
                     
-                    <div className="pricing-info">
+                    <div className="v-pricing">
                       {vendor.vegPrice && (
-                        <div className="price-item">
-                          <span className="price-label">Veg</span>
-                          <span className="price-value">{vendor.vegPrice}</span>
-                          <span className="price-unit">per plate</span>
+                        <div className="v-price">
+                          <span className="v-price__label">Veg</span>
+                          <span className="v-price__value">{vendor.vegPrice}</span>
+                          <span className="v-price__unit">per plate</span>
                         </div>
                       )}
                       {vendor.nonVegPrice && (
-                        <div className="price-item">
-                          <span className="price-label">Non veg</span>
-                          <span className="price-value">{vendor.nonVegPrice}</span>
-                          <span className="price-unit">per plate</span>
+                        <div className="v-price">
+                          <span className="v-price__label">Non veg</span>
+                          <span className="v-price__value">{vendor.nonVegPrice}</span>
+                          <span className="v-price__unit">per plate</span>
                         </div>
                       )}
                       {vendor.rentalCost && (
-                        <div className="price-item">
-                          <span className="price-label">Rental cost</span>
-                          <span className="price-value">{vendor.rentalCost}</span>
+                        <div className="v-price">
+                          <span className="v-price__label">Rental cost</span>
+                          <span className="v-price__value">{vendor.rentalCost}</span>
                         </div>
                       )}
                     </div>
                     
-                    <div className="capacity-info">
-                      <div className="capacity">
+                    <div className="v-meta">
+                      <div className="v-meta__capacity">
                         <FaUsers />
                         <span>{vendor.capacity}</span>
                       </div>
-                      <div className="rooms">
+                      <div className="v-meta__rooms">
                         <span>{vendor.rooms} Rooms</span>
                       </div>
                     </div>
                     
-                    <div className="vendor-actions">
-                      <button className="more-btn">+7 more</button>
+                    <div className="v-card__actions">
+                      <button className="v-btn-more">+7 more</button>
                     </div>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="no-venues-message">
-                <h3>There are no such venues</h3>
-                <p>Try adjusting your filters or search criteria to find more venues.</p>
+              <div className="v-empty">
+                <h3 className="v-empty__title">There are no such venues</h3>
+                <p className="v-empty__text">Try adjusting your filters or search criteria to find more venues.</p>
               </div>
             )}
           </div>

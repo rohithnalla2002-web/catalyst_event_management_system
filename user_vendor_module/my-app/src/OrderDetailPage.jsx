@@ -8,6 +8,8 @@ const OrderDetailPage = ({ orderId, onNavigate }) => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [paymentMode, setPaymentMode] = useState('UPI');
   const [latestPaymentId, setLatestPaymentId] = useState(null);
+  const [vendorPayoutMethods, setVendorPayoutMethods] = useState([]);
+  const [loadingPayoutMethods, setLoadingPayoutMethods] = useState(false);
   
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
 
@@ -43,8 +45,32 @@ const OrderDetailPage = ({ orderId, onNavigate }) => {
     }
   };
 
+  const fetchVendorPayoutMethods = async (vendorId) => {
+    if (!vendorId) return;
+    try {
+      setLoadingPayoutMethods(true);
+      const response = await fetch(`${API_BASE}/payout-methods/vendor/${vendorId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setVendorPayoutMethods(data.payoutMethods || []);
+      }
+    } catch (error) {
+      console.error('Error fetching vendor payout methods:', error);
+    } finally {
+      setLoadingPayoutMethods(false);
+    }
+  };
+
   const handlePayNow = () => {
     setShowPaymentModal(true);
+    // Fetch vendor payout methods when opening payment modal
+    if (order?.vendorId) {
+      // Handle both populated object and ObjectId string
+      const vendorId = typeof order.vendorId === 'object' ? order.vendorId._id : order.vendorId;
+      if (vendorId) {
+        fetchVendorPayoutMethods(vendorId);
+      }
+    }
   };
 
   const handleConfirmPayment = async () => {
@@ -369,6 +395,50 @@ const OrderDetailPage = ({ orderId, onNavigate }) => {
                   <span className="summary-value">{formatPrice(order.advanceAmount)}</span>
                 </div>
               </div>
+
+              {/* Vendor Payout Details */}
+              {vendorPayoutMethods.length > 0 && (
+                <div className="vendor-payout-details" style={{ 
+                  marginBottom: '20px', 
+                  padding: '16px', 
+                  backgroundColor: '#f8f9fa', 
+                  borderRadius: '8px',
+                  border: '1px solid #e5e7eb'
+                }}>
+                  <h4 style={{ marginBottom: '12px', fontSize: '14px', fontWeight: '600', color: '#2a2f45' }}>
+                    <i className="fas fa-info-circle" style={{ marginRight: '8px' }}></i>
+                    Send payment to the following details:
+                  </h4>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {vendorPayoutMethods.map((method) => (
+                      <div key={method._id} style={{
+                        padding: '12px',
+                        backgroundColor: 'white',
+                        borderRadius: '6px',
+                        border: '1px solid #e5e7eb'
+                      }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '4px' }}>
+                          <span style={{ fontSize: '13px', fontWeight: '600', color: '#1E88E5' }}>
+                            {method.type}
+                          </span>
+                          <span style={{ fontSize: '12px', color: '#6b7280' }}>
+                            {method.label}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: '14px', color: '#2a2f45', marginTop: '4px', fontFamily: 'monospace' }}>
+                          {method.details}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {loadingPayoutMethods && (
+                <div style={{ marginBottom: '20px', padding: '12px', textAlign: 'center', color: '#6b7280', fontSize: '14px' }}>
+                  Loading payment details...
+                </div>
+              )}
 
               <div className="form-group">
                 <label htmlFor="paymentMode">Payment Method:</label>

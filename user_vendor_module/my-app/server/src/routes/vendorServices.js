@@ -10,6 +10,9 @@ import Payment from "../models/Payment.js";
 import VendorCalendar from "../models/VendorCalendar.js";
 import Expense from "../models/Expense.js";
 import Message from "../models/Message.js";
+import PayoutMethod from "../models/PayoutMethod.js";
+import Ticket from "../models/Ticket.js";
+import ScheduledCall from "../models/ScheduledCall.js";
 
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret";
@@ -577,6 +580,168 @@ router.get("/vendor/payments", verifyVendor, async (req, res) => {
   }
 });
 
+// GET /api/vendor/notifications - Get all notifications for vendor (pending bookings, unread messages, recent payments)
+router.get("/vendor/notifications", verifyVendor, async (req, res) => {
+  try {
+    const vendorId = req.vendorId;
+    
+    // Get pending booking requests
+    const pendingBookings = await VendorOrder.find({ 
+      vendorId: vendorId,
+      status: 'pending',
+      type: 'booking'
+    })
+      .populate('userId', 'name email mobile')
+      .populate('vendorServiceId', 'name type price')
+      .sort({ createdAt: -1 })
+      .limit(10);
+    
+    // Get unread messages sent to vendor
+    const unreadMessages = await Message.find({
+      receiverId: vendorId,
+      receiverType: 'vendor',
+      isRead: false
+    })
+      .populate('senderId', 'name email mobile')
+      .sort({ createdAt: -1 })
+      .limit(10);
+    
+    // Get recent payments (last 7 days)
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    
+    const vendorBookings = await VendorOrder.find({ vendorId: vendorId });
+    const bookingIds = vendorBookings.map(booking => booking._id);
+    
+    const recentPayments = await Payment.find({
+      bookingId: { $in: bookingIds },
+      createdAt: { $gte: sevenDaysAgo }
+    })
+      .populate('userId', 'name email mobile')
+      .populate({
+        path: 'bookingId',
+        populate: {
+          path: 'vendorServiceId',
+          select: 'name type'
+        }
+      })
+      .sort({ createdAt: -1 })
+      .limit(10);
+    
+    // Format notifications
+    const notifications = [];
+    
+    // Add pending bookings
+    pendingBookings.forEach(booking => {
+      notifications.push({
+        id: booking._id,
+        type: 'booking',
+        title: 'New Booking Request',
+        message: `${booking.fromName} requested booking for ${booking.vendorServiceId?.name || 'service'}`,
+        data: {
+          bookingId: booking._id,
+          userName: booking.fromName,
+          serviceName: booking.vendorServiceId?.name,
+          eventDate: booking.eventDate,
+          status: booking.status
+        },
+        createdAt: booking.createdAt,
+        isRead: false // Track read status separately
+      });
+    });
+    
+    // Add unread messages
+    unreadMessages.forEach(msg => {
+      notifications.push({
+        id: msg._id,
+        type: 'message',
+        title: 'New Message',
+        message: msg.message.substring(0, 100) + (msg.message.length > 100 ? '...' : ''),
+        data: {
+          messageId: msg._id,
+          senderName: msg.senderId?.name || 'User',
+          senderId: msg.senderId?._id || msg.senderId
+        },
+        createdAt: msg.createdAt,
+        isRead: msg.isRead
+      });
+    });
+    
+    // Add recent payments
+    recentPayments.forEach(payment => {
+      notifications.push({
+        id: payment._id,
+        type: 'payment',
+        title: 'Payment Received',
+        message: `Payment of ₹${payment.amount} received from ${payment.userId?.name || 'Customer'}`,
+        data: {
+          paymentId: payment._id,
+          amount: payment.amount,
+          userName: payment.userId?.name,
+          bookingId: payment.bookingId?._id,
+          serviceName: payment.bookingId?.vendorServiceId?.name
+        },
+        createdAt: payment.createdAt,
+        isRead: false // Track read status separately
+      });
+    });
+    
+    // Sort by creation date (newest first)
+    notifications.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    
+    // Get unread count
+    const unreadCount = notifications.filter(n => !n.isRead).length;
+    
+    res.json({ 
+      notifications: notifications.slice(0, 20), // Limit to 20 most recent
+      unreadCount,
+      counts: {
+        pendingBookings: pendingBookings.length,
+        unreadMessages: unreadMessages.length,
+        recentPayments: recentPayments.length
+      }
+    });
+  } catch (e) {
+    console.error('Error fetching vendor notifications:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// PUT /api/vendor/notifications/read - Mark notifications as read
+router.put("/vendor/notifications/read", verifyVendor, async (req, res) => {
+  try {
+    const { notificationIds, type } = req.body; // type: 'all', 'booking', 'message', 'payment'
+    const vendorId = req.vendorId;
+    
+    if (type === 'all') {
+      // Mark all messages as read
+      await Message.updateMany(
+        { receiverId: vendorId, receiverType: 'vendor', isRead: false },
+        { $set: { isRead: true } }
+      );
+      
+      res.json({ message: "All notifications marked as read" });
+    } else if (type === 'message' && notificationIds) {
+      // Mark specific messages as read
+      await Message.updateMany(
+        { _id: { $in: notificationIds }, receiverId: vendorId, receiverType: 'vendor' },
+        { $set: { isRead: true } }
+      );
+      
+      res.json({ message: "Messages marked as read" });
+    } else if (notificationIds && Array.isArray(notificationIds)) {
+      // For bookings and payments, we track read status in frontend
+      // But we can still return success
+      res.json({ message: "Notifications marked as read" });
+    } else {
+      res.status(400).json({ message: "Invalid request" });
+    }
+  } catch (e) {
+    console.error('Error marking notifications as read:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 // ============ USER ORDERS ENDPOINTS ============
 
 // GET /api/user/orders - Get user's orders
@@ -646,14 +811,35 @@ router.post("/user/orders/:id/reject", verifyUser, async (req, res) => {
 router.get("/vendor/:vendorId/calendar", async (req, res) => {
   try {
     const { vendorId } = req.params;
-    const calendars = await VendorCalendar.find({ vendorId: vendorId })
-      .populate('eventId', 'fromName fromEmail eventDate eventType vendorServiceId')
-      .sort({ date: 1 });
     
-    res.json({ calendars });
+    // Validate vendorId format
+    if (!mongoose.Types.ObjectId.isValid(vendorId)) {
+      console.error('Invalid vendorId format:', vendorId);
+      return res.status(400).json({ message: "Invalid vendor ID format", calendars: [] });
+    }
+    
+    // Convert vendorId to ObjectId for proper querying
+    const vendorObjectId = new mongoose.Types.ObjectId(vendorId);
+    
+    const calendars = await VendorCalendar.find({ vendorId: vendorObjectId })
+      .populate('eventId', 'fromName fromEmail eventDate eventType vendorServiceId')
+      .sort({ date: 1 })
+      .lean(); // Use lean() to get plain JavaScript objects for better date handling
+    
+    // Format dates consistently - ensure dates are in ISO format for frontend
+    const formattedCalendars = calendars.map(cal => ({
+      ...cal,
+      date: cal.date ? new Date(cal.date).toISOString() : null,
+      // Ensure status is present
+      status: cal.status || 'available'
+    }));
+    
+    console.log(`Fetched ${formattedCalendars.length} calendar entries for vendor ${vendorId}`);
+    
+    res.json({ calendars: formattedCalendars });
   } catch (e) {
     console.error('Error fetching vendor calendar:', e);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Server error", calendars: [] });
   }
 });
 
@@ -920,6 +1106,200 @@ router.delete("/vendor/expenses/:id", verifyVendor, async (req, res) => {
   }
 });
 
+// ============ GENERAL LEDGER ENDPOINTS ============
+
+// GET /api/vendor/general-ledger - Get general ledger data (credits and debits)
+router.get("/vendor/general-ledger", verifyVendor, async (req, res) => {
+  try {
+    const { serviceFilter, fromDate, toDate } = req.query;
+    
+    // Build date filter for payments (use createdAt)
+    const paymentDateFilter = {};
+    if (fromDate || toDate) {
+      paymentDateFilter.createdAt = {};
+      if (fromDate) {
+        paymentDateFilter.createdAt.$gte = new Date(fromDate);
+      }
+      if (toDate) {
+        const to = new Date(toDate);
+        to.setHours(23, 59, 59, 999); // End of day
+        paymentDateFilter.createdAt.$lte = to;
+      }
+    }
+    
+    // Build date filter for expenses (use expenseDate)
+    const expenseDateFilter = {};
+    if (fromDate || toDate) {
+      expenseDateFilter.expenseDate = {};
+      if (fromDate) {
+        expenseDateFilter.expenseDate.$gte = new Date(fromDate);
+      }
+      if (toDate) {
+        const to = new Date(toDate);
+        to.setHours(23, 59, 59, 999); // End of day
+        expenseDateFilter.expenseDate.$lte = to;
+      }
+    }
+    
+    // Get all bookings for this vendor to filter payments
+    const vendorBookings = await VendorOrder.find({ vendorId: req.vendorId })
+      .populate('vendorServiceId', 'name type');
+    
+    const bookingIds = vendorBookings.map(booking => booking._id);
+    
+    // Build payment query
+    let paymentQuery = {
+      $or: [
+        { bookingId: { $in: bookingIds } }
+      ],
+      paymentStatus: 'Successful' // Only successful payments count as credits
+    };
+    
+    if (Object.keys(paymentDateFilter).length > 0) {
+      paymentQuery = { ...paymentQuery, ...paymentDateFilter };
+    }
+    
+    // Fetch payments (credits)
+    const payments = await Payment.find(paymentQuery)
+      .populate('userId', 'name email')
+      .populate({
+        path: 'bookingId',
+        populate: {
+          path: 'vendorServiceId',
+          select: 'name type'
+        }
+      })
+      .sort({ createdAt: -1 });
+    
+    // Build expense query (debits)
+    let expenseQuery = {
+      vendorId: req.vendorId
+    };
+    
+    if (Object.keys(expenseDateFilter).length > 0) {
+      expenseQuery = { ...expenseQuery, ...expenseDateFilter };
+    }
+    
+    // Fetch expenses (debits)
+    let expenses = await Expense.find(expenseQuery)
+      .populate('bookingId', 'fromName eventDate vendorServiceId')
+      .sort({ createdAt: -1 });
+    
+    // Filter by service if specified
+    let filteredCredits = payments;
+    let filteredDebits = expenses;
+    
+    if (serviceFilter && serviceFilter !== 'all') {
+      // For credits, filter by service name in booking's vendorServiceId
+      filteredCredits = payments.filter(payment => {
+        const service = payment.bookingId?.vendorServiceId;
+        return service && (service.name === serviceFilter || service.type === serviceFilter);
+      });
+      
+      // For debits, filter by category (assuming category maps to service)
+      filteredDebits = expenses.filter(expense => {
+        return expense.category === serviceFilter;
+      });
+    }
+    
+    // Format credits
+    const credits = filteredCredits.map(payment => ({
+      id: payment._id,
+      date: payment.createdAt,
+      description: payment.notes || `Payment for ${payment.bookingId?.vendorServiceId?.name || 'Booking'}`,
+      amount: payment.amount,
+      service: payment.bookingId?.vendorServiceId?.name || payment.bookingId?.vendorServiceId?.type || 'N/A',
+      paymentType: payment.paymentType,
+      paymentMode: payment.paymentMode
+    }));
+    
+    // Format debits
+    const debits = filteredDebits.map(expense => ({
+      id: expense._id,
+      date: expense.expenseDate || expense.createdAt,
+      description: expense.title || expense.description || 'Expense',
+      amount: expense.amount,
+      service: expense.category || 'N/A',
+      category: expense.category
+    }));
+    
+    // Calculate totals
+    const totalCredits = credits.reduce((sum, item) => sum + (item.amount || 0), 0);
+    const totalDebits = debits.reduce((sum, item) => sum + (item.amount || 0), 0);
+    const profit = totalCredits - totalDebits;
+    
+    // Calculate statistics for summary cards (without filters for comparison)
+    const allPayments = await Payment.find({
+      $or: [
+        { bookingId: { $in: bookingIds } }
+      ],
+      paymentStatus: 'Successful'
+    });
+    
+    const allExpenses = await Expense.find({ vendorId: req.vendorId });
+    
+    const totalRevenue = allPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const totalExpenditure = allExpenses.reduce((sum, e) => sum + (e.amount || 0), 0);
+    const netProfit = totalRevenue - totalExpenditure;
+    
+    // Calculate month-over-month comparison (simplified - can be enhanced)
+    const currentMonth = new Date();
+    currentMonth.setDate(1);
+    currentMonth.setHours(0, 0, 0, 0);
+    
+    const lastMonth = new Date(currentMonth);
+    lastMonth.setMonth(lastMonth.getMonth() - 1);
+    
+    const currentMonthPayments = allPayments.filter(p => new Date(p.createdAt) >= currentMonth);
+    const lastMonthPayments = allPayments.filter(p => {
+      const date = new Date(p.createdAt);
+      return date >= lastMonth && date < currentMonth;
+    });
+    
+    const currentMonthExpenses = allExpenses.filter(e => {
+      const date = new Date(e.expenseDate || e.createdAt);
+      return date >= currentMonth;
+    });
+    const lastMonthExpenses = allExpenses.filter(e => {
+      const date = new Date(e.expenseDate || e.createdAt);
+      return date >= lastMonth && date < currentMonth;
+    });
+    
+    const currentRevenue = currentMonthPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const lastRevenue = lastMonthPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const revenueTrend = lastRevenue > 0 ? ((currentRevenue - lastRevenue) / lastRevenue * 100).toFixed(1) : 0;
+    
+    const currentExpenditure = currentMonthExpenses.reduce((sum, e) => sum + (e.amount || 0), 0);
+    const lastExpenditure = lastMonthExpenses.reduce((sum, e) => sum + (e.amount || 0), 0);
+    const expenditureTrend = lastExpenditure > 0 ? ((currentExpenditure - lastExpenditure) / lastExpenditure * 100).toFixed(1) : 0;
+    
+    const currentProfit = currentRevenue - currentExpenditure;
+    const lastProfit = lastRevenue - lastExpenditure;
+    const profitTrend = lastProfit !== 0 ? ((currentProfit - lastProfit) / Math.abs(lastProfit) * 100).toFixed(1) : 0;
+    
+    res.json({
+      credits,
+      debits,
+      totals: {
+        credits: totalCredits,
+        debits: totalDebits,
+        profit
+      },
+      summary: {
+        totalRevenue,
+        totalExpenditure,
+        netProfit,
+        revenueTrend: revenueTrend > 0 ? `+${revenueTrend}%` : `${revenueTrend}%`,
+        expenditureTrend: expenditureTrend > 0 ? `+${expenditureTrend}%` : `${expenditureTrend}%`,
+        profitTrend: profitTrend > 0 ? `+${profitTrend}%` : `${profitTrend}%`
+      }
+    });
+  } catch (e) {
+    console.error('Error fetching general ledger:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 // ============ MESSAGE ENDPOINTS ============
 
 // POST /api/messages - Send a message
@@ -1069,6 +1449,541 @@ router.put("/messages/:messageId/read", async (req, res) => {
     res.json({ message });
   } catch (e) {
     console.error('Error marking message as read:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// ============ PAYOUT METHOD ENDPOINTS ============
+
+// GET /api/payout-methods - Get all payout methods for the logged-in vendor
+router.get("/payout-methods", verifyVendor, async (req, res) => {
+  try {
+    const payoutMethods = await PayoutMethod.find({ vendorId: req.vendorId })
+      .sort({ createdAt: -1 });
+    res.json({ payoutMethods });
+  } catch (e) {
+    console.error('Error fetching payout methods:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// POST /api/payout-methods - Create a new payout method
+router.post("/payout-methods", verifyVendor, async (req, res) => {
+  try {
+    const { type, label, details } = req.body;
+    
+    if (!type || !label || !details) {
+      return res.status(400).json({ message: "Type, label, and details are required" });
+    }
+    
+    const payoutMethod = await PayoutMethod.create({
+      vendorId: req.vendorId,
+      type,
+      label,
+      details
+    });
+    
+    res.status(201).json({ payoutMethod, message: "Payout method added successfully" });
+  } catch (e) {
+    console.error('Error creating payout method:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// DELETE /api/payout-methods/:id - Delete a payout method
+router.delete("/payout-methods/:id", verifyVendor, async (req, res) => {
+  try {
+    const payoutMethod = await PayoutMethod.findOne({
+      _id: req.params.id,
+      vendorId: req.vendorId
+    });
+    
+    if (!payoutMethod) {
+      return res.status(404).json({ message: "Payout method not found" });
+    }
+    
+    await PayoutMethod.findByIdAndDelete(req.params.id);
+    res.json({ message: "Payout method deleted successfully" });
+  } catch (e) {
+    console.error('Error deleting payout method:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// GET /api/payout-methods/vendor/:vendorId - Get payout methods for a specific vendor (public endpoint for users)
+router.get("/payout-methods/vendor/:vendorId", async (req, res) => {
+  try {
+    const payoutMethods = await PayoutMethod.find({ vendorId: req.params.vendorId })
+      .sort({ createdAt: -1 });
+    res.json({ payoutMethods });
+  } catch (e) {
+    console.error('Error fetching vendor payout methods:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// ============ TICKET ENDPOINTS ============
+
+// GET /api/tickets - Get all tickets for the logged-in vendor
+router.get("/tickets", verifyVendor, async (req, res) => {
+  try {
+    const tickets = await Ticket.find({ vendorId: req.vendorId })
+      .sort({ createdAt: -1 });
+    res.json({ tickets });
+  } catch (e) {
+    console.error('Error fetching tickets:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// POST /api/tickets - Create a new ticket
+router.post("/tickets", verifyVendor, async (req, res) => {
+  try {
+    const { title, description, priority, email, attachment } = req.body;
+    
+    if (!title || !description) {
+      return res.status(400).json({ message: "Title and description are required" });
+    }
+    
+    const ticket = await Ticket.create({
+      vendorId: req.vendorId,
+      title,
+      description,
+      priority: priority || 'Normal',
+      email,
+      attachment,
+      status: 'Open'
+    });
+    
+    res.status(201).json({ ticket, message: "Ticket created successfully" });
+  } catch (e) {
+    console.error('Error creating ticket:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// PUT /api/tickets/:id - Update ticket (e.g., close ticket)
+router.put("/tickets/:id", verifyVendor, async (req, res) => {
+  try {
+    const { status, ...otherUpdates } = req.body;
+    
+    const ticket = await Ticket.findOne({
+      _id: req.params.id,
+      vendorId: req.vendorId
+    });
+    
+    if (!ticket) {
+      return res.status(404).json({ message: "Ticket not found" });
+    }
+    
+    // Update ticket
+    if (status) ticket.status = status;
+    Object.assign(ticket, otherUpdates);
+    await ticket.save();
+    
+    res.json({ ticket, message: "Ticket updated successfully" });
+  } catch (e) {
+    console.error('Error updating ticket:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// GET /api/tickets/:id - Get a specific ticket
+router.get("/tickets/:id", verifyVendor, async (req, res) => {
+  try {
+    const ticket = await Ticket.findOne({
+      _id: req.params.id,
+      vendorId: req.vendorId
+    });
+    
+    if (!ticket) {
+      return res.status(404).json({ message: "Ticket not found" });
+    }
+    
+    res.json({ ticket });
+  } catch (e) {
+    console.error('Error fetching ticket:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// ============ SCHEDULED CALL ENDPOINTS ============
+
+// POST /api/scheduled-calls - Schedule a call request
+router.post("/scheduled-calls", verifyVendor, async (req, res) => {
+  try {
+    // Get vendor details
+    const vendor = await Vendor.findById(req.vendorId);
+    if (!vendor) {
+      return res.status(404).json({ message: "Vendor not found" });
+    }
+
+    // Check if there's already a pending call request
+    const existingPendingCall = await ScheduledCall.findOne({
+      vendorId: req.vendorId,
+      status: 'Pending'
+    });
+
+    if (existingPendingCall) {
+      return res.status(400).json({ 
+        message: "You already have a pending call request. Please wait for our team to contact you." 
+      });
+    }
+
+    const scheduledCall = await ScheduledCall.create({
+      vendorId: req.vendorId,
+      vendorName: vendor.businessName || vendor.contactName,
+      vendorEmail: vendor.email,
+      vendorPhone: vendor.phone,
+      status: 'Pending',
+      requestedAt: new Date()
+    });
+
+    res.status(201).json({ 
+      scheduledCall, 
+      message: "Call request scheduled successfully. Our team will contact you within 4-5 hours." 
+    });
+  } catch (e) {
+    console.error('Error scheduling call:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// GET /api/scheduled-calls - Get all scheduled calls for the logged-in vendor
+router.get("/scheduled-calls", verifyVendor, async (req, res) => {
+  try {
+    const scheduledCalls = await ScheduledCall.find({ vendorId: req.vendorId })
+      .sort({ requestedAt: -1 })
+      .populate('adminId', 'name email');
+    
+    res.json({ scheduledCalls });
+  } catch (e) {
+    console.error('Error fetching scheduled calls:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// GET /api/scheduled-calls/:id - Get a specific scheduled call
+router.get("/scheduled-calls/:id", verifyVendor, async (req, res) => {
+  try {
+    const scheduledCall = await ScheduledCall.findOne({
+      _id: req.params.id,
+      vendorId: req.vendorId
+    }).populate('adminId', 'name email');
+    
+    if (!scheduledCall) {
+      return res.status(404).json({ message: "Scheduled call not found" });
+    }
+    
+    res.json({ scheduledCall });
+  } catch (e) {
+    console.error('Error fetching scheduled call:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// ============ SERVICE PERFORMANCE ENDPOINTS ============
+
+// GET /api/analytics - Get comprehensive analytics data
+router.get("/analytics", verifyVendor, async (req, res) => {
+  try {
+    const { dateFilter = '30', period = '6months' } = req.query;
+    
+    // Calculate date ranges
+    const now = new Date();
+    const daysBack = parseInt(dateFilter);
+    const startDate = new Date(now);
+    startDate.setDate(startDate.getDate() - daysBack);
+    
+    // Get all bookings
+    const bookings = await VendorOrder.find({ vendorId: req.vendorId })
+      .populate('vendorServiceId');
+    
+    // Get all payments
+    const bookingIds = bookings.map(b => b._id);
+    const payments = await Payment.find({ bookingId: { $in: bookingIds } });
+    
+    // Get all expenses
+    const expenses = await Expense.find({ vendorId: req.vendorId });
+    
+    // Get all services
+    const services = await VendorService.find({ vendorId: req.vendorId });
+    
+    // Calculate financial summary
+    const totalEarnings = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    
+    // Pending payouts (confirmed bookings not yet paid)
+    const pendingPayouts = bookings
+      .filter(b => (b.status === 'confirmed' || b.status === 'accepted'))
+      .reduce((sum, b) => {
+        const bookingPayments = payments.filter(p => 
+          p.bookingId && p.bookingId.toString() === b._id.toString()
+        );
+        const paid = bookingPayments.reduce((s, p) => s + (p.amount || 0), 0);
+        const total = b.totalAmount || b.vendorServiceId?.price || 0;
+        return sum + Math.max(0, total - paid);
+      }, 0);
+    
+    const amountsReceived = totalEarnings;
+    const totalSpendings = expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
+    const profits = totalEarnings - totalSpendings;
+    
+    // Month comparison
+    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+    
+    const currentMonthEarnings = payments
+      .filter(p => new Date(p.createdAt) >= currentMonthStart)
+      .reduce((sum, p) => sum + (p.amount || 0), 0);
+    const lastMonthEarnings = payments
+      .filter(p => new Date(p.createdAt) >= lastMonthStart && new Date(p.createdAt) <= lastMonthEnd)
+      .reduce((sum, p) => sum + (p.amount || 0), 0);
+    const earningsChange = lastMonthEarnings > 0 
+      ? ((currentMonthEarnings - lastMonthEarnings) / lastMonthEarnings * 100)
+      : 0;
+    
+    // Booking stats
+    const totalServices = services.length;
+    const pendingBookings = bookings.filter(b => b.status === 'pending').length;
+    const confirmedBookings = bookings.filter(b => b.status === 'confirmed' || b.status === 'accepted').length;
+    
+    // Calculate new services this month
+    const currentMonthServices = services.filter(s => new Date(s.createdAt) >= currentMonthStart).length;
+    
+    // Calculate new bookings
+    const weekAgo = new Date(now);
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    const newBookingsThisWeek = bookings.filter(b => new Date(b.createdAt) >= weekAgo && b.status === 'pending').length;
+    const newBookingsThisMonth = bookings.filter(b => new Date(b.createdAt) >= currentMonthStart && 
+      (b.status === 'confirmed' || b.status === 'accepted')).length;
+    
+    // Revenue trends - last 6 months
+    const revenueData = [];
+    const revenueLabels = [];
+    for (let i = 5; i >= 0; i--) {
+      const monthDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0);
+      const monthRevenue = payments
+        .filter(p => {
+          const paymentDate = new Date(p.createdAt);
+          return paymentDate >= monthDate && paymentDate <= monthEnd;
+        })
+        .reduce((sum, p) => sum + (p.amount || 0), 0);
+      
+      revenueData.push(monthRevenue);
+      revenueLabels.push(monthDate.toLocaleDateString('en-US', { month: 'short' }));
+    }
+    
+    // Bookings trends - weekly for current month
+    const bookingsWeeklyData = [];
+    const bookingsWeeklyLabels = [];
+    const bookingsWeeklyLastMonthData = [];
+    
+    // Current month weeks
+    for (let week = 0; week < 4; week++) {
+      const weekStart = new Date(now.getFullYear(), now.getMonth(), week * 7 + 1);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekEnd.getDate() + 6);
+      
+      const weekBookings = bookings.filter(b => {
+        const bookingDate = new Date(b.createdAt);
+        return bookingDate >= weekStart && bookingDate <= weekEnd;
+      }).length;
+      
+      bookingsWeeklyData.push(weekBookings);
+      bookingsWeeklyLabels.push(`Week ${week + 1}`);
+      
+      // Last month same week
+      const lastMonthWeekStart = new Date(now.getFullYear(), now.getMonth() - 1, week * 7 + 1);
+      const lastMonthWeekEnd = new Date(lastMonthWeekStart);
+      lastMonthWeekEnd.setDate(lastMonthWeekEnd.getDate() + 6);
+      
+      const lastMonthWeekBookings = bookings.filter(b => {
+        const bookingDate = new Date(b.createdAt);
+        return bookingDate >= lastMonthWeekStart && bookingDate <= lastMonthWeekEnd;
+      }).length;
+      
+      bookingsWeeklyLastMonthData.push(lastMonthWeekBookings);
+    }
+    
+    // Service performance data
+    const serviceMap = new Map();
+    bookings.forEach(booking => {
+      const serviceId = booking.vendorServiceId?._id || booking.vendorServiceId;
+      const serviceName = booking.vendorServiceId?.name || 'Unknown Service';
+      
+      if (!serviceMap.has(serviceId)) {
+        serviceMap.set(serviceId, {
+          serviceId,
+          name: serviceName,
+          bookings: 0,
+          revenue: 0,
+          profit: 0
+        });
+      }
+      
+      const service = serviceMap.get(serviceId);
+      service.bookings++;
+      
+      const bookingPayments = payments.filter(p => 
+        p.bookingId && p.bookingId.toString() === booking._id.toString()
+      );
+      const bookingRevenue = bookingPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+      service.revenue += bookingRevenue;
+      service.profit += bookingRevenue * 0.7; // 70% profit margin estimate
+    });
+    
+    const servicePerformance = Array.from(serviceMap.values())
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 4);
+    
+    const servicePerformanceChartData = {
+      labels: servicePerformance.map(s => s.name),
+      data: servicePerformance.map(s => s.revenue),
+      colors: ['#1E88E5', '#5BAEFF', '#D0E9FF', '#115293']
+    };
+    
+    res.json({
+      summary: {
+        totalEarnings: totalEarnings.toFixed(2),
+        pendingPayouts: pendingPayouts.toFixed(2),
+        amountsReceived: amountsReceived.toFixed(2),
+        spendings: totalSpendings.toFixed(2),
+        profits: profits.toFixed(2),
+        earningsChange: earningsChange.toFixed(1)
+      },
+      bookingStats: {
+        totalServices,
+        currentMonthServices,
+        pendingBookings,
+        newBookingsThisWeek,
+        confirmedBookings,
+        newBookingsThisMonth
+      },
+      revenueTrends: {
+        labels: revenueLabels,
+        data: revenueData
+      },
+      bookingsTrends: {
+        labels: bookingsWeeklyLabels,
+        thisMonth: bookingsWeeklyData,
+        lastMonth: bookingsWeeklyLastMonthData
+      },
+      servicePerformance: servicePerformance,
+      servicePerformanceChart: servicePerformanceChartData
+    });
+  } catch (e) {
+    console.error('Error fetching analytics:', e);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// GET /api/service-performance - Get service performance analytics
+router.get("/service-performance", verifyVendor, async (req, res) => {
+  try {
+    // Get all bookings for this vendor
+    const bookings = await VendorOrder.find({ vendorId: req.vendorId })
+      .populate('vendorServiceId');
+
+    // Get all payments for this vendor's bookings
+    const bookingIds = bookings.map(b => b._id);
+    const payments = await Payment.find({ bookingId: { $in: bookingIds } });
+
+    // Get current month and last month for comparison
+    const now = new Date();
+    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+
+    // Calculate totals
+    const totalRevenue = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const currentMonthRevenue = payments
+      .filter(p => new Date(p.createdAt) >= currentMonthStart)
+      .reduce((sum, p) => sum + (p.amount || 0), 0);
+    const lastMonthRevenue = payments
+      .filter(p => new Date(p.createdAt) >= lastMonthStart && new Date(p.createdAt) <= lastMonthEnd)
+      .reduce((sum, p) => sum + (p.amount || 0), 0);
+    const revenueChange = lastMonthRevenue > 0 
+      ? ((currentMonthRevenue - lastMonthRevenue) / lastMonthRevenue * 100).toFixed(1)
+      : 0;
+
+    const totalBookings = bookings.length;
+    const currentMonthBookings = bookings.filter(b => new Date(b.createdAt) >= currentMonthStart).length;
+    const lastMonthBookings = bookings.filter(b => 
+      new Date(b.createdAt) >= lastMonthStart && new Date(b.createdAt) <= lastMonthEnd
+    ).length;
+    const bookingsChange = lastMonthBookings > 0
+      ? ((currentMonthBookings - lastMonthBookings) / lastMonthBookings * 100).toFixed(1)
+      : 0;
+
+    const avgOrderValue = totalBookings > 0 ? totalRevenue / totalBookings : 0;
+    
+    const confirmedBookings = bookings.filter(b => b.status === 'confirmed' || b.status === 'accepted').length;
+    const conversionRate = totalBookings > 0 ? (confirmedBookings / totalBookings * 100).toFixed(1) : 0;
+    const previousConversionRate = 70; // This can be calculated from historical data
+    const conversionChange = ((parseFloat(conversionRate) - previousConversionRate)).toFixed(1);
+
+    // Service-wise performance
+    const serviceMap = new Map();
+    
+    bookings.forEach(booking => {
+      const serviceId = booking.vendorServiceId?._id || booking.vendorServiceId;
+      const serviceName = booking.vendorServiceId?.name || 'Unknown Service';
+      const serviceType = booking.vendorServiceId?.type || 'Other';
+      
+      if (!serviceMap.has(serviceId)) {
+        serviceMap.set(serviceId, {
+          serviceId,
+          name: serviceName,
+          type: serviceType,
+          bookings: 0,
+          revenue: 0,
+          profit: 0
+        });
+      }
+      
+      const service = serviceMap.get(serviceId);
+      service.bookings++;
+      
+      // Calculate revenue from payments for this booking
+      const bookingPayments = payments.filter(p => 
+        p.bookingId && p.bookingId.toString() === booking._id.toString()
+      );
+      const bookingRevenue = bookingPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+      service.revenue += bookingRevenue;
+      
+      // Estimate profit (70% of revenue as a default)
+      service.profit += bookingRevenue * 0.7;
+    });
+
+    const servicePerformance = Array.from(serviceMap.values())
+      .sort((a, b) => b.revenue - a.revenue);
+
+    // Prepare chart data
+    const chartData = servicePerformance.slice(0, 4).map((service, index) => {
+      const colors = ['#1E88E5', '#64B5F6', '#BBDEFB', '#0D47A1', '#42A5F5', '#90CAF9'];
+      return {
+        ...service,
+        color: colors[index % colors.length]
+      };
+    });
+
+    res.json({
+      summary: {
+        totalRevenue: totalRevenue.toFixed(2),
+        revenueChange: parseFloat(revenueChange),
+        totalBookings,
+        bookingsChange: parseFloat(bookingsChange),
+        avgOrderValue: avgOrderValue.toFixed(2),
+        conversionRate: parseFloat(conversionRate),
+        conversionChange: parseFloat(conversionChange)
+      },
+      services: servicePerformance,
+      chartData
+    });
+  } catch (e) {
+    console.error('Error fetching service performance:', e);
     res.status(500).json({ message: "Server error" });
   }
 });

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import '../css/pages/upcoming-events.css'
+import { formatINR } from '../../utils/currency'
 
 const UpcomingEvents = ({ onNavigate }) => {
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
@@ -55,7 +56,7 @@ const UpcomingEvents = ({ onNavigate }) => {
             location: order.vendorServiceId?.name || 'Location TBD', 
             guests: order.guestCount ? `${order.guestCount} Guests` : 'N/A' 
           },
-          price: order.totalAmount ? `$${order.totalAmount.toFixed(2)}` : order.advanceAmount ? `$${order.advanceAmount.toFixed(2)}` : 'N/A',
+          price: order.totalAmount ? formatINR(order.totalAmount) : order.advanceAmount ? formatINR(order.advanceAmount) : 'N/A',
           details: `${order.eventTime || 'All Day'} • ${order.guestCount || 0} guests`,
           rawData: order
         }))

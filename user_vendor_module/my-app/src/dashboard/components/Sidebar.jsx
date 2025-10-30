@@ -69,7 +69,7 @@ const Sidebar = ({ open, onClose, onNavigate = () => {} }) => {
             <i className="fas fa-chart-line"></i><span>Analytics</span>
           </div>
           <ul className="submenu">
-            <li><div className="sidebar-menu-item" onClick={() => { onClose(); onNavigate && onNavigate('analytics'); }}><i className="fas fa-chart-bar"></i><span>Performance Metrics</span></div></li>
+            <li><div className="sidebar-menu-item" onClick={() => { onClose(); onNavigate && onNavigate('analytics'); }}><i className="fas fa-chart-bar"></i>Overall Performance</div></li>
             <li><div className="sidebar-menu-item" onClick={() => { onClose(); onNavigate && onNavigate('service-performance'); }}><i className="fas fa-chart-pie"></i><span>Service Performance</span></div></li>
             <li><div className="sidebar-menu-item" onClick={() => { onClose(); onNavigate && onNavigate('feedback-analysis'); }}><i className="fas fa-comments"></i><span>Feedback Analysis</span></div></li>
             <li><div className="sidebar-menu-item" onClick={() => { onClose(); onNavigate && onNavigate('general-ledger'); }}><i className="fas fa-book"></i><span>General Ledger</span></div></li>

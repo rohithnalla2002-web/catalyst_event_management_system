@@ -1,0 +1,451 @@
+/* ============================================
+   Comprehensive Mobile Responsive Styles
+   for Dashboard Pages
+   ============================================ */
+
+/* Dashboard Page Content Wrapper */
+.dashboard-page-content {
+  padding: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  /* Horizontal scroll for stat cards across common grids */
+  .grid-container.col-4,
+  .grid-container.col-3,
+  .analytics-stats-grid,
+  .mini-stats-grid,
+  .vendor-stats-grid,
+  .completed-events-stats-grid,
+  .bookings-stats-grid,
+  .service-overview-stats-grid,
+  .expenses-stats-grid,
+  .payments-summary-grid,
+  .ledger-summary-grid {
+    display: flex !important;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 0 12px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Card sizing inside horizontal rows */
+  .grid-container.col-4 > .card,
+  .grid-container.col-3 > .card,
+  .analytics-stats-grid > .stat-card,
+  .mini-stats-grid > .mini-stat,
+  .vendor-stats-grid > .card,
+  .completed-events-stats-grid > .completed-events-stat-card,
+  .bookings-stats-grid > .card,
+  .service-overview-stats-grid > .stat-card,
+  .expenses-stats-grid > .expenses-stat-card,
+  .payments-summary-grid > *,
+  .ledger-summary-grid > * {
+    min-width: 180px;
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  /* Reduce visual density */
+  .stats-card .stats-value,
+  .stat-card .stat-value,
+  .expenses-stat-value {
+    font-size: 1.25rem;
+  }
+
+  .stats-card,
+  .stat-card,
+  .expenses-stat-card,
+  .completed-events-stat-card {
+    padding: 12px !important;
+    border-radius: 12px;
+  }
+  .dashboard-page-content {
+    padding: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-page-content {
+    padding: 0.75rem;
+  }
+}
+
+/* Base Mobile Styles */
+@media (max-width: 768px) {
+  /* Remove horizontal spacing on mobile for full-bleed content */
+  .main-content,
+  .dashboard-page-content,
+  .page-content,
+  .content-wrapper,
+  .container,
+  .page-container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  /* Global Card Improvements & tighter spacing */
+  .card {
+    margin-bottom: 0.5rem;
+    padding: 0.5rem !important;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Remove inner gutters in common wrappers */
+  .card .card-body,
+  .card .content,
+  .section-content,
+  .page-content,
+  .content-wrapper {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  
+  /* Grid Containers */
+  .grid-container {
+    gap: 0.5rem;
+  }
+  
+  .grid-container.col-2,
+  .grid-container.col-3,
+  .grid-container.col-4 {
+    grid-template-columns: 1fr;
+  }
+  
+  /* Stats Cards */
+  .stats-card {
+    padding: 1rem;
+    min-width: auto;
+  }
+  
+  .stats-value {
+    font-size: 1.5rem;
+  }
+  
+  .stats-label {
+    font-size: 0.75rem;
+  }
+  
+  /* Section Headers */
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  
+  .section-header h2 {
+    font-size: 1.25rem;
+  }
+  
+  /* Buttons - decrease sizes */
+  button,
+  .btn,
+  .action-buttons .btn,
+  .nav-tabs .nav-link,
+  .pagination .page-link {
+    padding: 0.375rem 0.625rem !important;
+    font-size: 0.813rem !important;
+    min-height: 36px;
+    border-radius: 6px;
+  }
+  
+  .btn-group {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .btn-group .btn {
+    width: 100%;
+    margin: 0.25rem 0;
+  }
+  
+  /* Tables */
+  .table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -1rem;
+    padding: 0 1rem;
+  }
+  
+  table {
+    font-size: 0.875rem;
+    min-width: 600px; /* Ensure horizontal scroll if needed */
+  }
+  
+  table thead {
+    font-size: 0.813rem;
+  }
+  
+  table td,
+  table th {
+    padding: 0.75rem 0.5rem;
+    white-space: nowrap;
+  }
+  
+  /* Hide less important columns on mobile */
+  .mobile-hide {
+    display: none;
+  }
+  
+  /* Forms */
+  .form-group {
+    margin-bottom: 1rem;
+  }
+  
+  .form-control,
+  .form-select {
+    width: 100%;
+    padding: 0.625rem !important;
+    font-size: 1rem; /* Prevent zoom on iOS */
+    border-radius: 8px;
+    min-height: 40px; /* Touch-friendly */
+  }
+  
+  label {
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  
+  /* Action Buttons Row */
+  .action-buttons {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+  .action-buttons .btn {
+    flex: 1;
+    min-width: calc(50% - 0.25rem);
+  }
+  
+  /* Modals */
+  .modal-dialog {
+    margin: 0.5rem;
+    max-width: calc(100vw - 1rem);
+  }
+  
+  .modal-content {
+    border-radius: 12px;
+    max-height: calc(100vh - 1rem);
+    overflow-y: auto;
+  }
+  
+  .modal-header {
+    padding: 1rem;
+    flex-wrap: wrap;
+  }
+  
+  .modal-body {
+    padding: 1rem;
+  }
+  
+  .modal-footer {
+    padding: 1rem;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .modal-footer .btn {
+    width: 100%;
+    margin: 0;
+  }
+  
+  /* Charts */
+  .chart-container {
+    height: 250px;
+    padding: 0.5rem;
+  }
+  
+  /* Badges */
+  .badge {
+    font-size: 0.75rem;
+    padding: 0.375rem 0.625rem;
+  }
+  
+  .status-badge {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.75rem;
+  }
+  
+  /* Filters and Search */
+  .filters-container {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  
+  .filters-container .form-control,
+  .filters-container .form-select {
+    width: 100%;
+  }
+  
+  /* Tabs */
+  .nav-tabs {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+  .nav-tabs .nav-link {
+    flex: 1;
+    min-width: auto;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+  }
+  
+  /* Pagination */
+  .pagination {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    justify-content: center;
+  }
+  
+  .pagination .page-link {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    min-width: 40px;
+  }
+}
+
+/* Small Mobile Styles */
+@media (max-width: 480px) {
+  .card {
+    padding: 0.875rem;
+    margin-bottom: 0.875rem;
+  }
+  
+  .section-header h2 {
+    font-size: 1.125rem;
+  }
+  
+  .stats-value {
+    font-size: 1.25rem;
+  }
+  
+  .btn {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.813rem;
+  }
+  
+  table {
+    font-size: 0.813rem;
+    min-width: 500px;
+  }
+  
+  table td,
+  table th {
+    padding: 0.5rem 0.375rem;
+  }
+  
+  .modal-dialog {
+    margin: 0.25rem;
+    max-width: calc(100vw - 0.5rem);
+  }
+  
+  .modal-content {
+    border-radius: 10px;
+  }
+  
+  .chart-container {
+    height: 200px;
+  }
+  
+  /* Stack action buttons vertically */
+  .action-buttons .btn {
+    min-width: 100%;
+    margin: 0.375rem 0;
+  }
+}
+
+/* Extra Small Mobile */
+@media (max-width: 360px) {
+  .card {
+    padding: 0.75rem;
+  }
+  
+  .section-header h2 {
+    font-size: 1rem;
+  }
+  
+  .btn {
+    padding: 0.5rem;
+    font-size: 0.75rem;
+  }
+  
+  .stats-card {
+    padding: 0.75rem;
+  }
+  
+  .stats-value {
+    font-size: 1.125rem;
+  }
+}
+
+/* Touch-friendly improvements */
+@media (hover: none) and (pointer: coarse) {
+  /* Increase tap targets */
+  .btn,
+  .nav-link,
+  .pagination .page-link {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Remove hover effects on touch devices */
+  .btn:hover {
+    transform: none;
+  }
+  
+  /* Add active states */
+  .btn:active {
+    transform: scale(0.98);
+    opacity: 0.8;
+  }
+}
+
+/* Landscape mobile orientation */
+@media (max-width: 768px) and (orientation: landscape) {
+  .modal-dialog {
+    max-height: 90vh;
+  }
+  
+  .modal-content {
+    max-height: 90vh;
+  }
+  
+  .notification-dropdown {
+    max-height: 70vh;
+  }
+}
+
+/* Print styles */
+@media print {
+  .sidebar,
+  .top-navbar,
+  .action-buttons,
+  .btn {
+    display: none;
+  }
+  
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+/* Accessibility - Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark mode support (optional enhancement) */
+@media (prefers-color-scheme: dark) {
+  /* Add dark mode styles if needed */
+}
+

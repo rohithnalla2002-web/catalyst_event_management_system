@@ -653,6 +653,27 @@
   box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
 }
 
+.form-group-stylish input.error-input,
+.form-group-stylish select.error-input,
+.form-group-stylish textarea.error-input {
+  border-color: #e74c3c;
+  background-color: #fff5f5;
+}
+
+.form-group-stylish input.error-input:focus,
+.form-group-stylish select.error-input:focus,
+.form-group-stylish textarea.error-input:focus {
+  border-color: #e74c3c;
+  box-shadow: 0 0 0 4px rgba(231, 76, 60, 0.1);
+}
+
+.error-message {
+  color: #e74c3c;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
 .form-row-stylish {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -18,12 +18,15 @@ function Navbar({ onNavigate }) {
   const userMenuRef = useRef(null);
   const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:4000/api';
   const [authName, setAuthName] = useState(localStorage.getItem('authName') || '');
+  const [isMobile, setIsMobile] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(null);
 
   // Close menu if clicked outside
   useEffect(() => {
     function handleClickOutside(event) {
       if (navRef.current && !navRef.current.contains(event.target)) {
         setIsMenuOpen(false);
+        setOpenDropdown(null);
       }
     }
     if (isMenuOpen) {
@@ -35,6 +38,18 @@ function Navbar({ onNavigate }) {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isMenuOpen]);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 992);
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const toggleDropdown = (key) => {
+    if (!isMobile) return;
+    setOpenDropdown(prev => (prev === key ? null : key));
+  };
 
   const handleVendorsClick = () => {
     // Open WeddingCategoriesPage in a new tab
@@ -94,8 +109,11 @@ function Navbar({ onNavigate }) {
       <ul className={`nav-links ${isMenuOpen ? "active" : ""}`} ref={navRef}>
 
         {/* Venues */}
-        <li className="dropdown">
-          🏢 Venues
+        <li className="dropdown" onClick={() => toggleDropdown('venues')}>
+          <div className="dropdown-toggle-row">
+            <span>🏢 Venues</span>
+            {isMobile && <span className={`caret ${openDropdown==='venues' ? 'open' : ''}`}>▾</span>}
+          </div>
           <div className="mega-menu">
             <div>
               <h4>By Type</h4>
@@ -121,13 +139,41 @@ function Navbar({ onNavigate }) {
               <p className="view-all" onClick={() => onNavigate && onNavigate('vendors')} style={{ cursor: 'pointer' }}>More</p>
             </div>
           </div>
+          {isMobile && openDropdown==='venues' && (
+            <div className="mobile-submenu">
+              <div className="mobile-submenu-section">
+                <h4>By Type</h4>
+                <p onClick={() => handleVenueClick('Banquet Halls')}>Banquet Halls</p>
+                <p onClick={() => handleVenueClick('Marriage Garden / Lawns')}>Marriage Garden / Lawns</p>
+                <p onClick={() => handleVenueClick('Wedding Resorts')}>Wedding Resorts</p>
+                <p onClick={() => handleVenueClick('Small Function / Party Halls')}>Small Function / Party Halls</p>
+                <p onClick={() => handleVenueClick('Destination Wedding Venues')}>Destination Wedding Venues</p>
+                <p onClick={() => handleVenueClick('Kalyana Mandapams')}>Kalyana Mandapams</p>
+                <p onClick={() => handleVenueClick('4 Star & Above Wedding Hotels')}>4 Star & Above Wedding Hotels</p>
+                <p className="view-all" onClick={() => onNavigate && onNavigate('vendors')}>View all Venues</p>
+              </div>
+              <div className="mobile-submenu-section">
+                <h4>By City</h4>
+                <p onClick={() => handleCityClick('Delhi NCR')}>Delhi NCR</p>
+                <p onClick={() => handleCityClick('Mumbai')}>Mumbai</p>
+                <p onClick={() => handleCityClick('Bangalore')}>Bangalore</p>
+                <p onClick={() => handleCityClick('Pune')}>Pune</p>
+                <p onClick={() => handleCityClick('Kolkata')}>Kolkata</p>
+                <p onClick={() => handleCityClick('Jaipur')}>Jaipur</p>
+                <p onClick={() => handleCityClick('Lucknow')}>Lucknow</p>
+                <p onClick={() => handleCityClick('Hyderabad')}>Hyderabad</p>
+                <p className="view-all" onClick={() => onNavigate && onNavigate('vendors')}>More</p>
+              </div>
+            </div>
+          )}
         </li>
 
         {/* Vendors */}
-        <li className="dropdown">
-          <span onClick={handleVendorsClick} style={{ cursor: 'pointer' }}>
-            👥 Vendors
-          </span>
+        <li className="dropdown" onClick={() => toggleDropdown('vendors')}>
+          <div className="dropdown-toggle-row">
+            <span onClick={handleVendorsClick} style={{ cursor: 'pointer' }}>👥 Vendors</span>
+            {isMobile && <span className={`caret ${openDropdown==='vendors' ? 'open' : ''}`}>▾</span>}
+          </div>
           <div className="mega-menu multi-col">
             <div>
               <h4>Photographers</h4>
@@ -192,11 +238,41 @@ function Navbar({ onNavigate }) {
               <p onClick={() => handleVendorCategoryClick('grooming')} style={{ cursor: 'pointer' }}>Beauty and Wellness</p>
             </div>
           </div>
+          {isMobile && openDropdown==='vendors' && (
+            <div className="mobile-submenu">
+              <div className="mobile-submenu-section">
+                <h4>Photographers</h4>
+                <p onClick={() => handleVendorCategoryClick('photographers')}>Photographers</p>
+                <h4>Makeup</h4>
+                <p onClick={() => handleVendorCategoryClick('familyMakeup')}>Family Makeup</p>
+                <h4>Planning & Decor</h4>
+                <p onClick={() => handleVendorCategoryClick('planners')}>Wedding Planners</p>
+                <p onClick={() => handleVendorCategoryClick('decorators')}>Decorators</p>
+                <h4>Virtual Planning</h4>
+                <p onClick={() => handleVendorCategoryClick('planners')}>Virtual planning</p>
+              </div>
+              <div className="mobile-submenu-section">
+                <h4>Mehndi</h4>
+                <p onClick={() => handleVendorCategoryClick('mehndi')}>Mehendi Artist</p>
+                <h4>Music & Dance</h4>
+                <p onClick={() => handleVendorCategoryClick('entertainment')}>DJs</p>
+                <p onClick={() => handleVendorCategoryClick('entertainment')}>Sangeet Choreographer</p>
+                <p onClick={() => handleVendorCategoryClick('entertainment')}>Wedding Entertainment</p>
+                <h4>Invites & Gifts</h4>
+                <p onClick={() => handleVendorCategoryClick('invitations')}>Invitations</p>
+                <p onClick={() => handleVendorCategoryClick('invitations')}>Favors</p>
+                <p className="view-all" onClick={() => handleVendorCategoryClick('invitations')}>View All Invites & Gifts</p>
+              </div>
+            </div>
+          )}
         </li>
 
         {/* Photos */}
-        <li className="dropdown">
-          📸 Photos
+        <li className="dropdown" onClick={() => toggleDropdown('photos')}>
+          <div className="dropdown-toggle-row">
+            <span>📸 Photos</span>
+            {isMobile && <span className={`caret ${openDropdown==='photos' ? 'open' : ''}`}>▾</span>}
+          </div>
           <div className="mega-menu multi-col">
             <div>
               <h4>Outfit</h4>
@@ -251,11 +327,31 @@ function Navbar({ onNavigate }) {
               <p className="view-all">More</p>
             </div>
           </div>
+          {isMobile && openDropdown==='photos' && (
+            <div className="mobile-submenu">
+              <div className="mobile-submenu-section">
+                <h4>Outfit</h4>
+                <p onClick={() => onNavigate && onNavigate('photos', { section: 'outfitBridalLehenga' })}>Bridal Lehenga</p>
+                <p onClick={() => onNavigate && onNavigate('photos', { section: 'outfitWeddingSarees' })}>Wedding Sarees</p>
+                <p onClick={() => onNavigate && onNavigate('photos', { section: 'outfitEngagement' })}>Engagement</p>
+                <p onClick={() => onNavigate && onNavigate('photos', { section: 'outfitMehndi' })}>Mehndi</p>
+              </div>
+              <div className="mobile-submenu-section">
+                <h4>Jewellery & Accessories</h4>
+                <p onClick={() => onNavigate && onNavigate('photos', { section: 'jewelBridalJewellery' })}>Bridal Jewellery</p>
+                <p onClick={() => onNavigate && onNavigate('photos', { section: 'jewelEngagementRings' })}>Engagement Rings</p>
+                <p onClick={() => onNavigate && onNavigate('photos', { section: 'jewelFloral' })}>Floral Jewellery</p>
+              </div>
+            </div>
+          )}
         </li>
 
         {/* Real Weddings */}
-        <li className="dropdown">
-          💍 Real Weddings
+        <li className="dropdown" onClick={() => toggleDropdown('weddings')}>
+          <div className="dropdown-toggle-row">
+            <span>💍 Real Weddings</span>
+            {isMobile && <span className={`caret ${openDropdown==='weddings' ? 'open' : ''}`}>▾</span>}
+          </div>
           <div className="mega-menu multi-col">
             <div>
               <h4>By City</h4>
@@ -287,6 +383,23 @@ function Navbar({ onNavigate }) {
               <p>Others</p>
             </div>
           </div>
+          {isMobile && openDropdown==='weddings' && (
+            <div className="mobile-submenu">
+              <div className="mobile-submenu-section">
+                <h4>By City</h4>
+                <p>Mumbai</p>
+                <p>Bangalore</p>
+                <p>Pune</p>
+                <p>Kolkata</p>
+              </div>
+              <div className="mobile-submenu-section">
+                <h4>By Culture</h4>
+                <p>Maharashtrian</p>
+                <p>Punjabi / Sikh</p>
+                <p>Bengali</p>
+              </div>
+            </div>
+          )}
         </li>
 
         {/* My Orders */}
@@ -295,8 +408,11 @@ function Navbar({ onNavigate }) {
         </li>
 
         {/* E-Invites */}
-        <li className="dropdown">
-          🎉 E-Invites
+        <li className="dropdown" onClick={() => toggleDropdown('invites')}>
+          <div className="dropdown-toggle-row">
+            <span>🎉 E-Invites</span>
+            {isMobile && <span className={`caret ${openDropdown==='invites' ? 'open' : ''}`}>▾</span>}
+          </div>
           <div className="mega-menu">
             <div>
               <h4>Wedding Invitation Maker</h4>
@@ -305,6 +421,16 @@ function Navbar({ onNavigate }) {
               <p onClick={() => onNavigate && onNavigate('invites', { section: 'saveTheDate' })} style={{ cursor: 'pointer' }}>Save the Date Templates</p>
             </div>
           </div>
+          {isMobile && openDropdown==='invites' && (
+            <div className="mobile-submenu">
+              <div className="mobile-submenu-section">
+                <h4>Wedding Invitation Maker</h4>
+                <p onClick={() => onNavigate && onNavigate('invites', { section: 'cards' })}>Wedding Card Designs</p>
+                <p onClick={() => onNavigate && onNavigate('invites', { section: 'videos' })}>Invitation Video Templates</p>
+                <p onClick={() => onNavigate && onNavigate('invites', { section: 'saveTheDate' })}>Save the Date Templates</p>
+              </div>
+            </div>
+          )}
         </li>
       </ul>
 

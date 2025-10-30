@@ -91,7 +91,8 @@
     background-color: rgba(255, 255, 255, 0.1);
 }
 
-@media (max-width: 992px) {
+@media (max-width: 992px) and (min-width: 769px) {
+    /* Only hide text on tablet, show on mobile */
     .sidebar-menu .submenu {
         margin-left: 0;
         background: rgba(0, 0, 0, 0.15);
@@ -109,6 +110,36 @@
     .sidebar-menu .submenu i {
         margin: 0;
         font-size: 18px;
+    }
+
+    .submenu-arrow {
+        display: none;
+    }
+}
+
+/* Show text on mobile (768px and below) */
+@media (max-width: 768px) {
+    .sidebar-menu .submenu {
+        margin-left: 0;
+        background: rgba(0, 0, 0, 0.15);
+    }
+    
+    .sidebar-menu .submenu a {
+        padding: 0.75rem 1.25rem 0.75rem 3rem;
+        justify-content: flex-start;
+    }
+    
+    .sidebar-menu .submenu span {
+        display: inline-block !important;
+        color: rgba(255, 255, 255, 0.95) !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .sidebar-menu .submenu i {
+        margin-right: 10px;
+        font-size: 0.875rem;
+        color: rgba(255, 255, 255, 0.9) !important;
     }
 
     .submenu-arrow {

@@ -6,7 +6,8 @@
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.5);
-  z-index: 999;
+  z-index: 998; /* Below sidebar, above navbar */
+  backdrop-filter: blur(2px);
 }
 
 @media (min-width: 769px) {
@@ -34,10 +35,163 @@
 @media (max-width: 768px) {
   .sidebar {
     transform: translateX(-100%);
+    width: 280px;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+    z-index: 999; /* Higher than navbar on mobile */
   }
   
   .sidebar.active {
     transform: translateX(0);
+  }
+  
+  .sidebar-header {
+    padding: 1rem 1.25rem;
+  }
+  
+  .sidebar-header h3 {
+    font-size: 1.25rem;
+    color: white !important;
+    font-weight: 700;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  
+  .sidebar-menu-item {
+    padding: 0.875rem 1.25rem;
+    font-size: 0.938rem;
+    color: white !important;
+    white-space: nowrap;
+    overflow: visible;
+    display: flex !important;
+    align-items: center !important;
+  }
+  
+  .sidebar-menu-item span {
+    color: white !important;
+    display: inline-block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-weight: 500;
+    margin-left: 10px;
+  }
+  
+  .sidebar-menu-item i {
+    color: white !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    min-width: 24px;
+    text-align: center;
+    display: inline-block !important;
+  }
+  
+  /* Override any display:none from other CSS */
+  .sidebar-menu span {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: white !important;
+  }
+  
+  .has-submenu .submenu li a {
+    padding: 0.75rem 1.25rem 0.75rem 3rem;
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.95) !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+  
+  .has-submenu .submenu li a span {
+    color: rgba(255, 255, 255, 0.95) !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: inline-block !important;
+  }
+  
+  .has-submenu .submenu li a i {
+    color: rgba(255, 255, 255, 0.9) !important;
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar {
+    width: 260px;
+    z-index: 999; /* Higher than navbar on mobile */
+  }
+  
+  .sidebar-header {
+    padding: 0.875rem 1rem;
+  }
+  
+  .sidebar-header h3 {
+    font-size: 1.125rem;
+    color: white !important;
+    font-weight: 700;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  
+  .sidebar-menu-item {
+    padding: 0.75rem 1rem;
+    color: white !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+  
+  .sidebar-menu-item span {
+    color: white !important;
+    font-size: 0.875rem;
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    white-space: nowrap;
+    margin-left: 10px;
+  }
+  
+  .sidebar-menu-item i {
+    width: 18px;
+    font-size: 1rem;
+    color: white !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    min-width: 18px;
+    text-align: center;
+    display: inline-block !important;
+  }
+  
+  /* Override any display:none from other CSS */
+  .sidebar-menu span {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: white !important;
+  }
+  
+  .has-submenu .submenu li a {
+    padding: 0.625rem 1rem 0.625rem 2.75rem;
+    display: flex !important;
+    align-items: center !important;
+  }
+  
+  .has-submenu .submenu li a span {
+    font-size: 0.813rem;
+    color: rgba(255, 255, 255, 0.95) !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: inline-block !important;
+  }
+  
+  .has-submenu .submenu li a i {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: rgba(255, 255, 255, 0.9) !important;
   }
 }
 
@@ -67,12 +221,27 @@
   display: flex;
   align-items: center;
   padding: 12px 20px;
-  color: white;
+  color: white !important;
   text-decoration: none;
   transition: all 0.3s ease;
   border-left: 3px solid transparent;
   gap: 10px;
   cursor: pointer;
+}
+
+.sidebar-menu-item span {
+  color: white !important;
+  display: inline-block;
+  white-space: nowrap;
+  overflow: visible;
+  visibility: visible;
+  opacity: 1;
+}
+
+.sidebar-menu-item i {
+  color: white !important;
+  opacity: 1;
+  visibility: visible;
 }
 
 .sidebar-menu a:hover,
@@ -125,6 +294,19 @@
   padding: 10px 20px 10px 50px;
   font-size: 0.9rem;
   opacity: 0.9;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.has-submenu .submenu li a span {
+  color: rgba(255, 255, 255, 0.9) !important;
+  visibility: visible;
+  opacity: 1;
+}
+
+.has-submenu .submenu li a i {
+  color: rgba(255, 255, 255, 0.85) !important;
+  opacity: 1;
+  visibility: visible;
 }
 
 .has-submenu .submenu li a:hover {

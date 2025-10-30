@@ -1,0 +1,73 @@
+/* ============================================
+   Mobile Sidebar Text Visibility Fix
+   Overrides conflicting styles from style.css
+   ============================================ */
+
+/* Force sidebar text to be visible on mobile */
+@media (max-width: 768px) {
+  /* Override any display:none from other CSS files */
+  .sidebar .sidebar-header h3,
+  .sidebar .sidebar-menu span,
+  .sidebar .sidebar-menu-item span,
+  .sidebar-menu span {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: white !important;
+  }
+  
+  .sidebar .sidebar-menu-item span {
+    display: inline-block !important;
+  }
+  
+  .sidebar .sidebar-menu-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+  }
+  
+  .sidebar .sidebar-menu-item i {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: white !important;
+    margin-right: 10px;
+  }
+  
+  /* Submenu items */
+  .sidebar .has-submenu .submenu li a span {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: rgba(255, 255, 255, 0.95) !important;
+  }
+  
+  .sidebar .has-submenu .submenu li a {
+    display: flex !important;
+    align-items: center !important;
+  }
+  
+  .sidebar .has-submenu .submenu li a i {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar .sidebar-header h3,
+  .sidebar .sidebar-menu span,
+  .sidebar .sidebar-menu-item span,
+  .sidebar-menu span {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: white !important;
+  }
+  
+  .sidebar .sidebar-menu-item span {
+    font-size: 0.875rem;
+    margin-left: 10px;
+  }
+}
+

@@ -494,7 +494,7 @@ const Dashboard = ({ onNavigate }) => {
               <i className="fas fa-dollar-sign"></i>
             </div>
           </div>
-          <div className="stats-value">${totalEarnings.toLocaleString()}</div>
+          <div className="stats-value">₹{Number(totalEarnings||0).toLocaleString('en-IN')}</div>
           <div className="stats-label">Total Earnings</div>
           <div className="stats-change positive">
             <i className="fas fa-chart-line"></i> Total revenue

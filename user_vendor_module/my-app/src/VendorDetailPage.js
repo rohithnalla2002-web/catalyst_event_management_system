@@ -13,15 +13,13 @@ function VendorDetailPage() {
   const [selectedCalendarEntry, setSelectedCalendarEntry] = useState(null);
   const [vendorCalendar, setVendorCalendar] = useState([]);
   const [form, setForm] = useState({ 
-    fromName: "", 
-    fromEmail: "", 
-    fromPhone: "", 
     message: "",
     eventType: "",
     eventDate: "",
     eventTime: "",
     guestCount: ""
   });
+  const [userData, setUserData] = useState(null);
   const [toast, setToast] = useState("");
   const [showBookingForm, setShowBookingForm] = useState(false);
   const [showConfirmationPopup, setShowConfirmationPopup] = useState(false);
@@ -29,10 +27,34 @@ function VendorDetailPage() {
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState("");
   const [userId, setUserId] = useState(null);
+  const [dateError, setDateError] = useState("");
 
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const id = params.get('id');
   const type = params.get('type');
+
+  // Fetch user data when component loads (if logged in)
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      fetch(`${API_BASE}/users/me`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+        .then(r => r.json())
+        .then(data => {
+          if (data.user) {
+            setUserData({
+              name: data.user.name || '',
+              email: data.user.email || '',
+              mobile: data.user.mobile || data.user.phone || ''
+            });
+          }
+        })
+        .catch(err => {
+          console.error('Error fetching user data:', err);
+        });
+    }
+  }, [API_BASE]);
 
   useEffect(() => {
     if (!id) return;
@@ -42,10 +64,16 @@ function VendorDetailPage() {
         throw new Error('not-found');
       })
       .then(d => {
-        setService(d.service || null);
+        const serviceData = d.service || null;
+        setService(serviceData);
         // Fetch vendor calendar if service has vendorId
-        if (d.service?.vendorId) {
-          fetchVendorCalendar(d.service.vendorId);
+        if (serviceData?.vendorId) {
+          // Convert vendorId to string if it's an ObjectId
+          const vendorIdStr = serviceData.vendorId.toString ? serviceData.vendorId.toString() : serviceData.vendorId;
+          console.log('Service loaded, fetching calendar for vendorId:', vendorIdStr);
+          fetchVendorCalendar(vendorIdStr);
+        } else {
+          console.warn('Service has no vendorId, cannot fetch calendar');
         }
       })
       .catch(() => {
@@ -79,25 +107,351 @@ function VendorDetailPage() {
   }, [API_BASE, id, type]);
 
   const fetchVendorCalendar = async (vendorId) => {
+    if (!vendorId) {
+      console.warn('No vendorId provided for calendar fetch');
+      setVendorCalendar([]);
+      return;
+    }
+    
     try {
       // Use public endpoint to get vendor's calendar without authentication
-      const res = await fetch(`${API_BASE}/vendor/${vendorId}/calendar`);
-      if (res.ok) {
-        const data = await res.json();
-        setVendorCalendar(data.calendars || []);
+      const url = `${API_BASE}/vendor/${vendorId}/calendar`;
+      console.log('Fetching calendar from:', url);
+      
+      const res = await fetch(url);
+      
+      if (!res.ok) {
+        console.error('Failed to fetch calendar:', res.status, res.statusText);
+        setVendorCalendar([]);
+        return;
       }
+      
+        const data = await res.json();
+      const calendars = data.calendars || [];
+      
+      // Normalize dates when fetching to ensure consistent format
+      // Backend sends dates as ISO strings, we'll store them as Date objects for consistent handling
+      const normalizedCalendars = calendars.map(cal => {
+        if (!cal || !cal.date) {
+          console.warn('Calendar entry missing date:', cal);
+          return null;
+        }
+        
+        try {
+          // Parse the date - backend sends ISO strings
+          const dateObj = new Date(cal.date);
+          
+          if (isNaN(dateObj.getTime())) {
+            console.warn('Invalid date in calendar entry:', cal.date, typeof cal.date);
+            return null;
+          }
+          
+          return {
+            ...cal,
+            date: dateObj, // Store as Date object for consistent handling
+            // Ensure status is valid
+            status: cal.status || 'available'
+          };
+        } catch (error) {
+          console.error('Error parsing calendar entry date:', error, cal);
+          return null;
+        }
+      }).filter(cal => cal !== null); // Remove invalid entries
+      
+      console.log(`Fetched ${normalizedCalendars.length} calendar entries for vendor ${vendorId}`);
+      if (normalizedCalendars.length > 0) {
+        // Log first entry for debugging (without calling normalizeCalendarDate here to avoid hoisting issues)
+        const firstEntry = normalizedCalendars[0];
+        const firstDate = firstEntry.date instanceof Date ? firstEntry.date : new Date(firstEntry.date);
+        console.log('Sample calendar entry:', {
+          originalDate: firstEntry.date,
+          dateType: typeof firstEntry.date,
+          parsedDate: firstDate,
+          dateString: firstDate.toISOString(),
+          status: firstEntry.status,
+          reason: firstEntry.reason
+        });
+      }
+      
+      setVendorCalendar(normalizedCalendars);
+      // Validation will be handled by useEffect when calendar and form.eventDate change
     } catch (error) {
       console.error('Error fetching vendor calendar:', error);
       setVendorCalendar([]); // Set empty array on error
     }
   };
 
-  const handleDateClick = (dayData) => {
-    setSelectedDate(dayData);
-    setSelectedCalendarEntry(dayData.calendarEntry || null);
+  // Helper function to normalize date to YYYY-MM-DD format (consistent with calendar display)
+  // Handles timezone issues by using local date components
+  const normalizeDateStr = (dateValue) => {
+    if (!dateValue) return null;
+    try {
+      // If it's already a string in YYYY-MM-DD format, return it
+      if (typeof dateValue === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateValue.trim())) {
+        return dateValue.trim();
+      }
+      
+      // Parse the date value
+      let date;
+      if (typeof dateValue === 'string') {
+        // If it's a date string, parse it
+        date = new Date(dateValue);
+      } else if (dateValue instanceof Date) {
+        date = dateValue;
+      } else {
+        date = new Date(dateValue);
+      }
+      
+      if (isNaN(date.getTime())) {
+        console.warn('Invalid date:', dateValue);
+        return null;
+      }
+      
+      // Use local date components to avoid timezone issues
+      // This ensures the date matches what the user sees in their timezone
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    } catch (e) {
+      console.error('Error normalizing date:', e, dateValue);
+      return null;
+    }
   };
 
-  const update = (k, v) => setForm((p) => ({ ...p, [k]: v }));
+  // Helper to normalize calendar date from database (handles timezone)
+  const normalizeCalendarDate = (dbDate) => {
+    if (!dbDate) {
+      console.warn('normalizeCalendarDate: No date provided');
+      return null;
+    }
+    
+    try {
+      // Handle both Date objects and date strings
+      let date;
+      if (dbDate instanceof Date) {
+        date = dbDate;
+      } else if (typeof dbDate === 'string') {
+        // If it's already in YYYY-MM-DD format, return it
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dbDate.trim())) {
+          return dbDate.trim();
+        }
+        date = new Date(dbDate);
+      } else {
+        date = new Date(dbDate);
+      }
+      
+      if (isNaN(date.getTime())) {
+        console.warn('normalizeCalendarDate: Invalid date:', dbDate);
+        return null;
+      }
+      
+      // Use local date components to match user's timezone
+      // This ensures the date shown to user matches database date regardless of timezone
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const normalized = `${year}-${month}-${day}`;
+      
+      return normalized;
+    } catch (e) {
+      console.error('Error normalizing calendar date:', e, dbDate, typeof dbDate);
+      return null;
+    }
+  };
+
+  // Helper function to check if a date is blocked (frozen_manual) or booked (frozen_auto)
+  // Uses the SAME date comparison logic as the calendar display for consistency
+  const isDateBlocked = (dateStr) => {
+    if (!dateStr || !dateStr.trim()) return false;
+    if (!vendorCalendar || !Array.isArray(vendorCalendar) || vendorCalendar.length === 0) {
+      // Can't definitively say it's available if calendar not loaded
+      return false;
+    }
+    
+    // Normalize input date using local timezone
+    const normalizedInput = normalizeDateStr(dateStr);
+    if (!normalizedInput) {
+      console.warn('Could not normalize input date:', dateStr);
+      return false;
+    }
+    
+    // Check against vendor calendar entries - USE SAME LOGIC AS CALENDAR DISPLAY
+    const calendarEntry = vendorCalendar.find(c => {
+      if (!c || !c.date) return false;
+      
+      // Normalize calendar date using local timezone (same as calendar display)
+      const calDateNormalized = normalizeCalendarDate(c.date);
+      if (!calDateNormalized) return false;
+      
+      // Compare normalized dates (case-insensitive string comparison)
+      const matches = calDateNormalized === normalizedInput;
+      return matches;
+    });
+    
+    // Returns true for both blocked (frozen_manual) and booked (frozen_auto) dates
+    if (calendarEntry && calendarEntry.status) {
+      const isBlocked = calendarEntry.status === 'frozen_manual' || calendarEntry.status === 'frozen_auto';
+      
+      return isBlocked;
+    }
+    
+    return false;
+  };
+
+  // Helper function to get blocked/booked dates as an array for date input
+  const getBlockedDates = () => {
+    return vendorCalendar
+      .filter(c => c.status === 'frozen_manual' || c.status === 'frozen_auto')
+      .map(c => normalizeCalendarDate(c.date))
+      .filter(Boolean); // Remove null values
+  };
+
+  // Helper function to get status text for blocked/booked dates
+  // Uses same date comparison as calendar and isDateBlocked for consistency
+  const getDateStatusText = (dateStr) => {
+    if (!dateStr) return null;
+    if (!vendorCalendar || !Array.isArray(vendorCalendar) || vendorCalendar.length === 0) return null;
+    
+    const normalizedInput = normalizeDateStr(dateStr);
+    if (!normalizedInput) return null;
+    
+    const calendarEntry = vendorCalendar.find(c => {
+      if (!c || !c.date) return false;
+      // Use exact same date comparison as calendar display and isDateBlocked
+      const calDateNormalized = normalizeCalendarDate(c.date);
+      return calDateNormalized === normalizedInput;
+    });
+    
+    if (!calendarEntry || !calendarEntry.status) return null;
+    return calendarEntry.status === 'frozen_auto' ? 'booked' : 'blocked';
+  };
+
+  // Helper function to check if date should show as available (explicit check)
+  const isDateAvailable = (dateStr) => {
+    if (!dateStr || !dateStr.trim()) return false;
+    if (!vendorCalendar || !Array.isArray(vendorCalendar) || vendorCalendar.length === 0) {
+      return false; // Can't confirm availability if calendar not loaded
+    }
+    // Date is available only if it's NOT blocked
+    return !isDateBlocked(dateStr);
+  };
+
+  // Helper function to format date as YYYY-MM-DD
+  const formatDateForInput = (date) => {
+    if (!date) return "";
+    const d = new Date(date);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const handleDateClick = (dayData) => {
+    // Only allow clicking available dates (not booked/blocked/other month)
+    if (dayData.otherMonth || dayData.booked || dayData.blocked) {
+      return;
+    }
+    
+    setSelectedDate(dayData);
+    setSelectedCalendarEntry(dayData.calendarEntry || null);
+    
+    // Auto-populate the event date in the form if booking form is open
+    if (showBookingForm) {
+      const dateStr = formatDateForInput(dayData.fullDate);
+      update('eventDate', dateStr);
+      setDateError(""); // Clear any previous date errors
+    }
+  };
+
+  const handleDateChange = (value) => {
+    // Handle empty value
+    if (!value || !value.trim()) {
+      setForm((p) => ({ ...p, eventDate: '' }));
+      setDateError("");
+      return;
+    }
+    
+    // Wait for calendar to load before validating - prevents false positives
+    if (!vendorCalendar || !Array.isArray(vendorCalendar) || vendorCalendar.length === 0) {
+      // Calendar not loaded yet, set date but will validate when calendar loads via useEffect
+      setForm((p) => ({ ...p, eventDate: value }));
+      setDateError("");
+      return;
+    }
+    
+    // Now validate using unified date comparison (same as calendar display)
+    if (isDateBlocked(value)) {
+      const statusText = getDateStatusText(value);
+      const displayText = statusText === 'booked' ? 'already booked' : 'blocked';
+      
+      // Show clear error message for both booked and blocked dates
+      setDateError(`This date is ${displayText} and not available for booking. Please select another date.`);
+      setToast(`⚠ This date is ${displayText}! Please choose an available date.`);
+      setTimeout(() => setToast(''), 4000);
+      
+      // IMMEDIATELY clear the blocked/booked date - don't allow it to be set in form state
+      setForm((p) => ({ ...p, eventDate: '' }));
+      setSelectedDate(null);
+      
+      // Force clear any DOM input value to ensure UI reflects cleared state
+      setTimeout(() => {
+        const dateInput = document.querySelector('input[type="date"]');
+        if (dateInput && dateInput.value === value) {
+          dateInput.value = '';
+        }
+      }, 0);
+      
+      return;
+    }
+    
+    // Valid date - update form and clear errors
+    setForm((p) => ({ ...p, eventDate: value }));
+    setDateError("");
+    
+    // Also update selectedDate if it matches (find in current month's calendar)
+    if (value) {
+      // Create a date object from the value
+      const dateObj = new Date(value + 'T00:00:00'); // Ensure same timezone
+      const valueMonth = dateObj.getMonth();
+      const valueYear = dateObj.getFullYear();
+      
+      // Only update selectedDate if it's in the current displayed month
+      if (valueMonth === currentMonth && valueYear === currentYear) {
+        // Find matching day in current calendar view
+        const firstDay = new Date(valueYear, valueMonth, 1).getDay();
+        const dayNum = dateObj.getDate();
+        
+        // Check if this date exists in vendorCalendar as available
+        const dateStr = dateObj.toISOString().split('T')[0];
+        const calendarEntry = vendorCalendar.find(c => {
+          const calDate = new Date(c.date).toISOString().split('T')[0];
+          return calDate === dateStr;
+        });
+        
+        // Only set if not blocked/booked
+        if (!calendarEntry || (calendarEntry.status !== 'frozen_manual' && calendarEntry.status !== 'frozen_auto')) {
+          const matchingDay = {
+            day: dayNum,
+            otherMonth: false,
+            booked: false,
+            blocked: false,
+            fullDate: dateObj,
+            calendarEntry: calendarEntry || null
+          };
+          setSelectedDate(matchingDay);
+        }
+      }
+    }
+  };
+
+  const update = (k, v) => {
+    if (k === 'eventDate') {
+      handleDateChange(v);
+    } else {
+      setForm((p) => ({ ...p, [k]: v }));
+    }
+  };
 
   const bookNow = async (e) => {
     e.preventDefault();
@@ -115,6 +469,56 @@ function VendorDetailPage() {
       return;
     }
     
+    // Validate user data is available
+    if (!userData || !userData.name || !userData.email || !userData.mobile) {
+      setToast('Please ensure your profile is complete (name, email, phone) before booking.');
+      // Fetch user data again to refresh
+      fetch(`${API_BASE}/users/me`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+        .then(r => r.json())
+        .then(data => {
+          if (data.user) {
+            setUserData({
+              name: data.user.name || '',
+              email: data.user.email || '',
+              mobile: data.user.mobile || data.user.phone || ''
+            });
+          }
+        });
+      setTimeout(() => setToast(''), 3000);
+      return;
+    }
+    
+    // Validate that selected date is not blocked or booked (double-check before submission)
+    if (!form.eventDate) {
+      setToast('Please select an event date.');
+      setTimeout(() => setToast(''), 3000);
+      return;
+    }
+    
+    if (isDateBlocked(form.eventDate)) {
+      // Final validation - prevent submission with blocked/booked dates
+      const statusText = getDateStatusText(form.eventDate);
+      const displayText = statusText === 'booked' ? 'already booked' : 'blocked';
+      
+      setDateError(`This date is ${displayText} and not available for booking.`);
+      setToast(`⚠ Cannot book: This date is ${displayText}! Please select an available date from the calendar.`);
+      
+      // Immediately clear the blocked/booked date from form
+      setForm((p) => ({ ...p, eventDate: '' }));
+      setSelectedDate(null);
+      
+      // Also clear DOM input
+      const dateInput = document.querySelector('input[type="date"][name="eventDate"], input[type="date"]');
+      if (dateInput) {
+        dateInput.value = '';
+      }
+      
+      setTimeout(() => setToast(''), 4000);
+      return;
+    }
+    
     // Calculate review deadline (48 hours from now)
     const reviewDeadline = new Date();
     reviewDeadline.setHours(reviewDeadline.getHours() + 48);
@@ -128,6 +532,9 @@ function VendorDetailPage() {
         },
         body: JSON.stringify({ 
           ...form, 
+          fromName: userData?.name || '',
+          fromEmail: userData?.email || '',
+          fromPhone: userData?.mobile || '',
           type: 'booking',
           reviewDeadline: reviewDeadline.toISOString()
         })
@@ -153,7 +560,7 @@ function VendorDetailPage() {
       
       // Reset form after a delay
       setTimeout(() => {
-        setForm({ fromName: "", fromEmail: "", fromPhone: "", message: "", eventType: "", eventDate: "", eventTime: "", guestCount: "" });
+        setForm({ message: "", eventType: "", eventDate: "", eventTime: "", guestCount: "" });
       }, 1000);
     } catch (error) {
       console.error('Booking error:', error);
@@ -177,6 +584,27 @@ function VendorDetailPage() {
       return;
     }
     
+    // Validate user data is available
+    if (!userData || !userData.name || !userData.email || !userData.mobile) {
+      setToast('Please ensure your profile is complete before sending a message.');
+      // Fetch user data again to refresh
+      fetch(`${API_BASE}/users/me`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+        .then(r => r.json())
+        .then(data => {
+          if (data.user) {
+            setUserData({
+              name: data.user.name || '',
+              email: data.user.email || '',
+              mobile: data.user.mobile || data.user.phone || ''
+            });
+          }
+        });
+      setTimeout(() => setToast(''), 3000);
+      return;
+    }
+    
     try {
     const res = await fetch(`${API_BASE}/vendor-services/${service._id}/orders`, {
       method: 'POST',
@@ -184,7 +612,13 @@ function VendorDetailPage() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ fromName: form.fromName, fromEmail: form.fromEmail, fromPhone: form.fromPhone, message: form.message, type: 'message' })
+        body: JSON.stringify({ 
+          fromName: userData?.name || '',
+          fromEmail: userData?.email || '',
+          fromPhone: userData?.mobile || '',
+          message: form.message, 
+          type: 'message' 
+        })
     });
     const data = await res.json();
       
@@ -296,12 +730,63 @@ function VendorDetailPage() {
     });
   };
 
-  // Refresh calendar when month/year changes
+  // Refresh calendar when month/year changes or service vendorId changes
   useEffect(() => {
     if (service?.vendorId) {
-      fetchVendorCalendar(service.vendorId);
+      // Convert vendorId to string if needed
+      const vendorIdStr = service.vendorId.toString ? service.vendorId.toString() : service.vendorId;
+      fetchVendorCalendar(vendorIdStr);
     }
   }, [currentMonth, currentYear, service?.vendorId]);
+
+  // Safety check: Clear eventDate and set error if it becomes blocked/booked (e.g., due to calendar update)
+  // This runs whenever calendar loads or eventDate changes
+  useEffect(() => {
+    if (form.eventDate && vendorCalendar && Array.isArray(vendorCalendar) && vendorCalendar.length > 0) {
+      // Use EXACT same date normalization as calendar display
+      const normalizedInput = normalizeDateStr(form.eventDate);
+      if (!normalizedInput) return;
+      
+      // Find calendar entry using EXACT same logic as getDaysInMonth calendar rendering
+      const calendarEntry = vendorCalendar.find(c => {
+        if (!c || !c.date) return false;
+        // Use same normalization function as calendar display
+        const calDateNormalized = normalizeCalendarDate(c.date);
+        return calDateNormalized === normalizedInput;
+      });
+      
+      // Check if date is blocked or booked
+      const isBlocked = calendarEntry && (
+        calendarEntry.status === 'frozen_manual' || 
+        calendarEntry.status === 'frozen_auto'
+      );
+      
+      if (isBlocked) {
+        const statusText = calendarEntry.status === 'frozen_auto' ? 'booked' : 'blocked';
+        const displayText = statusText === 'booked' ? 'already booked' : 'blocked';
+        
+        setDateError(`This date is ${displayText} and not available for booking.`);
+        setToast(`⚠ This date is ${displayText}! Clearing selection.`);
+        
+        // Clear the blocked/booked date IMMEDIATELY
+        setForm((p) => ({ ...p, eventDate: '' }));
+        setSelectedDate(null);
+        
+        // Force clear DOM input as well
+        setTimeout(() => {
+          const dateInput = document.querySelector('input[type="date"]');
+          if (dateInput) {
+            dateInput.value = '';
+          }
+        }, 0);
+        
+        setTimeout(() => setToast(''), 3000);
+      } else if (dateError) {
+        // Clear error if date is now valid (not blocked/booked)
+        setDateError("");
+      }
+    }
+  }, [vendorCalendar, form.eventDate]);
 
   const getDaysInMonth = () => {
     const firstDay = new Date(currentYear, currentMonth, 1).getDay();
@@ -316,12 +801,15 @@ function VendorDetailPage() {
     
     for (let i = 1; i <= daysInMonth; i++) {
       const dayDate = new Date(currentYear, currentMonth, i);
-      const dateStr = dayDate.toISOString().split('T')[0];
+      // Use same normalization function for consistency (handles Date objects)
+      const dateStr = normalizeDateStr(dayDate);
       
       // Check if this date is in vendor calendar (blocked or booked)
+      // Use same normalization as validation functions
       const calendarEntry = vendorCalendar.find(c => {
-        const calDate = new Date(c.date).toISOString().split('T')[0];
-        return calDate === dateStr;
+        if (!c || !c.date) return false;
+        const calDateNormalized = normalizeCalendarDate(c.date);
+        return calDateNormalized === dateStr;
       });
       
       const isBooked = calendarEntry?.status === 'frozen_auto';
@@ -554,7 +1042,19 @@ function VendorDetailPage() {
               </div>
               {selectedDate && (
                 <div className="selected-date-text">
+                  {selectedDate.booked ? (
+                    <span style={{ color: '#e74c3c' }}>
+                      ⚠ {months[currentMonth]} {selectedDate.day}, {currentYear} - Already Booked
+                    </span>
+                  ) : selectedDate.blocked ? (
+                    <span style={{ color: '#e67e22' }}>
+                      ⚠ {months[currentMonth]} {selectedDate.day}, {currentYear} - Blocked
+                    </span>
+                  ) : (
+                    <span>
                   Selected: {months[currentMonth]} {selectedDate.day}, {currentYear}
+                    </span>
+                  )}
                 </div>
               )}
         </div>
@@ -594,7 +1094,14 @@ function VendorDetailPage() {
           {/* Action Buttons */}
           <div className="service-info-card">
             <div className="action-buttons-row">
-              <button onClick={() => setShowBookingForm(!showBookingForm)} className="btn-book-now-main">
+              <button onClick={() => {
+                setShowBookingForm(!showBookingForm);
+                // If opening form and a date is selected, populate it
+                if (!showBookingForm && selectedDate && !selectedDate.booked && !selectedDate.blocked && !selectedDate.otherMonth) {
+                  const dateStr = formatDateForInput(selectedDate.fullDate);
+                  update('eventDate', dateStr);
+                }
+              }} className="btn-book-now-main">
                 <FaCalendarAlt /> Book Now
               </button>
               <button onClick={openChatPanel} className="btn-message-main">
@@ -609,22 +1116,17 @@ function VendorDetailPage() {
           <div className="booking-form-sidebar">
             <div className="booking-form-card-stylish">
               <h2 className="form-title-stylish">Book This Service</h2>
+              {userData && (
+                <div style={{ marginBottom: '20px', padding: '15px', background: '#f8f9ff', borderRadius: '10px', border: '1px solid #e8ebff' }}>
+                  <div style={{ fontSize: '0.9rem', fontWeight: '600', color: '#667eea', marginBottom: '10px' }}>Your Details</div>
+                  <div style={{ fontSize: '0.85rem', color: '#4a5568' }}>
+                    <div style={{ marginBottom: '6px' }}><strong>Name:</strong> {userData.name || 'N/A'}</div>
+                    <div style={{ marginBottom: '6px' }}><strong>Email:</strong> {userData.email || 'N/A'}</div>
+                    <div><strong>Phone:</strong> {userData.mobile || 'N/A'}</div>
+                </div>
+                </div>
+              )}
               <form onSubmit={bookNow} className="booking-form-stylish">
-                <div className="form-group-stylish">
-                  <label>Your Name *</label>
-                  <input type="text" value={form.fromName} onChange={(e) => update('fromName', e.target.value)} required />
-                </div>
-                
-                <div className="form-group-stylish">
-                  <label>Email *</label>
-                  <input type="email" value={form.fromEmail} onChange={(e) => update('fromEmail', e.target.value)} required />
-                </div>
-                
-                <div className="form-group-stylish">
-                  <label>Phone *</label>
-                  <input type="tel" value={form.fromPhone} onChange={(e) => update('fromPhone', e.target.value)} required />
-                </div>
-
                 <div className="form-row-stylish">
                   <div className="form-group-stylish">
                     <label>Event Type *</label>
@@ -646,7 +1148,94 @@ function VendorDetailPage() {
                 <div className="form-row-stylish">
                   <div className="form-group-stylish">
                     <label>Event Date *</label>
-                    <input type="date" value={form.eventDate} onChange={(e) => update('eventDate', e.target.value)} required min={new Date().toISOString().split('T')[0]} />
+                    <input 
+                      type="date" 
+                      value={form.eventDate} 
+                      onChange={(e) => {
+                        const newValue = e.target.value;
+                        // Always call handleDateChange which will validate and clear if blocked
+                        handleDateChange(newValue);
+                      }}
+                      onBlur={(e) => {
+                        // Validate again on blur to catch any edge cases (paste, manual typing, etc.)
+                        const value = e.target.value;
+                        if (value && isDateBlocked(value)) {
+                          // Force clear both the DOM input and form state
+                          e.target.value = '';
+                          handleDateChange('');
+                        }
+                      }}
+                      onInput={(e) => {
+                        // Additional validation on input event - catches booked/blocked dates immediately
+                        const value = e.target.value;
+                        if (value && isDateBlocked(value)) {
+                          // Clear immediately after input is processed
+                          setTimeout(() => {
+                            e.target.value = '';
+                            handleDateChange('');
+                          }, 0);
+                        }
+                      }}
+                      onKeyUp={(e) => {
+                        // Additional check on key up for any remaining edge cases
+                        if (e.key === 'Enter' || e.key === 'Tab') {
+                          const value = e.target.value;
+                          if (value && isDateBlocked(value)) {
+                            e.target.value = '';
+                            handleDateChange('');
+                          }
+                        }
+                      }}
+                      required 
+                      min={new Date().toISOString().split('T')[0]}
+                      className={dateError ? 'error-input' : ''}
+                      title={dateError || "Select an available date (blocked/booked dates are not selectable)"}
+                    />
+                    {dateError && (
+                      <div className="error-message" style={{ color: '#e74c3c', fontSize: '0.875rem', marginTop: '0.25rem', fontWeight: '600' }}>
+                        ⚠ {dateError}
+                      </div>
+                    )}
+                    {form.eventDate && (
+                      <>
+                        {/* Show loading state if calendar not loaded yet */}
+                        {vendorCalendar.length === 0 && !dateError ? (
+                          <div style={{ fontSize: '0.875rem', color: '#666', marginTop: '0.25rem', fontStyle: 'italic' }}>
+                            Checking availability...
+                          </div>
+                        ) : null}
+                        
+                        {/* Show warning/success - Use isDateBlocked function directly for consistency */}
+                        {(() => {
+                          if (!form.eventDate || !form.eventDate.trim()) return null;
+                          if (vendorCalendar.length === 0) return null;
+                          if (dateError) return null; // Error message already showing
+                          
+                          // Use the isDateBlocked function directly - this ensures 100% consistency
+                          const blocked = isDateBlocked(form.eventDate);
+                          
+                          if (blocked) {
+                            const statusText = getDateStatusText(form.eventDate);
+                            const displayText = statusText === 'booked' ? 'already booked' : 'blocked';
+                            return (
+                              <div style={{ fontSize: '0.875rem', color: '#e74c3c', marginTop: '0.25rem', fontWeight: '600' }}>
+                                ⚠ This date is {displayText} and not available
+                              </div>
+                            );
+                          }
+                          
+                          // Only show success if explicitly NOT blocked and calendar is loaded
+                          return (
+                            <div style={{ fontSize: '0.875rem', color: '#27ae60', marginTop: '0.25rem', fontWeight: '500' }}>
+                              ✓ Date available for booking
+                            </div>
+                          );
+                        })()}
+                      </>
+                    )}
+                    <div style={{ fontSize: '0.75rem', color: '#666', marginTop: '0.25rem', fontStyle: 'italic' }}>
+                      💡 Tip: Click an available date on the calendar above to auto-select. Blocked and booked dates are automatically prevented.
+                    </div>
                   </div>
                   <div className="form-group-stylish">
                     <label>Event Time *</label>

@@ -20,54 +20,19 @@ function LoginPage({ onNavigate }) {
     setError("");
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
-
+    // Bypass authentication: immediately route to vendor dashboard
     try {
-      const endpoint = isVendorMode ? "/vendors/login" : "/users/login";
-      const response = await fetch(API_BASE + endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(formData)
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Login failed");
-      }
-
-      // Store token and user info
-      localStorage.setItem("token", data.token);
-      if (data.user) {
-        localStorage.setItem("userRole", "user");
-        localStorage.setItem("authName", data.user.name || data.user.email);
-      } else if (data.vendor) {
-        localStorage.setItem("userRole", "vendor");
-        localStorage.setItem("authName", data.vendor.businessName || data.vendor.email);
-      }
-
-      // Redirect based on role
-      if (isVendorMode) {
-        if (onNavigate) {
-          onNavigate("vendor-dashboard");
-        } else {
-          window.location.href = "/?page=vendor-dashboard";
-        }
+      localStorage.setItem("userRole", "vendor");
+      localStorage.setItem("authName", formData.email || "Vendor");
+      if (onNavigate) {
+        onNavigate("vendor-dashboard");
       } else {
-        // Redirect user to home or profile
-        if (onNavigate) {
-          onNavigate("home");
-        } else {
-          window.location.href = "/";
-        }
+        window.location.href = "/?page=vendor-dashboard";
       }
-    } catch (err) {
-      setError(err.message);
     } finally {
       setLoading(false);
     }

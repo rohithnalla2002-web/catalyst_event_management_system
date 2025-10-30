@@ -1,31 +1,127 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import '../css/pages/general-ledger.css'
+import { formatINR } from '../../utils/currency'
+
+const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
 
 const GeneralLedger = () => {
   const [serviceFilter, setServiceFilter] = useState('all')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
+  const [credits, setCredits] = useState([])
+  const [debits, setDebits] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [summary, setSummary] = useState({
+    totalRevenue: 0,
+    totalExpenditure: 0,
+    netProfit: 0,
+    revenueTrend: '0%',
+    expenditureTrend: '0%',
+    profitTrend: '0%'
+  })
+  const [availableServices, setAvailableServices] = useState([])
 
-  const credits = [
-    { id: 1, date: '2023-11-15', description: 'Wedding Photography Payment', amount: 5000, service: 'Photography' },
-    { id: 2, date: '2023-11-10', description: 'Event Catering Payment', amount: 3000, service: 'Catering' },
-    { id: 3, date: '2023-11-05', description: 'Venue Decoration Payment', amount: 2000, service: 'Decoration' }
-  ]
+  useEffect(() => {
+    fetchGeneralLedger()
+    fetchServices()
+  }, [serviceFilter, fromDate, toDate])
 
-  const debits = [
-    { id: 1, date: '2023-11-12', description: 'Equipment Purchase', amount: 1200, service: 'Equipment' },
-    { id: 2, date: '2023-11-08', description: 'Office Rent', amount: 800, service: 'Rent' },
-    { id: 3, date: '2023-11-03', description: 'Marketing Campaign', amount: 500, service: 'Marketing' }
-  ]
+  const fetchServices = async () => {
+    try {
+      const token = localStorage.getItem('token')
+      if (!token) return
+      
+      const res = await fetch(`${API_BASE}/vendor-services/mine`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      
+      if (res.ok) {
+        const data = await res.json()
+        const services = data.services || []
+        // Extract unique service names for filter
+        const serviceNames = [...new Set(services.map(s => s.name).filter(Boolean))]
+        setAvailableServices(serviceNames)
+      }
+    } catch (e) {
+      console.error('Error fetching services:', e)
+    }
+  }
 
-  const totalCredits = credits.reduce((sum, item) => sum + item.amount, 0)
-  const totalDebits = debits.reduce((sum, item) => sum + item.amount, 0)
+  const fetchGeneralLedger = async () => {
+    try {
+      setLoading(true)
+      const token = localStorage.getItem('token')
+      if (!token) {
+        console.error('No token found')
+        setLoading(false)
+        return
+      }
+
+      // Build query parameters
+      const params = new URLSearchParams()
+      if (serviceFilter && serviceFilter !== 'all') {
+        params.append('serviceFilter', serviceFilter)
+      }
+      if (fromDate) {
+        params.append('fromDate', fromDate)
+      }
+      if (toDate) {
+        params.append('toDate', toDate)
+      }
+
+      const url = `${API_BASE}/vendor/general-ledger${params.toString() ? '?' + params.toString() : ''}`
+      
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+
+      if (!res.ok) {
+        throw new Error('Failed to fetch general ledger data')
+      }
+
+      const data = await res.json()
+      
+      setCredits(data.credits || [])
+      setDebits(data.debits || [])
+      
+      if (data.summary) {
+        setSummary(data.summary)
+      }
+    } catch (e) {
+      console.error('Error fetching general ledger:', e)
+      setCredits([])
+      setDebits([])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const totalCredits = credits.reduce((sum, item) => sum + (item.amount || 0), 0)
+  const totalDebits = debits.reduce((sum, item) => sum + (item.amount || 0), 0)
   const profit = totalCredits - totalDebits
 
   const summaryCards = [
-    { icon: 'fa-wallet', label: 'Total Assets', value: '$128,750.00', trend: '+15.4% vs last month', trendType: 'up' },
-    { icon: 'fa-receipt', label: 'Total Liabilities', value: '$32,480.00', trend: '−8.2% vs last month', trendType: 'down' },
-    { icon: 'fa-chart-line', label: 'Net Worth', value: '$96,270.00', trend: '+12.8% vs last month', trendType: 'up' }
+    { 
+      icon: 'fa-wallet', 
+      label: 'Total revenue', 
+      value: formatINR(summary.totalRevenue), 
+      trend: `${summary.revenueTrend} vs last month`, 
+      trendType: summary.revenueTrend.startsWith('+') ? 'up' : 'down' 
+    },
+    { 
+      icon: 'fa-receipt', 
+      label: 'Total expenditure', 
+      value: formatINR(summary.totalExpenditure), 
+      trend: `${summary.expenditureTrend} vs last month`, 
+      trendType: summary.expenditureTrend.startsWith('-') || summary.expenditureTrend === '0%' ? 'down' : 'up' 
+    },
+    { 
+      icon: 'fa-chart-line', 
+      label: 'Net profit', 
+      value: formatINR(summary.netProfit), 
+      trend: `${summary.profitTrend} vs last month`, 
+      trendType: summary.profitTrend.startsWith('+') ? 'up' : 'down' 
+    }
   ]
 
   return (
@@ -66,18 +162,44 @@ const GeneralLedger = () => {
           <div className="ledger-card-header-actions">
             <select className="ledger-filter-select" value={serviceFilter} onChange={(e) => setServiceFilter(e.target.value)}>
               <option value="all">All Services</option>
-              <option value="Photography">Photography</option>
-              <option value="Catering">Catering</option>
-              <option value="Decoration">Decoration</option>
+              {availableServices.map(service => (
+                <option key={service} value={service}>{service}</option>
+              ))}
+              {/* Include expense categories as service options */}
+              <option value="Supplies">Supplies</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Rent">Rent</option>
+              <option value="Salaries">Salaries</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Others">Others</option>
             </select>
 
-            <input type="date" className="ledger-filter-select" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
-            <input type="date" className="ledger-filter-select" value={toDate} onChange={(e) => setToDate(e.target.value)} />
+            <input 
+              type="date" 
+              className="ledger-filter-select" 
+              value={fromDate} 
+              onChange={(e) => setFromDate(e.target.value)}
+              placeholder="From Date"
+            />
+            <input 
+              type="date" 
+              className="ledger-filter-select" 
+              value={toDate} 
+              onChange={(e) => setToDate(e.target.value)}
+              placeholder="To Date"
+            />
 
-            <button className="ledger-action-btn">
+            <button className="ledger-action-btn" onClick={() => {
+              // Export credits functionality (can be implemented later)
+              console.log('Export credits')
+            }}>
               <i className="fas fa-download"></i> Export Credits
             </button>
-            <button className="ledger-action-btn">
+            <button className="ledger-action-btn" onClick={() => {
+              // Export debits functionality (can be implemented later)
+              console.log('Export debits')
+            }}>
               <i className="fas fa-download"></i> Export Debits
             </button>
           </div>
@@ -93,23 +215,29 @@ const GeneralLedger = () => {
 
             <div className="ledger-list-card">
               <div className="ledger-list-title">Credits List</div>
+              {loading ? (
+                <div style={{ padding: '20px', textAlign: 'center' }}>Loading...</div>
+              ) : credits.length === 0 ? (
+                <div style={{ padding: '20px', textAlign: 'center', color: '#999' }}>No credits found</div>
+              ) : (
               <div className="ledger-items-container">
                 {credits.map((credit) => (
                   <div key={credit.id} className="ledger-entry-card">
                     <div className="ledger-entry-header">
                       <div className="ledger-entry-date">{new Date(credit.date).toLocaleDateString()}</div>
-                      <div className="ledger-entry-amount credit">${credit.amount.toLocaleString()}</div>
+                        <div className="ledger-entry-amount credit">{formatINR(credit.amount)}</div>
                     </div>
                     <div className="ledger-entry-description">{credit.description}</div>
                     <div className="ledger-entry-service">{credit.service}</div>
                   </div>
                 ))}
               </div>
+              )}
             </div>
 
             <div className="ledger-total-row">
               <div>Total Credits</div>
-              <div className="ledger-total-value">${totalCredits.toLocaleString()}.00</div>
+              <div className="ledger-total-value">{formatINR(totalCredits)}</div>
             </div>
           </div>
 
@@ -122,23 +250,29 @@ const GeneralLedger = () => {
 
             <div className="ledger-list-card">
               <div className="ledger-list-title">Debits List</div>
+              {loading ? (
+                <div style={{ padding: '20px', textAlign: 'center' }}>Loading...</div>
+              ) : debits.length === 0 ? (
+                <div style={{ padding: '20px', textAlign: 'center', color: '#999' }}>No debits found</div>
+              ) : (
               <div className="ledger-items-container">
                 {debits.map((debit) => (
                   <div key={debit.id} className="ledger-entry-card">
                     <div className="ledger-entry-header">
                       <div className="ledger-entry-date">{new Date(debit.date).toLocaleDateString()}</div>
-                      <div className="ledger-entry-amount debit">${debit.amount.toLocaleString()}</div>
+                        <div className="ledger-entry-amount debit">{formatINR(debit.amount)}</div>
                     </div>
                     <div className="ledger-entry-description">{debit.description}</div>
                     <div className="ledger-entry-service">{debit.service}</div>
                   </div>
                 ))}
               </div>
+              )}
             </div>
 
             <div className="ledger-total-row">
               <div>Total Debits</div>
-              <div className="ledger-total-value">${totalDebits.toLocaleString()}.00</div>
+              <div className="ledger-total-value">{formatINR(totalDebits)}</div>
             </div>
           </div>
         </div>
@@ -149,7 +283,7 @@ const GeneralLedger = () => {
             <div className="ledger-profit-header">
               <div>
                 <div className="ledger-profit-label">Profit (Credits − Debits)</div>
-                <div className="ledger-profit-value">${profit.toLocaleString()}.00</div>
+                <div className="ledger-profit-value">{formatINR(profit)}</div>
               </div>
               <div>
                 <button className="ledger-action-btn btn-primary">
