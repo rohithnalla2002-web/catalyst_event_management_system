@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import '../css/pages/tickets.css'
+import { usePopup } from '../../utils/popup'
 
 const Tickets = ({ onNavigate }) => {
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
@@ -22,6 +23,7 @@ const Tickets = ({ onNavigate }) => {
     email: '',
     attachment: null
   })
+  const { showError, showSuccess, showWarning } = usePopup()
 
   useEffect(() => {
     loadTickets()
@@ -92,7 +94,7 @@ const Tickets = ({ onNavigate }) => {
     try {
       const token = localStorage.getItem('token')
       if (!token) {
-        alert('Please login to close tickets')
+        showWarning('Please login to close tickets', 'Login Required')
         return
       }
 
@@ -108,14 +110,14 @@ const Tickets = ({ onNavigate }) => {
       if (response.ok) {
         const data = await response.json()
         setTickets(tickets.map(t => t._id === id ? data.ticket : t))
-        alert('Ticket closed successfully')
+        showSuccess('Ticket closed successfully')
       } else {
         const errorData = await response.json()
-        alert(errorData.message || 'Failed to close ticket')
+        showError(errorData.message || 'Failed to close ticket')
       }
     } catch (error) {
       console.error('Error closing ticket:', error)
-      alert('Error closing ticket')
+      showError('Error closing ticket')
     }
   }
 
@@ -126,7 +128,7 @@ const Tickets = ({ onNavigate }) => {
   const handleRaiseTicketSubmit = async (e) => {
     e.preventDefault()
     if (!formData.title || !formData.description) {
-      alert('Please fill in title and description')
+      showWarning('Please fill in title and description', 'Validation Required')
       return
     }
 
@@ -134,7 +136,7 @@ const Tickets = ({ onNavigate }) => {
       setSubmitting(true)
       const token = localStorage.getItem('token')
       if (!token) {
-        alert('Please login to raise a ticket')
+        showWarning('Please login to raise a ticket', 'Login Required')
         return
       }
 
@@ -164,14 +166,14 @@ const Tickets = ({ onNavigate }) => {
           attachment: null
         })
         setShowRaiseTicketModal(false)
-        alert('Ticket raised successfully')
+        showSuccess('Ticket raised successfully')
       } else {
         const errorData = await response.json()
-        alert(errorData.message || 'Failed to raise ticket')
+        showError(errorData.message || 'Failed to raise ticket')
       }
     } catch (error) {
       console.error('Error raising ticket:', error)
-      alert('Error raising ticket')
+      showError('Error raising ticket')
     } finally {
       setSubmitting(false)
     }

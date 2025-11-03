@@ -25,6 +25,9 @@ import MyOrders from "./MyOrders";
 import OrderDetailPage from "./OrderDetailPage";
 import InvoicePage from "./InvoicePage";
 import ReceiptPage from "./ReceiptPage";
+import UserMessaging from "./UserMessaging";
+import UserTickets from "./UserTickets";
+import { PopupProvider } from "./utils/popup";
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home');
@@ -73,6 +76,10 @@ function App() {
         setCurrentPage('invoice');
       } else if (page === 'receipt') {
         setCurrentPage('receipt');
+      } else if (page === 'messaging') {
+        setCurrentPage('messaging');
+      } else if (page === 'tickets') {
+        setCurrentPage('tickets');
       } else {
         setCurrentPage('home');
       }
@@ -145,6 +152,10 @@ function App() {
         return <InvoicePage />;
       case 'receipt':
         return <ReceiptPage />;
+      case 'messaging':
+        return <UserMessaging onNavigate={handleNavigate} />;
+      case 'tickets':
+        return <UserTickets />;
       default:
         // Handle order-detail pages
         if (currentPage.startsWith('order-detail-')) {
@@ -198,18 +209,20 @@ function App() {
   const hideLayoutElements = isVendorDashboard || isLoginPage || isSignupPage || isVendorSignupPage || isInvoicePage || isReceiptPage;
 
   return (
-    <div>
-      {/* Navbar - Hide on vendor dashboard, login, signup, and vendor signup */}
-      {!hideLayoutElements && <Navbar onNavigate={handleNavigate} />}
-      
-      {renderPage()}
-      
-      {/* Footer - Hide on vendor dashboard, login, signup, and vendor signup */}
-      {!hideLayoutElements && <Footer />}
-      
-  {/* Chatbot Widget - Hide on vendor dashboard, login, signup, and vendor signup */}
-  {!hideLayoutElements && <ChatbotWidget apiUrl="http://localhost:5000" />}
-    </div>
+    <PopupProvider>
+      <div>
+        {/* Navbar - Hide on vendor dashboard, login, signup, and vendor signup */}
+        {!hideLayoutElements && <Navbar onNavigate={handleNavigate} />}
+        
+        {renderPage()}
+        
+        {/* Footer - Hide on vendor dashboard, login, signup, and vendor signup */}
+        {!hideLayoutElements && <Footer />}
+        
+    {/* Chatbot Widget - Hide on vendor dashboard, login, signup, and vendor signup */}
+    {!hideLayoutElements && <ChatbotWidget />}
+      </div>
+    </PopupProvider>
   );
 }
 

@@ -39,6 +39,10 @@ import Invoice from './dashboard/pages/Invoice';
 import Receipt from './dashboard/pages/Receipt';
 import BookingDetail from './dashboard/pages/BookingDetail';
 import VendorAddServicePage from './VendorAddServicePage';
+import AddEmployee from './dashboard/pages/AddEmployee';
+import MyEmployees from './dashboard/pages/MyEmployees';
+import EmployeePayouts from './dashboard/pages/EmployeePayouts';
+import LeaveRequests from './dashboard/pages/LeaveRequests';
 
 function VendorDashboard() {
   const [activeSection, setActiveSection] = useState('dashboard');
@@ -130,6 +134,14 @@ function VendorDashboard() {
         return <Guide onNavigate={handleDashboardNavigate} />;
       case 'tickets':
         return <Tickets onNavigate={handleDashboardNavigate} />;
+      case 'add-employee':
+        return <AddEmployee onNavigate={handleDashboardNavigate} />;
+      case 'my-employees':
+        return <MyEmployees onNavigate={handleDashboardNavigate} />;
+      case 'employee-payouts':
+        return <EmployeePayouts onNavigate={handleDashboardNavigate} />;
+      case 'leave-requests':
+        return <LeaveRequests onNavigate={handleDashboardNavigate} />;
       default:
         return (
           <div style={{ padding: '2rem', textAlign: 'center' }}>

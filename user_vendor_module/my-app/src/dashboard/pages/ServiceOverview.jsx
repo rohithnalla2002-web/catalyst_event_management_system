@@ -1,5 +1,6 @@
 import React from 'react'
 import { Line, Doughnut } from 'react-chartjs-2'
+import { usePopup } from '../../utils/popup'
 import {
   Chart,
   CategoryScale,
@@ -19,6 +20,7 @@ const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
 
 const ServiceOverview = ({ onNavigate, serviceId }) => {
   const [serviceName, setServiceName] = React.useState('Service Overview')
+  const { showInfo } = usePopup()
 
   const fetchServiceName = React.useCallback(async () => {
     try {
@@ -117,7 +119,7 @@ const ServiceOverview = ({ onNavigate, serviceId }) => {
   }, [orders, statusFilter, sortFilter])
 
   const handleExportData = () => {
-    alert('Export data functionality coming soon')
+    showInfo('Export data functionality coming soon', 'Coming Soon')
   }
 
   return (

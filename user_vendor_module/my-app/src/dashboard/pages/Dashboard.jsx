@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useDashboard } from '../contexts/DashboardContext.jsx'
 import { Line, Bar } from 'react-chartjs-2'
 import '../css/pages/dashboard.css'
+import { usePopup } from '../../utils/popup'
 import {
   Chart,
   CategoryScale,
@@ -30,6 +31,7 @@ Chart.register(
 const Dashboard = ({ onNavigate }) => {
   const { services, bookings } = useDashboard()
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
+  const { showInfo } = usePopup();
   
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth())
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
@@ -797,7 +799,7 @@ const Dashboard = ({ onNavigate }) => {
                       <button
                         className="btn btn-success btn-sm"
                         style={{ padding: '6px 12px' }}
-                        onClick={() => alert('Please go to Bookings page to accept/reject orders')}
+                        onClick={() => showInfo('Please go to Bookings page to accept/reject orders', 'Navigate to Bookings')}
                         disabled={b.status === 'confirmed'}
                       >
                         <i className="fas fa-check"></i> Accept
@@ -805,7 +807,7 @@ const Dashboard = ({ onNavigate }) => {
                       <button
                         className="btn btn-danger btn-sm"
                         style={{ padding: '6px 12px' }}
-                        onClick={() => alert('Please go to Bookings page to accept/reject orders')}
+                        onClick={() => showInfo('Please go to Bookings page to accept/reject orders', 'Navigate to Bookings')}
                         disabled={b.status === 'confirmed'}
                       >
                         <i className="fas fa-times"></i> Reject

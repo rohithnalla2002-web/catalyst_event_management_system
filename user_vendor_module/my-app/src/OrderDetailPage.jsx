@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import './OrderDetailPage.css';
+import './order-detail.css';
+import { usePopup } from './utils/popup';
 
 const OrderDetailPage = ({ orderId, onNavigate }) => {
   const [order, setOrder] = useState(null);
@@ -10,6 +11,7 @@ const OrderDetailPage = ({ orderId, onNavigate }) => {
   const [latestPaymentId, setLatestPaymentId] = useState(null);
   const [vendorPayoutMethods, setVendorPayoutMethods] = useState([]);
   const [loadingPayoutMethods, setLoadingPayoutMethods] = useState(false);
+  const { showError, showWarning } = usePopup();
   
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
 
@@ -23,7 +25,7 @@ const OrderDetailPage = ({ orderId, onNavigate }) => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        alert('Please login to view order details');
+        showWarning('Please login to view order details', 'Login Required');
         onNavigate && onNavigate('login');
         return;
       }
@@ -39,7 +41,7 @@ const OrderDetailPage = ({ orderId, onNavigate }) => {
       setOrder(data.order);
     } catch (e) {
       console.error('Error fetching order:', e);
-      alert('Failed to load order details');
+      showError('Failed to load order details');
     } finally {
       setLoading(false);
     }
@@ -110,7 +112,7 @@ const OrderDetailPage = ({ orderId, onNavigate }) => {
       }, 2000);
     } catch (e) {
       console.error('Error processing payment:', e);
-      alert(`Failed to process payment: ${e.message}`);
+      showError(`Failed to process payment: ${e.message}`);
     }
   };
 
@@ -174,110 +176,110 @@ const OrderDetailPage = ({ orderId, onNavigate }) => {
   const statusBadge = getStatusBadge(order.status);
 
   return (
-    <div className="order-detail-page">
+    <div className="od-page">
       {/* Header */}
-      <div className="page-header">
+      <div className="od-header">
         <button className="back-button" onClick={() => onNavigate && onNavigate('my-orders')}>
           <i className="fas fa-arrow-left"></i> Back to Orders
         </button>
-        <div className="header-content">
-          <h1 className="page-title">Order Details</h1>
-          <p className="page-subtitle">Booking ID: #{order._id.slice(-8).toUpperCase()}</p>
+        <div className="od-header__content">
+          <h1 className="od-title">Order Details</h1>
+          <p className="od-subtitle">Booking ID: #{order._id.slice(-8).toUpperCase()}</p>
         </div>
-        <div className={`status-badge-large ${statusBadge.class}`}>
+        <div className={`od-status ${statusBadge.class}`}>
           {statusBadge.text}
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="order-detail-content">
+      <div className="od-content">
         {/* Order Info Card */}
-        <div className="detail-card">
-          <div className="card-header">
+        <div className="od-card">
+          <div className="od-card__header">
             <h2><i className="fas fa-shopping-bag"></i> Order Information</h2>
           </div>
-          <div className="card-body">
-            <div className="info-grid">
-              <div className="info-item">
-                <span className="info-label">Service Name:</span>
-                <span className="info-value">{order.vendorServiceId?.name || 'N/A'}</span>
+          <div className="od-card__body">
+            <div className="od-grid">
+              <div className="od-item">
+                <span className="od-label">Service Name:</span>
+                <span className="od-value">{order.vendorServiceId?.name || 'N/A'}</span>
               </div>
-              <div className="info-item">
-                <span className="info-label">Service Type:</span>
-                <span className="info-value">{order.vendorServiceId?.type || 'N/A'}</span>
+              <div className="od-item">
+                <span className="od-label">Service Type:</span>
+                <span className="od-value">{order.vendorServiceId?.type || 'N/A'}</span>
               </div>
-              <div className="info-item">
-                <span className="info-label">Order Date:</span>
-                <span className="info-value">{formatDate(order.createdAt)}</span>
+              <div className="od-item">
+                <span className="od-label">Order Date:</span>
+                <span className="od-value">{formatDate(order.createdAt)}</span>
               </div>
-              <div className="info-item">
-                <span className="info-label">Total Amount:</span>
-                <span className="info-value price-value">{formatPrice(order.vendorServiceId?.price)}</span>
+              <div className="od-item">
+                <span className="od-label">Total Amount:</span>
+                <span className="od-value od-price">{formatPrice(order.vendorServiceId?.price)}</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Vendor Information Card */}
-        <div className="detail-card">
-          <div className="card-header">
+        <div className="od-card">
+          <div className="od-card__header">
             <h2><i className="fas fa-store"></i> Vendor Information</h2>
           </div>
-          <div className="card-body">
-            <div className="info-grid">
-              <div className="info-item">
-                <span className="info-label">Business Name:</span>
-                <span className="info-value">{order.vendorId?.businessName || 'N/A'}</span>
+          <div className="od-card__body">
+            <div className="od-grid">
+              <div className="od-item">
+                <span className="od-label">Business Name:</span>
+                <span className="od-value">{order.vendorId?.businessName || 'N/A'}</span>
               </div>
-              <div className="info-item">
-                <span className="info-label">Contact Person:</span>
-                <span className="info-value">{order.vendorId?.contactName || 'N/A'}</span>
+              <div className="od-item">
+                <span className="od-label">Contact Person:</span>
+                <span className="od-value">{order.vendorId?.contactName || 'N/A'}</span>
               </div>
-              <div className="info-item">
-                <span className="info-label">Email:</span>
-                <span className="info-value">{order.vendorId?.email || 'N/A'}</span>
+              <div className="od-item">
+                <span className="od-label">Email:</span>
+                <span className="od-value">{order.vendorId?.email || 'N/A'}</span>
               </div>
-              <div className="info-item">
-                <span className="info-label">Phone:</span>
-                <span className="info-value">{order.vendorId?.phone || 'N/A'}</span>
+              <div className="od-item">
+                <span className="od-label">Phone:</span>
+                <span className="od-value">{order.vendorId?.phone || 'N/A'}</span>
               </div>
-              <div className="info-item">
-                <span className="info-label">City:</span>
-                <span className="info-value">{order.vendorId?.city || 'N/A'}</span>
+              <div className="od-item">
+                <span className="od-label">City:</span>
+                <span className="od-value">{order.vendorId?.city || 'N/A'}</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Event Details Card */}
-        <div className="detail-card">
-          <div className="card-header">
+        <div className="od-card">
+          <div className="od-card__header">
             <h2><i className="fas fa-calendar-check"></i> Event Details</h2>
           </div>
-          <div className="card-body">
-            <div className="info-grid">
+          <div className="od-card__body">
+            <div className="od-grid">
               {order.eventType && (
-                <div className="info-item">
-                  <span className="info-label">Event Type:</span>
-                  <span className="info-value">{order.eventType}</span>
+                <div className="od-item">
+                  <span className="od-label">Event Type:</span>
+                  <span className="od-value">{order.eventType}</span>
                 </div>
               )}
               {order.eventDate && (
-                <div className="info-item">
-                  <span className="info-label">Event Date:</span>
-                  <span className="info-value">{formatDate(order.eventDate)}</span>
+                <div className="od-item">
+                  <span className="od-label">Event Date:</span>
+                  <span className="od-value">{formatDate(order.eventDate)}</span>
                 </div>
               )}
               {order.eventTime && (
-                <div className="info-item">
-                  <span className="info-label">Event Time:</span>
-                  <span className="info-value">{order.eventTime}</span>
+                <div className="od-item">
+                  <span className="od-label">Event Time:</span>
+                  <span className="od-value">{order.eventTime}</span>
                 </div>
               )}
               {order.guestCount && (
-                <div className="info-item">
-                  <span className="info-label">Guest Count:</span>
-                  <span className="info-value">{order.guestCount}</span>
+                <div className="od-item">
+                  <span className="od-label">Guest Count:</span>
+                  <span className="od-value">{order.guestCount}</span>
                 </div>
               )}
             </div>
@@ -286,47 +288,47 @@ const OrderDetailPage = ({ orderId, onNavigate }) => {
 
         {/* Message Card */}
         {order.message && (
-          <div className="detail-card">
-            <div className="card-header">
+          <div className="od-card">
+            <div className="od-card__header">
               <h2><i className="fas fa-comment"></i> Your Message</h2>
             </div>
-            <div className="card-body">
-              <p className="message-text">{order.message}</p>
+            <div className="od-card__body">
+              <p className="od-message">{order.message}</p>
             </div>
           </div>
         )}
 
         {/* Payment Request Card */}
         {order.advanceAmount && (
-          <div className="detail-card payment-card">
-            <div className="card-header">
+          <div className="od-card od-card--payment">
+            <div className="od-card__header">
               <h2><i className="fas fa-credit-card"></i> Payment Required</h2>
             </div>
-            <div className="card-body">
-              <p className="payment-notice">
+            <div className="od-card__body">
+              <p className="od-pay__note">
                 Vendor has requested an advance payment to confirm your booking.
               </p>
-              <div className="payment-details">
-                <div className="payment-row">
-                  <span className="payment-label">Advance Amount:</span>
-                  <span className="payment-amount">{formatPrice(order.advanceAmount)}</span>
+              <div className="od-pay__details">
+                <div className="od-pay__row">
+                  <span className="od-pay__label">Advance Amount:</span>
+                  <span className="od-pay__amount">{formatPrice(order.advanceAmount)}</span>
                 </div>
-                <div className="payment-row">
-                  <span className="payment-label">Total Amount:</span>
-                  <span className="payment-amount">{formatPrice(order.vendorServiceId?.price)}</span>
+                <div className="od-pay__row">
+                  <span className="od-pay__label">Total Amount:</span>
+                  <span className="od-pay__amount">{formatPrice(order.vendorServiceId?.price)}</span>
                 </div>
               </div>
               {!order.advancePaid ? (
-                <button className="btn-pay-now" onClick={handlePayNow}>
+                <button className="od-btn od-btn--primary" onClick={handlePayNow}>
                   <i className="fas fa-credit-card"></i> Pay Advance Now
                 </button>
               ) : (
-                <div className="payment-success">
+                <div className="od-pay__success">
                   <i className="fas fa-check-circle"></i>
                   <span>Advance payment completed successfully!</span>
                   <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
                     <button 
-                      className="btn-outline"
+                      className="od-btn od-btn--outline"
                       onClick={() => {
                         const orderId = order._id;
                         window.open(`?page=invoice&orderId=${orderId}`, '_blank');
@@ -336,7 +338,7 @@ const OrderDetailPage = ({ orderId, onNavigate }) => {
                       <i className="fas fa-file-invoice"></i> View Invoice
                     </button>
                     <button 
-                      className="btn-outline"
+                      className="od-btn od-btn--outline"
                       onClick={() => {
                         const orderId = order._id;
                         window.open(`?page=receipt&orderId=${orderId}`, '_blank');
@@ -354,12 +356,12 @@ const OrderDetailPage = ({ orderId, onNavigate }) => {
 
         {/* Rejection Reason */}
         {order.rejectionReason && (
-          <div className="detail-card rejection-card">
-            <div className="card-header">
+          <div className="od-card od-card--danger">
+            <div className="od-card__header">
               <h2><i className="fas fa-times-circle"></i> Rejection Reason</h2>
             </div>
-            <div className="card-body">
-              <p className="rejection-text">{order.rejectionReason}</p>
+            <div className="od-card__body">
+              <p className="od-reject">{order.rejectionReason}</p>
             </div>
           </div>
         )}

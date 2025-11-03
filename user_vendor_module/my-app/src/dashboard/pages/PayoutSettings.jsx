@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import '../css/pages/payout-settings.css'
+import { usePopup } from '../../utils/popup'
 
 const PayoutSettings = () => {
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
@@ -11,6 +12,7 @@ const PayoutSettings = () => {
     label: '',
     details: ''
   })
+  const { showError, showSuccess, showWarning } = usePopup()
 
   useEffect(() => {
     fetchPayoutMethods()
@@ -47,7 +49,7 @@ const PayoutSettings = () => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!formData.label || !formData.details) {
-      alert('Please fill in all required fields')
+      showWarning('Please fill in all required fields', 'Validation Required')
       return
     }
 
@@ -55,7 +57,7 @@ const PayoutSettings = () => {
       setSubmitting(true)
       const token = localStorage.getItem('token')
       if (!token) {
-        alert('Please login to add payout methods')
+        showWarning('Please login to add payout methods', 'Login Required')
         return
       }
 
@@ -76,14 +78,14 @@ const PayoutSettings = () => {
         const data = await response.json()
         setPayoutMethods([data.payoutMethod, ...payoutMethods])
         setFormData({ type: 'Bank Account', label: '', details: '' })
-        alert('Payout method added successfully')
+        showSuccess('Payout method added successfully')
       } else {
         const errorData = await response.json()
-        alert(errorData.message || 'Failed to add payout method')
+        showError(errorData.message || 'Failed to add payout method')
       }
     } catch (error) {
       console.error('Error adding payout method:', error)
-      alert('Error adding payout method')
+      showError('Error adding payout method')
     } finally {
       setSubmitting(false)
     }
@@ -97,7 +99,7 @@ const PayoutSettings = () => {
     try {
       const token = localStorage.getItem('token')
       if (!token) {
-        alert('Please login to delete payout methods')
+        showWarning('Please login to delete payout methods', 'Login Required')
         return
       }
 
@@ -110,14 +112,14 @@ const PayoutSettings = () => {
 
       if (response.ok) {
         setPayoutMethods(payoutMethods.filter(m => m._id !== methodId))
-        alert('Payout method deleted successfully')
+        showSuccess('Payout method deleted successfully')
       } else {
         const errorData = await response.json()
-        alert(errorData.message || 'Failed to delete payout method')
+        showError(errorData.message || 'Failed to delete payout method')
       }
     } catch (error) {
       console.error('Error deleting payout method:', error)
-      alert('Error deleting payout method')
+      showError('Error deleting payout method')
     }
   }
 

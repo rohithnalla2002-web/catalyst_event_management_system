@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Line, Bar } from 'react-chartjs-2'
+import { usePopup } from '../../utils/popup'
 import {
   Chart,
   CategoryScale,
@@ -19,6 +20,7 @@ const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
 
 const ServiceDetail = ({ onNavigate, serviceId }) => {
   const [loading, setLoading] = useState(true)
+  const { showError, showSuccess, showInfo, showConfirm, showWarning } = usePopup()
   
   // Form state
   const [formData, setFormData] = useState({
@@ -120,7 +122,7 @@ const ServiceDetail = ({ onNavigate, serviceId }) => {
 
   const handleSaveChanges = async () => {
     if (!serviceId) {
-      alert('No service selected')
+      showWarning('No service selected', 'Selection Required')
       return
     }
 
@@ -145,24 +147,29 @@ const ServiceDetail = ({ onNavigate, serviceId }) => {
       })
       const data = await res.json()
       if (res.ok) {
-        alert('Service details saved successfully!')
+        showSuccess('Service details saved successfully!')
       } else {
         throw new Error(data.message || 'Failed to save')
       }
     } catch (e) {
-      alert('Failed to save: ' + e.message)
+      showError('Failed to save: ' + e.message)
     }
   }
 
   const handleToggleStatus = () => {
-    alert('Status toggled')
+    showInfo('Status toggled', 'Status Updated')
   }
 
   const handleDeleteService = () => {
-    if (window.confirm('Are you sure you want to delete this service?')) {
-      alert('Service deleted')
-      if (onNavigate) onNavigate('my-services')
-    }
+    showConfirm(
+      'Are you sure you want to delete this service?',
+      'Delete Service',
+      () => {
+        showSuccess('Service deleted')
+        if (onNavigate) onNavigate('my-services')
+      },
+      () => {}
+    )
   }
 
   const filteredOrders = orders.filter(order => {

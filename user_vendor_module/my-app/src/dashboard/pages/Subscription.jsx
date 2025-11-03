@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import '../css/pages/subscription.css'
+import { usePopup } from '../../utils/popup'
 
 const Subscription = () => {
   const [showModal, setShowModal] = useState(false)
   const [selectedPlan, setSelectedPlan] = useState('')
+  const { showSuccess } = usePopup()
 
   const plans = [
     {
@@ -215,7 +217,7 @@ const Subscription = () => {
             </div>
             <div className="subscription-modal-footer">
               <button className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
-              <button className="btn btn-primary" onClick={() => { alert('Subscription successful'); setShowModal(false); }}>Confirm Subscription</button>
+              <button className="btn btn-primary" onClick={() => { showSuccess('Subscription successful'); setShowModal(false); }}>Confirm Subscription</button>
             </div>
           </div>
         </div>

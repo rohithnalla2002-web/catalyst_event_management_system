@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import '../css/pages/messaging.css'
+import { usePopup } from '../../utils/popup'
 
 const Messaging = ({ onNavigate }) => {
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
@@ -12,6 +13,7 @@ const Messaging = ({ onNavigate }) => {
   const messagesEndRef = useRef(null)
   const [sending, setSending] = useState(false)
   const [showChatView, setShowChatView] = useState(false) // Mobile: control chat view
+  const { showError } = usePopup()
 
   // Scroll to bottom function
   const scrollToBottom = () => {
@@ -164,11 +166,11 @@ const Messaging = ({ onNavigate }) => {
       } else {
         const errorData = await response.json().catch(() => ({}))
         console.error('Failed to send message:', response.status, errorData)
-        alert('Failed to send message. Please try again.')
+        showError('Failed to send message. Please try again.')
       }
     } catch (error) {
       console.error('Error sending message:', error)
-      alert('Error sending message. Please try again.')
+      showError('Error sending message. Please try again.')
     } finally {
       setSending(false)
     }

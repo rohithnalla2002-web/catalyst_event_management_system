@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import '../css/pages/faq.css'
+import { usePopup } from '../../utils/popup'
 
 const FAQ = () => {
   const [openItems, setOpenItems] = useState(new Set())
@@ -8,6 +9,7 @@ const FAQ = () => {
   const [helpfulCounts, setHelpfulCounts] = useState({})
   const [faqs, setFaqs] = useState([])
   const [loading, setLoading] = useState(true)
+  const { showWarning } = usePopup()
   
   const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:4000/api'
 
@@ -86,7 +88,7 @@ const FAQ = () => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(window.location.origin + window.location.pathname + `#faq-${id}`)
     } else {
-      alert('Clipboard not supported on this browser.')
+      showWarning('Clipboard not supported on this browser.', 'Clipboard Unavailable')
     }
   }
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import React from 'react'
 import '../css/pages/booking-detail.css'
+import { usePopup } from '../../utils/popup'
 
 const BookingDetail = ({ bookingId, onBack, onNavigate }) => {
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
@@ -12,6 +13,7 @@ const BookingDetail = ({ bookingId, onBack, onNavigate }) => {
   const [showRejectConfirmModal, setShowRejectConfirmModal] = useState(false)
   const [advanceAmount, setAdvanceAmount] = useState('')
   const [rejectReason, setRejectReason] = useState('')
+  const { showError, showSuccess, showWarning, showInfo, showConfirm } = usePopup()
 
   useEffect(() => {
     if (bookingId) {
@@ -48,7 +50,7 @@ const BookingDetail = ({ bookingId, onBack, onNavigate }) => {
 
   const handleApproveConfirm = async () => {
     if (!advanceAmount || advanceAmount === '0') {
-      alert('Please enter an advance amount')
+      showWarning('Please enter an advance amount', 'Amount Required')
       return
     }
 
@@ -80,7 +82,7 @@ const BookingDetail = ({ bookingId, onBack, onNavigate }) => {
       }
     } catch (e) {
       console.error('Error approving booking:', e)
-      alert('Failed to approve booking')
+      showError('Failed to approve booking')
     }
   }
 
@@ -107,12 +109,12 @@ const BookingDetail = ({ bookingId, onBack, onNavigate }) => {
       }
     } catch (e) {
       console.error('Error rejecting booking:', e)
-      alert('Failed to reject booking')
+      showError('Failed to reject booking')
     }
   }
 
   const handleMessageClient = () => {
-    alert(`Opening messaging with ${booking?.fromName}`)
+    showInfo(`Opening messaging with ${booking?.fromName}`, 'Messaging')
   }
 
   const handleManagePayments = () => {
@@ -123,13 +125,18 @@ const BookingDetail = ({ bookingId, onBack, onNavigate }) => {
   }
 
   const handleRequestReschedule = () => {
-    alert('Request reschedule functionality coming soon')
+    showInfo('Request reschedule functionality coming soon', 'Coming Soon')
   }
 
   const handleCancel = () => {
-    if (window.confirm('Are you sure you want to cancel this booking?')) {
-      alert('Booking cancelled')
-    }
+    showConfirm(
+      'Are you sure you want to cancel this booking?',
+      'Cancel Booking',
+      () => {
+        showSuccess('Booking cancelled')
+      },
+      () => {}
+    )
   }
 
   if (loading) {

@@ -1,0 +1,34 @@
+/* User Tickets Stylish Overrides (ut-*) */
+
+.ut-page { margin-top: 70px; padding-bottom: 24px; }
+@media (max-width: 768px) { .ut-page { margin-top: 60px; } }
+@media (max-width: 480px) { .ut-page { margin-top: 56px; } }
+
+.ut-card { border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+
+.tickets-header { background: linear-gradient(135deg, #1E88E5, #5BAEFF); color: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 10px 24px rgba(30,136,229,.25); }
+.tickets-header-left h1 { margin: 0 0 4px; font-weight: 800; }
+.tickets-subtitle { opacity: .95; font-weight: 600; }
+
+.tickets-create-card .tickets-section-title,
+.tickets-list-card .tickets-section-title { color: #1E88E5; font-weight: 800; }
+
+.tickets-form .form-group label { font-weight: 700; color: #374151; }
+.tickets-form .form-control,
+.tickets-form .form-select { border: 1px solid #e5e7eb; border-radius: 10px; }
+
+.ut-btn { border: none; border-radius: 10px; font-weight: 800; padding: 10px 14px; }
+.ut-btn--primary { background: #1E88E5; color: #fff; }
+
+.ut-empty { text-align: center; padding: 40px 12px; border: 1px dashed #e5e7eb; border-radius: 12px; color: #6b7280; }
+
+.ut-table-container { border-radius: 12px; overflow: hidden; border: 1px solid #e5e7eb; }
+.ut-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.ut-table thead { background: linear-gradient(135deg, #1E88E5 0%, #E91E63 100%); color: #fff; }
+.ut-table thead th { padding: 12px; font-weight: 700; text-align: left; }
+.ut-table tbody td { padding: 12px; border-bottom: 1px solid #f1f5f9; }
+.ut-table tbody tr:hover { background: #f9fafb; }
+
+/* Make badges look consistent */
+.payments-status-badge { border-radius: 999px; padding: 6px 10px; font-weight: 800; font-size: 12px; }
+

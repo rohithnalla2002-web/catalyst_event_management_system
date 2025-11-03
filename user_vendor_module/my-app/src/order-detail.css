@@ -1,0 +1,53 @@
+/* Order Detail - Classic Stylish UI (od-*) */
+
+.od-page { min-height: 100vh; background: #f8fafc; padding: 70px 0 24px; }
+.od-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: linear-gradient(135deg, #1E88E5, #5BAEFF); color: #fff; padding: 14px 16px; border-radius: 0 0 16px 16px; box-shadow: 0 10px 24px rgba(30,136,229,.25); }
+.od-header .back-button { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); color: #fff; padding: 8px 12px; border-radius: 8px; }
+.od-header__content { display: flex; flex-direction: column; }
+.od-title { margin: 0; font-weight: 800; letter-spacing: -.3px; }
+.od-subtitle { margin: 2px 0 0; opacity: .95; font-weight: 600; }
+.od-status { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); color: #fff; padding: 8px 12px; border-radius: 999px; font-weight: 800; }
+
+.od-content { max-width: 1100px; margin: 16px auto; padding: 0 16px; display: grid; gap: 14px; }
+.od-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.06); overflow: hidden; }
+.od-card__header { padding: 12px 14px; border-bottom: 1px solid #eef2f7; background: #fafbff; font-weight: 800; color: #1E88E5; }
+.od-card__body { padding: 14px; }
+.od-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.od-item { display: flex; flex-direction: column; gap: 4px; background: #f9fafb; border: 1px solid #eef2f7; border-radius: 10px; padding: 10px; }
+.od-label { color: #6b7280; font-weight: 700; font-size: 12px; text-transform: uppercase; }
+.od-value { color: #111827; font-weight: 700; }
+.od-price { color: #0f766e; }
+
+/* Message */
+.od-message { margin: 0; color: #374151; line-height: 1.6; }
+
+/* Payment */
+.od-card--payment .od-card__header { color: #0ea5e9; }
+.od-pay__note { margin: 0 0 10px; color: #1f2937; }
+.od-pay__details { display: grid; gap: 8px; background: #f1f5f9; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; }
+.od-pay__row { display: flex; align-items: center; justify-content: space-between; }
+.od-pay__label { color: #6b7280; font-weight: 700; }
+.od-pay__amount { color: #111827; font-weight: 800; }
+.od-btn { border: none; cursor: pointer; border-radius: 10px; font-weight: 800; padding: 10px 14px; }
+.od-btn--primary { background: #1E88E5; color: #fff; }
+.od-btn--outline { background: transparent; color: #1E88E5; border: 2px solid #1E88E5; }
+.od-pay__success { display: flex; flex-direction: column; gap: 6px; color: #065f46; }
+
+/* Rejection */
+.od-card--danger .od-card__header { color: #ef4444; }
+.od-reject { margin: 0; color: #991b1b; }
+
+/* Status color mapping reuse existing classes */
+.status-pending { background: rgba(255,255,255,.15); }
+.status-accepted { background: rgba(16,185,129,.15); border-color: rgba(16,185,129,.35); }
+.status-rejected { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.35); }
+.status-confirmed { background: rgba(59,130,246,.15); border-color: rgba(59,130,246,.35); }
+
+/* Loading & error remain from existing stylesheet classnames if present */
+
+@media (max-width: 768px) {
+  .od-page { padding-top: 60px; }
+  .od-header { border-radius: 0 0 12px 12px; }
+  .od-grid { grid-template-columns: 1fr; }
+}
+

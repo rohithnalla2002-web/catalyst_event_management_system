@@ -1,6 +1,7 @@
 // src/pages/Calendar.jsx
 import { useState, useEffect } from 'react'
 import '../css/pages/calendar.css'
+import { usePopup } from '../../utils/popup'
 
 const Calendar = () => {
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
@@ -13,6 +14,7 @@ const Calendar = () => {
   const [freezeReason, setFreezeReason] = useState('')
   const [actionType, setActionType] = useState('freeze') // 'freeze' or 'unfreeze'
   const [selectedCalendarEntry, setSelectedCalendarEntry] = useState(null)
+  const { showError, showSuccess, showWarning } = usePopup()
 
   // Get current month and year
   const month = currentDate.getMonth()
@@ -96,14 +98,14 @@ const Calendar = () => {
 
   const handleFreezeClick = () => {
     if (!selectedDate) {
-      alert('Please select a date first')
+      showWarning('Please select a date first', 'Date Selection Required')
       return
     }
     
     if (selectedCalendarEntry) {
       // Date is already frozen, offer to unfreeze
       if (selectedCalendarEntry.status === 'frozen_auto') {
-        alert('Cannot unfreeze date with confirmed booking. Please cancel the booking first.')
+        showWarning('Cannot unfreeze date with confirmed booking. Please cancel the booking first.', 'Cannot Unfreeze')
         return
       }
       setActionType('unfreeze')
@@ -115,7 +117,7 @@ const Calendar = () => {
 
   const handleFreezeConfirm = async () => {
     if (actionType === 'freeze' && !freezeReason) {
-      alert('Please provide a reason for blocking the date')
+      showWarning('Please provide a reason for blocking the date', 'Reason Required')
       return
     }
 
@@ -150,13 +152,13 @@ const Calendar = () => {
         setFreezeReason('')
         setSelectedDate(null)
         setSelectedCalendarEntry(null)
-        alert(data.message || 'Success!')
+        showSuccess(data.message || 'Success!')
       } else {
-        alert(data.message || 'Error updating calendar')
+        showError(data.message || 'Error updating calendar')
       }
     } catch (error) {
       console.error('Error updating calendar:', error)
-      alert('Error updating calendar')
+      showError('Error updating calendar')
     }
   }
 

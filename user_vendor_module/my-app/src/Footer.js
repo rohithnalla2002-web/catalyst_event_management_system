@@ -13,10 +13,12 @@ import {
   FaHeart
 } from 'react-icons/fa';
 import './Footer.css';
+import { usePopup } from './utils/popup';
 
 const Footer = () => {
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { showSuccess, showInfo } = usePopup();
 
   const handleEmailSubmit = async (e) => {
     e.preventDefault();
@@ -26,12 +28,12 @@ const Footer = () => {
     setTimeout(() => {
       setIsSubmitting(false);
       setEmail('');
-      alert('Thank you for subscribing!');
+      showSuccess('Thank you for subscribing!');
     }, 1000);
   };
 
   const handleVendorRegistration = () => {
-    alert('Redirecting to vendor registration...');
+    showInfo('Redirecting to vendor registration...', 'Redirecting');
   };
 
   return (

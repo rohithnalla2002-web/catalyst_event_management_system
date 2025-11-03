@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import '../css/pages/upcoming-event-detail.css'
+import { usePopup } from '../../utils/popup'
 
 const UpcomingEventDetail = ({ eventId, onNavigate, onBack }) => {
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
@@ -7,6 +8,7 @@ const UpcomingEventDetail = ({ eventId, onNavigate, onBack }) => {
   const [event, setEvent] = useState(null)
   const [loading, setLoading] = useState(true)
   const [showCancelModal, setShowCancelModal] = useState(false)
+  const { showSuccess } = usePopup()
 
   useEffect(() => {
     fetchEventDetail()
@@ -200,8 +202,8 @@ const UpcomingEventDetail = ({ eventId, onNavigate, onBack }) => {
               </button>
               <button 
                 className="btn btn-danger"
-                onClick={() => {
-                  alert('Booking cancelled')
+                  onClick={() => {
+                  showSuccess('Booking cancelled')
                   setShowCancelModal(false)
                   onBack()
                 }}

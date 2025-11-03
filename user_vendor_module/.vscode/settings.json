@@ -1,0 +1,9 @@
+{
+    "powermode.enabled": false,
+    "powermode.combo.threshold": 0,
+    "powermode.presets": "particles",
+    "powermode.combo.location": "default",
+    "powermode.combo.counterEnabled": "hide",
+    "powermode.combo.timerEnabled": "hide",
+    "powermode.combo.counterSize": 1
+}

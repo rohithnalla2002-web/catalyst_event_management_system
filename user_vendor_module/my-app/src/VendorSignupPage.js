@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
 import "./SignupPage.css";
 import "./VendorSignupPage.css";
+import { usePopup } from "./utils/popup";
 
 function VendorSignupPage({ onNavigate }) {
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
+  const { showError, showSuccess, showWarning } = usePopup();
   const [form, setForm] = useState({
     businessName: "",
     contactName: "",
@@ -69,12 +71,12 @@ function VendorSignupPage({ onNavigate }) {
   const submit = async (e) => {
     e.preventDefault();
     if (!form.password || form.password !== form.confirmPassword) {
-      alert("Passwords do not match");
+      showWarning("Passwords do not match", "Validation Error");
       return;
     }
 
     if (!documents.panCard || !documents.registrationDoc || !documents.gstCertificate) {
-      alert("Please upload all required documents");
+      showWarning("Please upload all required documents", "Documents Required");
       return;
     }
 
@@ -99,7 +101,7 @@ function VendorSignupPage({ onNavigate }) {
       if (!res.ok) throw new Error(data.message || "Failed to signup");
       localStorage.setItem("token", data.token);
       if (data.vendor?.businessName) localStorage.setItem("authName", data.vendor.businessName);
-      alert("Vendor account created successfully!");
+      showSuccess("Vendor account created successfully!");
       // Redirect to vendor dashboard
       if (onNavigate) {
         onNavigate('vendor-dashboard');
@@ -108,7 +110,7 @@ function VendorSignupPage({ onNavigate }) {
         window.location.href = '/?page=vendor-dashboard';
       }
     } catch (err) {
-      alert(err.message);
+      showError(err.message);
     }
   };
 

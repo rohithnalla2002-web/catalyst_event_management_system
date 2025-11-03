@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import '../css/pages/expenses.css'
+import { usePopup } from '../../utils/popup'
 
 const Expenses = () => {
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
@@ -15,6 +16,7 @@ const Expenses = () => {
   const [expenses, setExpenses] = useState([])
   const [bookings, setBookings] = useState([])
   const [loading, setLoading] = useState(true)
+  const { showError, showSuccess } = usePopup()
   
   const [statsCards, setStatsCards] = useState([
     { label:'Total Expenses This Month', value:'$0', icon:'fa-dollar-sign', change:'0% from last month', changeType:'negative' },
@@ -114,7 +116,7 @@ const Expenses = () => {
         })
         
         if (res.ok) {
-          alert('Expense added successfully')
+          showSuccess('Expense added successfully')
           setFormData({
             bookingId: '',
             expenseTitle: '',
@@ -125,11 +127,11 @@ const Expenses = () => {
             expenseReceipt:''})
           fetchExpenses()
         } else {
-          alert('Failed to add expense')
+          showError('Failed to add expense')
         }
       } catch (error) {
         console.error('Error adding expense:', error)
-        alert('Error adding expense')
+        showError('Error adding expense')
       }
     }
   }

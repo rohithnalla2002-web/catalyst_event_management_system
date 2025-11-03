@@ -50,6 +50,19 @@ const Sidebar = ({ open, onClose, onNavigate = () => {} }) => {
           <i className="fas fa-concierge-bell"></i><span>My Services</span>
         </div></li>
         
+        {/* My Employees */}
+        <li className={`has-submenu ${openSubmenus.has('employees') ? 'open' : ''}`}>
+          <div className="sidebar-menu-item" onClick={(e) => { e.preventDefault(); toggleSubmenu('employees'); }}>
+            <i className="fas fa-users"></i><span>My Employees</span>
+          </div>
+          <ul className="submenu">
+            <li><div className="sidebar-menu-item" onClick={() => { onClose(); onNavigate && onNavigate('add-employee'); }}><i className="fas fa-user-plus"></i><span>Add Employee</span></div></li>
+            <li><div className="sidebar-menu-item" onClick={() => { onClose(); onNavigate && onNavigate('my-employees'); }}><i className="fas fa-users"></i><span>My Employees</span></div></li>
+            <li><div className="sidebar-menu-item" onClick={() => { onClose(); onNavigate && onNavigate('employee-payouts'); }}><i className="fas fa-rupee-sign"></i><span>Payouts</span></div></li>
+            <li><div className="sidebar-menu-item" onClick={() => { onClose(); onNavigate && onNavigate('leave-requests'); }}><i className="fas fa-calendar-check"></i><span>Leave Requests</span></div></li>
+          </ul>
+        </li>
+        
         {/* Finance */}
         <li className={`has-submenu ${openSubmenus.has('finance') ? 'open' : ''}`}>
           <div className="sidebar-menu-item" onClick={(e) => { e.preventDefault(); toggleSubmenu('finance'); }}>

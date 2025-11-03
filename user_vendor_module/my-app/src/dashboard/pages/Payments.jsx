@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Line } from 'react-chartjs-2'
 import { formatINR, parseNumber } from '../../utils/currency'
+import { usePopup } from '../../utils/popup'
 import {
   Chart,
   CategoryScale,
@@ -25,6 +26,7 @@ const Payments = () => {
   const [payments, setPayments] = useState([])
   const [expenses, setExpenses] = useState([])
   const [upcomingPayments, setUpcomingPayments] = useState([])
+  const { showError, showSuccess, showWarning } = usePopup()
   
   useEffect(() => {
     fetchAllData()
@@ -169,7 +171,7 @@ const Payments = () => {
     e.preventDefault()
     
     if (!formData.client || !formData.amount) {
-      alert('Please fill in all required fields')
+      showWarning('Please fill in all required fields', 'Validation Required')
       return
     }
     
@@ -188,7 +190,7 @@ const Payments = () => {
         )
         
         if (!booking) {
-          alert('Client not found in your bookings')
+          showWarning('Client not found in your bookings', 'Client Not Found')
           return
         }
         
@@ -211,17 +213,17 @@ const Payments = () => {
         })
         
         if (response.ok) {
-          alert('Payment request sent successfully')
+          showSuccess('Payment request sent successfully')
       setFormData({ client:'', amount:'', dueDate:'', note:''})
       setShowModal(false)
           fetchAllData()
         } else {
-          alert('Failed to send payment request')
+          showError('Failed to send payment request')
         }
       }
     } catch (error) {
       console.error('Error creating payment request:', error)
-      alert('Error creating payment request')
+      showError('Error creating payment request')
     }
   }
 
@@ -374,7 +376,7 @@ const Payments = () => {
                     <td>{new Date(payment.dueDate).toLocaleDateString()}</td>
                     <td>{formatMoney(payment.amount)}</td>
                     <td>
-                      <button className="btn btn-primary btn-sm payments-remind-btn" onClick={() => alert(`Reminder sent to ${payment.client}`)}>Remind</button>
+                      <button className="btn btn-primary btn-sm payments-remind-btn" onClick={() => showSuccess(`Reminder sent to ${payment.client}`)}>Remind</button>
                     </td>
                   </tr>
                 ))

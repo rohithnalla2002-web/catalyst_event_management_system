@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Line, Bar } from 'react-chartjs-2'
 import '../css/pages/payments-client.css'
+import { usePopup } from '../../utils/popup'
 import {
   Chart,
   CategoryScale,
@@ -38,6 +39,7 @@ const PaymentsClient = ({ onNavigate, bookingId }) => {
     totalAmountPaid: 0,
     outstandingBalance: 0
   })
+  const { showError, showSuccess, showWarning } = usePopup()
   const [formData, setFormData] = useState({
     clientName: '',
     service: '',
@@ -218,7 +220,7 @@ const PaymentsClient = ({ onNavigate, bookingId }) => {
     e.preventDefault()
     
     if (!formData.amount || !formData.dueDate) {
-      alert('Please fill in all required fields')
+      showWarning('Please fill in all required fields', 'Validation Required')
       return
     }
     
@@ -253,7 +255,7 @@ const PaymentsClient = ({ onNavigate, bookingId }) => {
         })
         
         if (response.ok) {
-          alert('Payment request sent successfully')
+          showSuccess('Payment request sent successfully')
           setShowModal(false)
           setFormData({
             clientName: '',
@@ -267,12 +269,12 @@ const PaymentsClient = ({ onNavigate, bookingId }) => {
           // Refresh data
           fetchBookingAndPaymentData(bookingId)
         } else {
-          alert('Failed to send payment request')
+          showError('Failed to send payment request')
         }
       }
     } catch (error) {
       console.error('Error creating payment request:', error)
-      alert('Error creating payment request')
+      showError('Error creating payment request')
     }
   }
 
@@ -282,7 +284,7 @@ const PaymentsClient = ({ onNavigate, bookingId }) => {
       const invoiceUrl = `/?page=invoice&paymentId=${paymentId}&orderId=${bookingId}`
       window.open(invoiceUrl, '_blank')
     } else {
-      alert('Payment information is not available')
+      showWarning('Payment information is not available', 'Information Missing')
     }
   }
 
@@ -292,7 +294,7 @@ const PaymentsClient = ({ onNavigate, bookingId }) => {
       const receiptUrl = `/?page=receipt&paymentId=${paymentId}&orderId=${bookingId}`
       window.open(receiptUrl, '_blank')
     } else {
-      alert('Payment information is not available')
+      showWarning('Payment information is not available', 'Information Missing')
     }
   }
 

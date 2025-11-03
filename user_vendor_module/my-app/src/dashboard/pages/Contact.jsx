@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import '../css/pages/contact.css'
+import { usePopup } from '../../utils/popup'
 
 const Contact = ({ onNavigate }) => {
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
@@ -9,6 +10,7 @@ const Contact = ({ onNavigate }) => {
   const [scheduledCalls, setScheduledCalls] = useState([])
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const { showError, showWarning } = usePopup()
 
   useEffect(() => {
     const updateAvailabilityStatus = () => {
@@ -71,7 +73,7 @@ const Contact = ({ onNavigate }) => {
       setSubmitting(true)
       const token = localStorage.getItem('token')
       if (!token) {
-        alert('Please login to schedule a call')
+        showWarning('Please login to schedule a call', 'Login Required')
         return
       }
 
@@ -91,11 +93,11 @@ const Contact = ({ onNavigate }) => {
         fetchScheduledCalls()
       } else {
         const errorData = await response.json()
-        alert(errorData.message || 'Failed to schedule call')
+        showError(errorData.message || 'Failed to schedule call')
       }
     } catch (error) {
       console.error('Error scheduling call:', error)
-      alert('Error scheduling call')
+      showError('Error scheduling call')
     } finally {
       setSubmitting(false)
     }

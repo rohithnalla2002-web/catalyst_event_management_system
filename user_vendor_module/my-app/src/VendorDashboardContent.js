@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { usePopup } from './utils/popup';
 import { Line, Bar } from 'react-chartjs-2';
 import {
   Chart,
@@ -27,6 +28,7 @@ Chart.register(
 
 const VendorDashboardContent = () => {
   const authName = localStorage.getItem('authName') || 'Vendor';
+  const { showSuccess, showConfirm } = usePopup();
 
   // Charts data
   const bookingOverviewData = {
@@ -96,15 +98,19 @@ const VendorDashboardContent = () => {
 
   const handleAccept = (id) => {
     setRecentBookings(prev => prev.map(b => b.id === id ? { ...b, status: 'confirmed' } : b));
-    alert('Booking accepted.');
+    showSuccess('Booking accepted.');
   };
 
   const handleReject = (id) => {
-    const reason = prompt('Please provide a reason for rejection:');
-    if (reason) {
-      setRecentBookings(prev => prev.map(b => b.id === id ? { ...b, status: 'rejected' } : b));
-      alert('Booking rejected.');
-    }
+    showConfirm(
+      'Are you sure you want to reject this booking?',
+      'Reject Booking',
+      () => {
+        setRecentBookings(prev => prev.map(b => b.id === id ? { ...b, status: 'rejected' } : b));
+        showSuccess('Booking rejected.');
+      },
+      () => {}
+    )
   };
 
   return (

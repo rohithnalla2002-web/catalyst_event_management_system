@@ -20,19 +20,66 @@ function LoginPage({ onNavigate }) {
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
-    // Bypass authentication: immediately route to vendor dashboard
+
     try {
-      localStorage.setItem("userRole", "vendor");
-      localStorage.setItem("authName", formData.email || "Vendor");
-      if (onNavigate) {
-        onNavigate("vendor-dashboard");
-      } else {
-        window.location.href = "/?page=vendor-dashboard";
+      // Basic validation
+      if (!formData.email || !formData.password) {
+        throw new Error("Please enter email and password");
       }
+
+      const endpoint = isVendorMode ? "/vendors/login" : "/users/login";
+      const response = await fetch(API_BASE + endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: String(formData.email).trim(),
+          password: String(formData.password),
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const message = data?.message || (response.status === 401 ? "Invalid email or password" : "Login failed");
+        throw new Error(message);
+      }
+
+      if (!data?.token) {
+        throw new Error("Invalid server response: missing token");
+      }
+
+      // Store token and user info
+      localStorage.setItem("token", data.token);
+      if (data.user) {
+        localStorage.setItem("userRole", "user");
+        localStorage.setItem("authName", data.user.name || data.user.email || formData.email);
+      } else if (data.vendor) {
+        localStorage.setItem("userRole", "vendor");
+        localStorage.setItem("authName", data.vendor.businessName || data.vendor.email || formData.email);
+      }
+
+      // Redirect based on role
+      if (isVendorMode) {
+        if (onNavigate) {
+          onNavigate("vendor-dashboard");
+        } else {
+          window.location.href = "/?page=vendor-dashboard";
+        }
+      } else {
+        if (onNavigate) {
+          onNavigate("home");
+        } else {
+          window.location.href = "/";
+        }
+      }
+    } catch (err) {
+      setError(err.message || "Login failed");
     } finally {
       setLoading(false);
     }

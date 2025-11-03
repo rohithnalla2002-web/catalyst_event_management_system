@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { FiMessageCircle, FiX, FiSend, FiRefreshCw, FiPhone, FiMail, FiMapPin, FiDollarSign, FiStar } from 'react-icons/fi';
 import './ChatbotWidget.css';
 
-const ChatbotWidget = ({ apiUrl = 'http://localhost:5000' }) => {
+const ChatbotWidget = ({ apiUrl }) => {
+  const resolvedApiUrl = apiUrl || process.env.REACT_APP_CHATBOT_API || 'http://localhost:5000';
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState('');
@@ -89,7 +90,7 @@ const ChatbotWidget = ({ apiUrl = 'http://localhost:5000' }) => {
     setInputMessage('');
     setIsLoading(true);
     try {
-      const response = await fetch(`${apiUrl}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: inputMessage, session_id: sessionId }) });
+      const response = await fetch(`${resolvedApiUrl}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: inputMessage, session_id: sessionId }) });
       if (!response.ok) throw new Error('Failed to get response');
       const data = await response.json();
       const botMessage = { type: 'bot', text: data.answer, timestamp: new Date() };
@@ -105,7 +106,7 @@ const ChatbotWidget = ({ apiUrl = 'http://localhost:5000' }) => {
 
   const handleReset = async () => {
     try {
-      await fetch(`${apiUrl}/api/reset`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: sessionId }) });
+      await fetch(`${resolvedApiUrl}/api/reset`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: sessionId }) });
       setMessages([{ type: 'bot', text: "Conversation reset! How can I help you with your wedding planning?", timestamp: new Date() }]);
     } catch (error) { console.error('Error resetting conversation:', error); }
   };

@@ -1,6 +1,7 @@
 // src/SignupPage.js
 import React, { useState } from "react";
 import "./SignupPage.css";
+import { usePopup } from "./utils/popup";
 
 const SignupPage = () => {
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
@@ -12,11 +13,12 @@ const SignupPage = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const { showError, showWarning } = usePopup();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (password !== confirmPassword) {
-      alert("Passwords do not match");
+      showWarning("Passwords do not match", "Validation Error");
       return;
     }
     try {
@@ -39,7 +41,7 @@ const SignupPage = () => {
         window.location.href = url.toString();
       }, 2000);
     } catch (err) {
-      alert(err.message);
+      showError(err.message);
     }
   };
 

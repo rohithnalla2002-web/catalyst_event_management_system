@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import './MyOrders.css';
+import './my-orders.css';
+import { usePopup } from './utils/popup';
 
 const MyOrders = ({ onNavigate }) => {
   const [orders, setOrders] = useState([]);
@@ -7,6 +8,7 @@ const MyOrders = ({ onNavigate }) => {
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
   const [rejectingOrderId, setRejectingOrderId] = useState(null);
+  const { showError, showSuccess, showWarning } = usePopup();
   
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:4000/api";
 
@@ -21,7 +23,7 @@ const MyOrders = ({ onNavigate }) => {
       console.log('API Base:', API_BASE);
       
       if (!token) {
-        alert('Please login to view your orders');
+        showWarning('Please login to view your orders', 'Login Required');
         onNavigate && onNavigate('login');
         return;
       }
@@ -44,7 +46,7 @@ const MyOrders = ({ onNavigate }) => {
       setOrders(data.orders || []);
     } catch (e) {
       console.error('Error fetching orders:', e);
-      alert(`Failed to load orders: ${e.message}`);
+      showError(`Failed to load orders: ${e.message}`);
     } finally {
       setLoading(false);
     }
@@ -62,7 +64,7 @@ const MyOrders = ({ onNavigate }) => {
 
   const handleRejectConfirm = async () => {
     if (!rejectReason.trim()) {
-      alert('Please provide a reason for rejection');
+      showWarning('Please provide a reason for rejection', 'Reason Required');
       return;
     }
 
@@ -81,14 +83,14 @@ const MyOrders = ({ onNavigate }) => {
       
       if (!res.ok) throw new Error(data.message || 'Failed to reject order');
       
-      alert('Order rejected successfully');
+      showSuccess('Order rejected successfully');
       setShowRejectModal(false);
       setRejectReason('');
       setRejectingOrderId(null);
       fetchOrders();
     } catch (e) {
       console.error('Error rejecting order:', e);
-      alert('Failed to reject order');
+      showError('Failed to reject order');
     }
   };
 
@@ -127,9 +129,9 @@ const MyOrders = ({ onNavigate }) => {
 
   if (loading) {
     return (
-      <div className="my-orders-container">
-        <div className="loading-container">
-          <div className="loading-spinner"></div>
+      <div className="mo-page">
+        <div className="mo-loading">
+          <div className="mo-spinner"></div>
           <p>Loading your orders...</p>
         </div>
       </div>
@@ -137,94 +139,94 @@ const MyOrders = ({ onNavigate }) => {
   }
 
   return (
-    <div className="my-orders-container">
-      <div className="my-orders-header">
-        <button className="back-button" onClick={() => onNavigate && onNavigate('home')}>
+    <div className="mo-page">
+      <div className="mo-header">
+        <button className="mo-back" onClick={() => onNavigate && onNavigate('home')}>
           <i className="fas fa-arrow-left"></i> Back to Home
         </button>
-        <h1 className="page-title">
+        <h1 className="mo-title">
           <i className="fas fa-shopping-bag"></i> My Orders
         </h1>
-        <p className="page-subtitle">Track and manage your booking requests</p>
+        <p className="mo-subtitle">Track and manage your booking requests</p>
       </div>
 
       {orders.length === 0 ? (
-        <div className="empty-state">
+        <div className="mo-empty">
           <i className="fas fa-inbox"></i>
           <h2>No Orders Yet</h2>
           <p>You haven't placed any orders yet. Start browsing our services!</p>
-          <button className="btn-primary" onClick={() => onNavigate && onNavigate('vendors')}>
+          <button className="mo-btn mo-btn--primary" onClick={() => onNavigate && onNavigate('vendors')}>
             Browse Services
           </button>
         </div>
       ) : (
-        <div className="orders-grid">
+        <div className="mo-grid">
           {orders.map((order) => {
             const statusBadge = getStatusBadge(order.status);
             return (
-              <div key={order._id} className="order-card">
-                <div className="order-card-header">
-                  <div className="order-service-info">
+              <div key={order._id} className="mo-card">
+                <div className="mo-card__header">
+                  <div className="mo-card__service">
                     <h3>{order.vendorServiceId?.name || 'Service'}</h3>
-                    <span className="order-date">
+                    <span className="mo-card__date">
                       <i className="fas fa-calendar"></i> {formatDate(order.createdAt)}
                     </span>
                   </div>
-                  <span className={`status-badge ${statusBadge.class}`}>
+                  <span className={`mo-status ${statusBadge.class}`}>
                     {statusBadge.text}
                   </span>
                 </div>
 
-                <div className="order-card-body">
-                  <div className="order-detail-row">
-                    <span className="detail-label">
+                <div className="mo-card__body">
+                  <div className="mo-row">
+                    <span className="mo-label">
                       <i className="fas fa-store"></i> Vendor:
                     </span>
-                    <span className="detail-value">{order.vendorId?.businessName || 'N/A'}</span>
+                    <span className="mo-value">{order.vendorId?.businessName || 'N/A'}</span>
                   </div>
 
                   {order.eventType && (
-                    <div className="order-detail-row">
-                      <span className="detail-label">
+                    <div className="mo-row">
+                      <span className="mo-label">
                         <i className="fas fa-calendar-alt"></i> Event:
                       </span>
-                      <span className="detail-value">{order.eventType}</span>
+                      <span className="mo-value">{order.eventType}</span>
                     </div>
                   )}
 
                   {order.eventDate && (
-                    <div className="order-detail-row">
-                      <span className="detail-label">
+                    <div className="mo-row">
+                      <span className="mo-label">
                         <i className="fas fa-clock"></i> Date:
                       </span>
-                      <span className="detail-value">{formatDate(order.eventDate)}</span>
+                      <span className="mo-value">{formatDate(order.eventDate)}</span>
                     </div>
                   )}
 
-                  <div className="order-detail-row">
-                    <span className="detail-label">
+                  <div className="mo-row">
+                    <span className="mo-label">
                       <i className="fas fa-rupee-sign"></i> Amount:
                     </span>
-                    <span className="detail-value price-amount">
+                    <span className="mo-value mo-price">
                       {formatPrice(order.vendorServiceId?.price)}
                     </span>
                   </div>
 
                   {order.advanceAmount && (
-                    <div className="order-detail-row highlight-row">
-                      <span className="detail-label">
+                    <div className="mo-row mo-row--highlight">
+                      <span className="mo-label">
                         <i className="fas fa-info-circle"></i> Advance Required:
                       </span>
-                      <span className="detail-value price-amount">
+                      <span className="mo-value mo-price">
                         {formatPrice(order.advanceAmount)}
                       </span>
                     </div>
                   )}
                 </div>
 
-                <div className="order-card-footer">
+                <div className="mo-card__footer">
                   <button 
-                    className="btn-view-details"
+                    className="mo-btn mo-btn--primary"
                     onClick={() => handleViewOrder(order)}
                   >
                     <i className="fas fa-eye"></i> View Details
@@ -232,7 +234,7 @@ const MyOrders = ({ onNavigate }) => {
                   
                   {order.status === 'pending' && (
                     <button 
-                      className="btn-reject"
+                      className="mo-btn mo-btn--danger"
                       onClick={() => handleRejectClick(order._id)}
                     >
                       <i className="fas fa-times"></i> Reject
@@ -247,24 +249,24 @@ const MyOrders = ({ onNavigate }) => {
 
       {/* Reject Modal */}
       {showRejectModal && (
-        <div className="modal-overlay" onClick={() => setShowRejectModal(false)}>
-          <div className="modal-content reject-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
+        <div className="mo-modal" onClick={() => setShowRejectModal(false)}>
+          <div className="mo-modal__content mo-modal__content--sm" onClick={(e) => e.stopPropagation()}>
+            <div className="mo-modal__header">
               <h2>Reject Order</h2>
-              <button className="modal-close" onClick={() => setShowRejectModal(false)}>
+              <button className="mo-modal__close" onClick={() => setShowRejectModal(false)}>
                 <i className="fas fa-times"></i>
               </button>
             </div>
 
-            <div className="modal-body">
-              <p className="reject-warning">
+            <div className="mo-modal__body">
+              <p className="mo-reject__warn">
                 Are you sure you want to reject this order? Please provide a reason below.
               </p>
-              <div className="form-group">
+              <div className="mo-form__group">
                 <label htmlFor="rejectReason">Reason for Rejection:</label>
                 <textarea
                   id="rejectReason"
-                  className="form-control"
+                  className="mo-input"
                   rows="4"
                   placeholder="E.g., I found another vendor, My event is cancelled, etc."
                   value={rejectReason}
@@ -273,9 +275,9 @@ const MyOrders = ({ onNavigate }) => {
               </div>
             </div>
 
-            <div className="modal-footer">
+            <div className="mo-modal__footer">
               <button 
-                className="btn-cancel"
+                className="mo-btn mo-btn--muted"
                 onClick={() => {
                   setShowRejectModal(false);
                   setRejectReason('');
@@ -284,7 +286,7 @@ const MyOrders = ({ onNavigate }) => {
               >
                 Cancel
               </button>
-              <button className="btn-confirm-reject" onClick={handleRejectConfirm}>
+              <button className="mo-btn mo-btn--danger" onClick={handleRejectConfirm}>
                 <i className="fas fa-check"></i> Confirm Rejection
               </button>
             </div>

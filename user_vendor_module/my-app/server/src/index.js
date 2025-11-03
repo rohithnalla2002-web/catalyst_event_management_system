@@ -9,6 +9,7 @@ import faqRouter from "./routes/faq.js";
 import categoriesRouter from "./routes/categories.js";
 import citiesRouter from "./routes/cities.js";
 import subcategoriesRouter from "./routes/subcategories.js";
+import employeesRouter from "./routes/employees.js";
 
 dotenv.config();
 
@@ -46,7 +47,8 @@ app.use("/api", faqRouter);
 app.use("/api", categoriesRouter);
 app.use("/api", citiesRouter);
 app.use("/api", subcategoriesRouter);
+app.use("/api", employeesRouter);
 
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, "0.0.0.0", () => console.log(`Server running on 0.0.0.0:${PORT}`));
 
 
